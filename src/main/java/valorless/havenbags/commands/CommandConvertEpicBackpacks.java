@@ -19,7 +19,7 @@ import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Placeholder;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
-import valorless.valorlessutils.ValorlessUtils.Log;
+import valorless.valorlessutils.logging.Log;
 import valorless.valorlessutils.config.Config;
 import valorless.valorlessutils.utils.Utils;
 
@@ -47,7 +47,7 @@ public class CommandConvertEpicBackpacks {
 	public static boolean run(HBCommand command) {
 		Config config = new Config(Main.plugin, "epicbackpacks/players.yml");
 		try {
-			Log.Info(Main.plugin, "Attempting to convert EpicBackpacks data to HavenBags.");
+			Log.info(Main.plugin, "Attempting to convert EpicBackpacks data to HavenBags.");
 			command.sender.sendMessage(prefix + "Attempting to convert EpicBackpacks data to HavenBags.");
 			
 			/*
@@ -70,8 +70,8 @@ public class CommandConvertEpicBackpacks {
 				List<ItemStack> cont = new ArrayList<>(54);
 				for(int i = 0; i < 54; i++) { cont.add(null); } // Placeholder slots
 				for(int i = 0; i < 54; i++) {
-					if(data.HasKey(String.valueOf(i))) {
-						ItemStack item = data.GetFile().getConfig().getItemStack(String.valueOf(i));
+					if(data.hasKey(String.valueOf(i))) {
+						ItemStack item = data.getFile().getConfig().getItemStack(String.valueOf(i));
 						//Log.Debug(Main.plugin, item.toString());
 						cont.set(i,item);
 					}
@@ -82,17 +82,17 @@ public class CommandConvertEpicBackpacks {
 					cont, 
 					null, 
 					PlaceholderBag(player));
-				config.Set("players." + player.getUniqueId().toString(), uuid);
+				config.set("players." + player.getUniqueId().toString(), uuid);
 			}
 			
-			config.SaveConfig();
+			config.saveConfig();
 
-			Log.Info(Main.plugin, "Successfully converted EpicBackpacks data to HavenBags.");
+			Log.info(Main.plugin, "Successfully converted EpicBackpacks data to HavenBags.");
 			command.sender.sendMessage(prefix + "§aSuccessfully converted EpicBackpacks data to HavenBags.");
 			command.sender.sendMessage("Players will get their new bag, the next time they log on.");
 			return true;
 		}catch(Exception e) {
-			Log.Error(Main.plugin, "Something failed during convertion:");
+			Log.error(Main.plugin, "Something failed during convertion:");
 			command.sender.sendMessage(prefix + "§cSomething failed during convertion, please check the console.");
 			e.printStackTrace();
 			return true;
@@ -114,43 +114,43 @@ public class CommandConvertEpicBackpacks {
 	static ItemStack PlaceholderBag(OfflinePlayer owner) {
 		ItemStack bagItem = new ItemStack(Material.DIRT);
 		String bagTexture = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNGNiM2FjZGMxMWNhNzQ3YmY3MTBlNTlmNGM4ZTliM2Q5NDlmZGQzNjRjNjg2OTgzMWNhODc4ZjA3NjNkMTc4NyJ9fX0=";
-		bagTexture = Main.config.GetString("bag.texture");
+		bagTexture = Main.config.getString("bag.texture");
 		
 		String uuid = UUID.randomUUID().toString();
 		
 		List<Placeholder> placeholders = new ArrayList<Placeholder>();
 		int size = 6;
-		if(Main.config.GetString("bag.type").equalsIgnoreCase("HEAD")){
-			if(Main.config.GetBool("bag-textures.enabled")) {
+		if(Main.config.getString("bag.type").equalsIgnoreCase("HEAD")){
+			if(Main.config.getBool("bag-textures.enabled")) {
 				for(int s = 9; s <= 54; s += 9) {
 					if(size*9 == s) {
-						bagItem = HeadCreator.itemFromBase64(Main.config.GetString("bag-textures.size-" + size*9));
+						bagItem = HeadCreator.itemFromBase64(Main.config.getString("bag-textures.size-" + size*9));
 					}
 				}
 			}else {
 				bagItem = HeadCreator.itemFromBase64(bagTexture);
 			}
-		} else if(Main.config.GetString("bag.type").equalsIgnoreCase("ITEM")) {
-			bagItem = new ItemStack(Main.config.GetMaterial("bag.material"));
+		} else if(Main.config.getString("bag.type").equalsIgnoreCase("ITEM")) {
+			bagItem = new ItemStack(Main.config.getMaterial("bag.material"));
 		}
 		ItemMeta bagMeta = bagItem.getItemMeta();
 		if (bagMeta == null) {
 			PDC.setString(bagItem, "uuid", uuid);
 			bagMeta = bagItem.getItemMeta();
         }
-		if(Main.config.GetInt("bag.modeldata") != 0) {
-			bagMeta.setCustomModelData(Main.config.GetInt("bag.modeldata"));
+		if(Main.config.getInt("bag.modeldata") != 0) {
+			bagMeta.setCustomModelData(Main.config.getInt("bag.modeldata"));
 		}
-		if(Main.config.GetBool("bag-custom-model-datas.enabled")) {
+		if(Main.config.getBool("bag-custom-model-datas.enabled")) {
 			for(int s = 9; s <= 54; s += 9) {
 				if(size*9 == s) {
-					bagMeta.setCustomModelData(Main.config.GetInt("bag-custom-model-datas.size-" + s));
+					bagMeta.setCustomModelData(Main.config.getInt("bag-custom-model-datas.size-" + s));
 				}
 			}
 		}
 		bagMeta.setDisplayName(Lang.get("bag-unbound-name"));
 		List<String> lore = new ArrayList<String>();
-		for (String l : Lang.lang.GetStringList("bag-lore")) {
+		for (String l : Lang.lang.getStringList("bag-lore")) {
 			if(!Utils.IsStringNullOrEmpty(l)) lore.add(Lang.parse(l, null));
 		}
 		placeholders.add(new Placeholder("%size%", size*9));

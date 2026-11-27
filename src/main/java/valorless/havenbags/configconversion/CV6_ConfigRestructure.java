@@ -46,8 +46,9 @@ public class CV6_ConfigRestructure {
 	 */
 	@DoNotCall("Internal Use Only")
 	public static void check(@NotNull Config config) {
-		if(config.getInt("config-version") < 6) {
-    		Log.warning(Main.plugin, "Old configuration found, updating configs!");
+		int current = config.getInt("config-version");
+		if(current < 6) {
+			Log.warning(Main.plugin, String.format("Old configuration found, updating configs! %s -> 6", current));
     		
     		String ver = Main.plugin.getDescription().getVersion();
     		//Log.Debug(plugin, ver);
@@ -55,7 +56,7 @@ public class CV6_ConfigRestructure {
     		//int major = Integer.valueOf(split[0]);
     		//int minor = Integer.valueOf(split[1]);
     		//int hotfix = Integer.valueOf(split[2]);
-    		int build = Integer.parseInt(split[3]);
+			String build = split[3];
     		
     		// Create a backup of the current config before making changes
             try {

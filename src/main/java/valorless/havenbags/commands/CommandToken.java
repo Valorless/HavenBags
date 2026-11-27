@@ -7,7 +7,7 @@ import org.bukkit.inventory.ItemStack;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.enums.TokenType;
-import valorless.valorlessutils.ValorlessUtils.Log;
+import valorless.valorlessutils.logging.Log;
 
 public class CommandToken {
 
@@ -37,7 +37,7 @@ public class CommandToken {
 							} else {
 								target.getWorld().dropItem(player.getLocation(), token);
 							}
-							Log.Info(Main.plugin, String.format("Gave token %s to %s.", command.args[2], command.args[3]));
+							Log.info(Main.plugin, String.format("Gave token %s to %s.", command.args[2], command.args[3]));
 						}else {
 							player.getInventory().addItem(token);
 						}
@@ -53,7 +53,7 @@ public class CommandToken {
 						} else {
 							target.getWorld().dropItem(player.getLocation(), token);
 						}
-						Log.Info(Main.plugin, String.format("Gave token %s to %s.", command.args[2], command.args[3]));
+						Log.info(Main.plugin, String.format("Gave token %s to %s.", command.args[2], command.args[3]));
 					}else {
 						player.getInventory().addItem(token);
 					}
@@ -67,7 +67,7 @@ public class CommandToken {
 						} else {
 							target.getWorld().dropItem(player.getLocation(), token);
 						}
-						Log.Info(Main.plugin, String.format("Gave token %s to %s.", command.args[2], command.args[3]));
+						Log.info(Main.plugin, String.format("Gave token %s to %s.", command.args[2], command.args[3]));
 					}else {
 						player.getInventory().addItem(token);
 					}
@@ -81,7 +81,7 @@ public class CommandToken {
 						} else {
 							target.getWorld().dropItem(player.getLocation(), token);
 						}
-						Log.Info(Main.plugin, String.format("Gave token %s to %s.", command.args[2], command.args[3]));
+						Log.info(Main.plugin, String.format("Gave token %s to %s.", command.args[2], command.args[3]));
 					}else {
 						player.getInventory().addItem(token);
 					}

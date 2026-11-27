@@ -24,7 +24,7 @@ public class CommandEffect {
 		if(command.args.length >= 2) {
 			ItemStack item = player.getInventory().getItemInMainHand();
 			if(HavenBags.isBag(item)) {
-				Bag data = Database.getBag(HavenBags.getBagUUID(item), null);
+				Bag data = Database.getBag(HavenBags.getBagUUID(item));
 				if(command.args[1].equalsIgnoreCase("none")) {
 					//PDC.SetString(item, "bag-filter", null);
 					data.setEffect("null");
@@ -66,7 +66,7 @@ public class CommandEffect {
 		} else {
 			ItemStack item = player.getInventory().getItemInMainHand();
 			if(HavenBags.isBag(item)) {
-				if(PDC.getString(item, "uuid") == "null") {
+				if(PDC.getString(item, "uuid").equalsIgnoreCase("null")) {
 					PDC.setString(item, "effect", "null");
 					List<Placeholder> ph = new ArrayList<>();
 					ph.add(new Placeholder("%effect%", "null"));
@@ -77,7 +77,7 @@ public class CommandEffect {
 					item.setItemMeta(meta);
 					return true;
 				}
-				Bag data = Database.getBag(HavenBags.getBagUUID(item), null);
+				Bag data = Database.getBag(HavenBags.getBagUUID(item));
 				data.setEffect("null");
 				player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("effects-command").replace("%value%",
 						"none"), player));

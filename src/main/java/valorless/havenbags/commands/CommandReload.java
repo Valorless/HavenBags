@@ -11,7 +11,8 @@ import valorless.havenbags.features.Crafting;
 import valorless.havenbags.features.CustomBags;
 import valorless.havenbags.features.CustomData;
 import valorless.havenbags.features.Encumbering;
-import valorless.valorlessutils.ValorlessUtils.Log;
+import valorless.valorlessutils.logging.Log;
+import valorless.valorlessutils.translate.Language;
 import valorless.valorlessutils.translate.Translator;
 
 @SuppressWarnings("deprecation")
@@ -45,25 +46,25 @@ public class CommandReload {
 			Main.textures.Reload();
 			CustomData.reload();
 			BagHealth.reload();
-			Main.translator = new Translator(Main.config.GetString("language"));
+			Main.translator = new Translator(Language.getLanguage(Main.config.getString("language")));
 
 			if (command.args.length >= 2){
 				if(!(command.sender instanceof Player)) { 
-					Log.Info(Main.plugin, "Reload Forced!");
+					Log.info(Main.plugin, "Reload Forced!");
 				}else {
 					command.sender.sendMessage(Name +" §aReload Forced.");
 				}
 			}else {
 				if(!(command.sender instanceof Player)) { 
-					Log.Info(Main.plugin, "Reloaded!");
+					Log.info(Main.plugin, "Reloaded!");
 				}else {
 					command.sender.sendMessage(Name +" §aReloaded.");
 				}
 			}
-			Log.Warning(Main.plugin, "It is possible that not everything was reloaded, to ensure everything has reloaded, it is recommended to restart or reload the server.");
+			Log.warning(Main.plugin, "It is possible that not everything was reloaded, to ensure everything has reloaded, it is recommended to restart or reload the server.");
 			return true;
 		}catch(Exception e) {
-			Log.Error(Main.plugin, "Something failed during reload.");
+			Log.error(Main.plugin, "Something failed during reload.");
 			return true;
 		}
 	}

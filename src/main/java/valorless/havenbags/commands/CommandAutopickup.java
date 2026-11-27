@@ -14,7 +14,7 @@ import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Placeholder;
 import valorless.havenbags.features.AutoPickup;
 import valorless.havenbags.persistentdatacontainer.PDC;
-import valorless.valorlessutils.ValorlessUtils.Log;
+import valorless.valorlessutils.logging.Log;
 
 public class CommandAutopickup {
 
@@ -32,7 +32,7 @@ public class CommandAutopickup {
 				if(HavenBags.isOwner(item, player)) {
 					if(command.args[1].equalsIgnoreCase("none")) {
 						//PDC.SetString(item, "bag-filter", null);
-						Database.getBag(HavenBags.getBagUUID(item), null).resetAutopickup();
+						Database.getBag(HavenBags.getBagUUID(item)).resetAutopickup();
 						//Database.setAutoPickup(HavenBags.getBagUUID(item), "null");
 						player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("auto-pickup-command").replace("%value%",
 								"none"), player));
@@ -42,20 +42,20 @@ public class CommandAutopickup {
 					boolean c = false;
 					for(String filter : AutoPickup.getFilterNames(null)) {
 						if(filter.equalsIgnoreCase(command.args[1])) {
-							if(AutoPickup.filter.HasKey("filters." + filter + ".permission.node")) {
+							if(AutoPickup.filter.hasKey("filters." + filter + ".permission.node")) {
 								if(!player.hasPermission("havenbags.bypass")) {
-									Log.Debug(Main.plugin, "[DI-133] " + "[AutoPickup] Has Permission");
-									if(!AutoPickup.filter.GetString("filters." + filter + ".permission.node").equalsIgnoreCase("none")) {
-										Log.Debug(Main.plugin, "[DI-134] " + "[AutoPickup] Permission " + filter);
-										if(AutoPickup.filter.GetBool("filters." + filter + ".permission.apply")) {
-											if(!command.sender.hasPermission(AutoPickup.filter.GetString("filters." + filter + ".permission.node"))) {
-												Log.Debug(Main.plugin, "[DI-135] " + "[AutoPickup] Permission Apply true - Player false");
+									Log.debug(Main.plugin, "[DI-133] " + "[AutoPickup] Has Permission");
+									if(!AutoPickup.filter.getString("filters." + filter + ".permission.node").equalsIgnoreCase("none")) {
+										Log.debug(Main.plugin, "[DI-134] " + "[AutoPickup] Permission " + filter);
+										if(AutoPickup.filter.getBool("filters." + filter + ".permission.apply")) {
+											if(!command.sender.hasPermission(AutoPickup.filter.getString("filters." + filter + ".permission.node"))) {
+												Log.debug(Main.plugin, "[DI-135] " + "[AutoPickup] Permission Apply true - Player false");
 												return true;
 											}else {
-												Log.Debug(Main.plugin, "[DI-136] " + "[AutoPickup] Permission Apply true - Player true");
+												Log.debug(Main.plugin, "[DI-136] " + "[AutoPickup] Permission Apply true - Player true");
 											}
 										}else {
-											Log.Debug(Main.plugin, "[DI-137] " + "[AutoPickup] Permission Apply false");
+											Log.debug(Main.plugin, "[DI-137] " + "[AutoPickup] Permission Apply false");
 											return true;
 										}
 									}
@@ -75,16 +75,17 @@ public class CommandAutopickup {
 								return true;
 							}
 							//Database.setAutoPickup(HavenBags.getBagUUID(item), filter);
-							Database.getBag(HavenBags.getBagUUID(item), null).setAutopickup(filter);
+							Database.getBag(HavenBags.getBagUUID(item)).setAutopickup(filter);
 							player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("auto-pickup-command").replace("%value%",
 									AutoPickup.getFilterDisplayname(filter)), player));
 							//PDC.SetString(item, "bag-filter", args[1]);
 							HavenBags.updateBagItem(item, player);
 							c = true; // Future Valor: why this? // Future Future Valor: I still have no clue.
+							// 2026 Valor: Yea.. idk.
 							return true;
 						}
 					}
-					if(c == false) {
+					if(!c) {
 						player.sendMessage(Lang.get("prefix") + Lang.get("malformed-command"));
 					}
 					
@@ -98,7 +99,7 @@ public class CommandAutopickup {
 			if(HavenBags.isBag(item)) {
 				if(HavenBags.isOwner(item, player)) {
 					//PDC.SetString(item, "bag-filter", null);
-					if(PDC.getString(item, "uuid") == "null") {
+					if(PDC.getString(item, "uuid").equalsIgnoreCase("null")) {
 						PDC.setString(item, "filter", "null");
 						List<Placeholder> ph = new ArrayList<>();
 						ph.add(new Placeholder("%filter%", "null"));
@@ -109,7 +110,7 @@ public class CommandAutopickup {
 						item.setItemMeta(meta);
 						return true;
 					}
-					Database.getBag(HavenBags.getBagUUID(item), null).resetAutopickup();
+					Database.getBag(HavenBags.getBagUUID(item)).resetAutopickup();
 					//Database.setAutoPickup(HavenBags.getBagUUID(item), "null");
 					player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("auto-pickup-command").replace("%value%",
 							"none"), player));

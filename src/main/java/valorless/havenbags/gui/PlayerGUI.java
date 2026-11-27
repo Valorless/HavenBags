@@ -158,14 +158,14 @@ public class PlayerGUI implements Listener {
 		if (!e.getPlayer().equals(player)) return;
 
 		InventoryView view = player.getOpenInventory();
-		if(view != null && view.getTopInventory() != null && view.getTopInventory().equals(inv)) {
+		if(view.getTopInventory().equals(inv)) {
 			player.closeInventory();
 			HandlerList.unregisterAll(this);
 			unused = true;
 			return;
 		}
 		
-		if (view == null || view.getTopInventory() == null || !view.getTopInventory().equals(inv)) {
+		if (!view.getTopInventory().equals(inv)) {
 			Log.debug(Main.plugin, "[PlayerGUI][DI-289] Unregistering listener for " + player.getName());
 			HandlerList.unregisterAll(this);
 			unused = true;
@@ -361,7 +361,7 @@ public class PlayerGUI implements Listener {
 				}
 				String uuid = PDC.getString(selectedBag, "uuid");
 
-				Bag data = Database.getBag(uuid, null).clone();
+				//Bag data = Database.getBag(uuid).clone();
 				Database.deleteBag(uuid);
 
 				type = GUIType.Deletion;
@@ -439,7 +439,7 @@ public class PlayerGUI implements Listener {
 	}
 
 	public void modifyMaxStack(ItemStack item, int amount) {
-		if(Server.VersionHigherOrEqualTo(Version.v1_20_5)){
+		if(Server.versionHigherOrEqualTo(Version.v1_20_5)){
 			ItemUtils.SetMaxStackSize(item, amount);
 		}
 	}
@@ -490,7 +490,7 @@ public class PlayerGUI implements Listener {
 			
 			bagItem.setItemMeta(meta);
 
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_2)) {
+			if(Server.versionHigherOrEqualTo(Version.v1_21_2)) {
 				ItemUtils.SetItemName(bagItem, Lang.parse(Lang.lang.getString("bag-bound-name"), player));
 			}
 

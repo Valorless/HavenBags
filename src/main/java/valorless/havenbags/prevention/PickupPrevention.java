@@ -29,7 +29,7 @@ public class PickupPrevention implements Listener {
 		ItemStack item = event.getItemDrop().getItemStack();
 		if(!HavenBags.isBag(item)) return;
 		String owner = PDC.getString(item, "owner");
-		if(owner.equalsIgnoreCase("ownerless") && owner.equalsIgnoreCase("null")) return;
+		if(owner.equalsIgnoreCase("ownerless") || owner.equalsIgnoreCase("null")) return;
 		try {
 			event.getItemDrop().setOwner(UUID.fromString(owner));
 		}catch(Exception e) {}

@@ -183,9 +183,9 @@ public class AutoPickup implements Listener {
 					List<String> thisMat = new ArrayList<>();
 					thisMat.add(mat.toString());
 					try {
-						filters.add(new Filter(Main.translator.Translate(
+						filters.add(new Filter(Main.translator.translate(
 								mat.getTranslationKey()).toLowerCase().replace(" ", "_"), 
-								Main.translator.Translate(mat.getTranslationKey()), thisMat));
+								Main.translator.translate(mat.getTranslationKey()), thisMat));
 						i++;
 					}catch(Exception e) {
 						Log.error(Main.plugin, String.format("Failed to translate '%s'.", mat.getTranslationKey()));
@@ -540,7 +540,7 @@ public class AutoPickup implements Listener {
 		Log.debug(Main.plugin, "[DI-158] " + "Checking bag filters.");
 		//if(HavenBags.IsItemBlacklisted(item)) return false;
 		for(Database.BagSimple bag : HavenBags.getBagsDataInInventory(player)) {
-			Bag data = Database.getBag(HavenBags.getBagUUID(bag.item), null);
+			Bag data = Database.getBag(HavenBags.getBagUUID(bag.item));
 			if(HavenBags.isItemBlacklisted(item, data)) continue;
 			Log.debug(Main.plugin, "[DI-159] " + "bag: " + PDC.getString(bag.item, "uuid"));
 			if(Database.isBagOpen(PDC.getString(bag.item, "uuid"), bag.item)) continue;
@@ -876,7 +876,7 @@ public class AutoPickup implements Listener {
 	
 	static void pickupSound(Player player) {
 		double pitch = 1.0;
-		if(!Server.VersionEqualTo(Version.v1_17) && !Server.VersionEqualTo(Version.v1_17_1)) {
+		if(!Server.versionEqualTo(Version.v1_17) && !Server.versionEqualTo(Version.v1_17_1)) {
 			pitch = Utils.RandomRange(Main.config.getDouble("auto-pickup.sound.pitch.min"), Main.config.getDouble("auto-pickup.sound.pitch.max"));
 		}
 		

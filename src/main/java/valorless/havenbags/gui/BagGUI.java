@@ -224,7 +224,7 @@ public class BagGUI implements Listener {
 				console.sendMessage(String.format(errorMessage, bag));
 				for (Bag openBag : Database.getOpenBags()) {
 		    		Log.debug(plugin, "[DI-36] " + "Open Bag: " + openBag.getUuid() + " - " + PDC.getString(bagItem, "uuid"));
-		    		if(openBag.getUuid() == PDC.getString(bagItem, "uuid")) {
+		    		if(openBag.getUuid().equalsIgnoreCase(PDC.getString(bagItem, "uuid"))) {
 		    			close(true);
 		    		}
 		    	}
@@ -270,11 +270,11 @@ public class BagGUI implements Listener {
         if (!e.getInventory().equals(inv)) return;
         if(e.getRawSlot() == -999) return;
         if(e.getHotbarButton() != -1) {
-        	Log.debug(plugin, "[DI-38] " + "" + e.getHotbarButton());
+        	Log.debug(plugin, "[DI-38] " + e.getHotbarButton());
         	e.setCancelled(true);
         	return;
         }
-        Log.debug(Main.plugin, "[DI-39] " + e.getRawSlot() + "");
+        Log.debug(Main.plugin, "[DI-39] " + e.getRawSlot());
         
         ItemStack clickedItem = e.getCurrentItem();
         ItemStack cursorItem = e.getCursor();
@@ -305,7 +305,7 @@ public class BagGUI implements Listener {
         				e.setCancelled(true);
         				//e.getWhoClicked().sendMessage(Lang.Get("prefix") + Lang.Parse(Main.weight.GetString("bag-cant-carry")));
         				List<Placeholder> placeholders = new ArrayList<Placeholder>();
-        				placeholders.add(new Placeholder("%item%", Main.translator.Translate(cursorItem.getTranslationKey())));
+        				placeholders.add(new Placeholder("%item%", Main.translator.translate(cursorItem.getTranslationKey())));
         				placeholders.add(new Placeholder("%weight%",  HavenBags.itemWeight(cursorItem) + ""));
         				placeholders.add(new Placeholder("%remaining%", (PDC.getDouble(bagItem, "weight-limit") - HavenBags.getWeight(cont)) + ""));
         				e.getWhoClicked().sendMessage(Lang.get("prefix") + Lang.parse(Main.weight.getString("bag-cant-carry"), placeholders, player));
@@ -345,7 +345,7 @@ public class BagGUI implements Listener {
             e.setCancelled(true);
         }
         
-		Bag data = Database.getBag(uuid, null);
+		Bag data = Database.getBag(uuid);
         
         //if (Main.config.GetBool("bags-in-bags") == true) return;
     	if(e.getRawSlot() < inv.getSize() && HavenBags.isItemBlacklisted(cursorItem, data)) {
@@ -372,7 +372,7 @@ public class BagGUI implements Listener {
         		e.setCancelled(true);
             	//e.getWhoClicked().sendMessage(Lang.Get("prefix") + Lang.Parse(Main.weight.GetString("bag-cant-carry")));
             	List<Placeholder> placeholders = new ArrayList<Placeholder>();
-            	placeholders.add(new Placeholder("%item%", Main.translator.Translate(clickedItem.getTranslationKey())));
+            	placeholders.add(new Placeholder("%item%", Main.translator.translate(clickedItem.getTranslationKey())));
             	placeholders.add(new Placeholder("%weight%",  HavenBags.itemWeight(clickedItem) + ""));
             	placeholders.add(new Placeholder("%remaining%", (PDC.getDouble(bagItem, "weight-limit") - HavenBags.getWeight(cont)) + ""));
             	e.getWhoClicked().sendMessage(Lang.get("prefix") + Lang.parse(Main.weight.getString("bag-cant-carry"), placeholders, player));
@@ -473,7 +473,7 @@ public class BagGUI implements Listener {
     	Log.debug(Main.plugin, "[BagGUI][DI-263] Unregistering listener for " + player.getName());
 		HandlerList.unregisterAll(this);
 		
-		Bukkit.getPluginManager().callEvent(new BagCloseEvent(inv, player, bagItem, Database.getBag(uuid, null), forced));
+		Bukkit.getPluginManager().callEvent(new BagCloseEvent(inv, player, bagItem, Database.getBag(uuid), forced));
 		
 		//UpdateTimestamp();
 		return true;

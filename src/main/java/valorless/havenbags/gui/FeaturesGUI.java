@@ -197,7 +197,7 @@ public class FeaturesGUI implements Listener {
 				ItemMeta fillMeta = fillerItem.getItemMeta();
 				fillMeta.setDisplayName(" ");
 				try {
-					if (Server.VersionHigherOrEqualTo(Version.v1_21)) {
+					if (Server.versionHigherOrEqualTo(Version.v1_21)) {
 						Method setHideTooltip = fillMeta.getClass().getMethod("setHideTooltip", boolean.class);
 						setHideTooltip.setAccessible(true);
 						setHideTooltip.invoke(fillMeta, true);
@@ -229,7 +229,7 @@ public class FeaturesGUI implements Listener {
 					ItemMeta fillMeta = customFillerItem.getItemMeta();
 					fillMeta.setDisplayName(" ");
 					try {
-						if (Server.VersionHigherOrEqualTo(Version.v1_21)) {
+						if (Server.versionHigherOrEqualTo(Version.v1_21)) {
 							Method setHideTooltip = fillMeta.getClass().getMethod("setHideTooltip", boolean.class);
 							setHideTooltip.setAccessible(true);
 							setHideTooltip.invoke(fillMeta, true);
@@ -480,7 +480,7 @@ public class FeaturesGUI implements Listener {
 					Material mat = Material.valueOf(entry.toUpperCase());
 					lore.add(
 							Lang.parse(
-									String.format(lineFormat, Main.translator.Translate(mat.getTranslationKey()))
+									String.format(lineFormat, Main.translator.translate(mat.getTranslationKey()))
 									, player)
 					);
 				}catch(Exception e) {

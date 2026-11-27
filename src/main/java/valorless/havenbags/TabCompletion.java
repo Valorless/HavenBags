@@ -120,6 +120,7 @@ public class TabCompletion implements TabCompleter {
 			if (sender.isOp()) {
 				subCommands.add("customcontent");
 				subCommands.add("pluginreload");
+				subCommands.add("dumplog");
 			}
 
 			StringUtil.copyPartialMatches(args[0], subCommands, completions);

@@ -1173,7 +1173,7 @@ public class Database {
 	@DoNotCall("This method is used internally to reset the tooltip-styles of all bags to the value in config.yml. It should not be called outside of HavenBags.")
 	public static void resetTooltipStyles() {
 		for (Bag data : data.values()) {
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_3)) {
+			if(Server.versionHigherOrEqualTo(Version.v1_21_3)) {
 				data.setTooltipStyle(Main.config.getString("bag.tooltip-style"));
 			}else {
 				data.setTooltipStyle(null);

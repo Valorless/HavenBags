@@ -69,7 +69,7 @@ public class BagHealth {
 	 * Non-numeric keys (besides {@code default}) will be ignored with a warning.
 	 */
 	public static void reload() {
-		enabled = Main.config.getBool("protect-bags.bag-health.enabled") && Main.config.GetBool("protect-bags.enabled");
+		enabled = Main.config.getBool("protect-bags.bag-health.enabled") && Main.config.getBool("protect-bags.enabled");
 		defaultHealth = Main.config.getInt("protect-bags.bag-health.health.default");
 		
 		// Cooldown (seconds -> ms)

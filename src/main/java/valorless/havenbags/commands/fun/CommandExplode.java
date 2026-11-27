@@ -15,7 +15,7 @@ import valorless.havenbags.Main;
 import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.datamodels.Sound;
 import valorless.havenbags.persistentdatacontainer.PDC;
-import valorless.valorlessutils.ValorlessUtils.Log;
+import valorless.valorlessutils.logging.Log;
 
 public class CommandExplode {
 
@@ -26,7 +26,7 @@ public class CommandExplode {
 		ItemStack item = player.getInventory().getItemInMainHand();
 		if(HavenBags.isBag(item)) {
 			if(Database.isBagOpen(item)) {
-				Log.Warning(Main.plugin, "Due to a recent bug, this player may be attempting to exploit the empty command while the bag is open: " + player.getName());
+				Log.warning(Main.plugin, "Due to a recent bug, this player may be attempting to exploit the empty command while the bag is open: " + player.getName());
 				return true;
 			}
 			if(HavenBags.isOwner(item, player)) {

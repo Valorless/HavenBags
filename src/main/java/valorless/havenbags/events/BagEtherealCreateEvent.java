@@ -3,6 +3,7 @@ package valorless.havenbags.events;
 import java.util.List;
 import java.util.UUID;
 
+import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -55,7 +56,7 @@ public class BagEtherealCreateEvent extends Event {
     }
 	
     /** The player who received the bag. */
-    private final Player player;
+    private final OfflinePlayer player;
     /** The command sender who issued the bag creation. */
     private final CommandSender sender;
     /** The unique identifier (UUID) of the player who received the bag. */
@@ -76,7 +77,7 @@ public class BagEtherealCreateEvent extends Event {
      * @param bagKey      The unique key associated with the created bag.
      * @param bagSettings The settings/configuration of the created ethereal bag.
      */
-    public BagEtherealCreateEvent(Player player, CommandSender sender, String bagId, String bagKey, EtherealBagSettings bagSettings) {
+    public BagEtherealCreateEvent(OfflinePlayer player, CommandSender sender, String bagId, String bagKey, EtherealBagSettings bagSettings) {
         this.player = player;
         this.sender = sender;
         this.uuid = player.getUniqueId();
@@ -90,7 +91,7 @@ public class BagEtherealCreateEvent extends Event {
      *
      * @return The player who received the bag.
      */
-    public Player getPlayer() {
+    public OfflinePlayer getPlayer() {
         return player;
     }
 

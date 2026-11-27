@@ -9,6 +9,7 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import valorless.havenbags.commands.*;
+import valorless.havenbags.commands.debug.CommandDumpLog;
 import valorless.havenbags.commands.debug.DebugHandler;
 import valorless.havenbags.commands.fun.CommandExplode;
 import valorless.valorlessutils.logging.Log;
@@ -75,6 +76,7 @@ public class CommandListener implements CommandExecutor {
 					case "convertepicbackpacks": return CommandConvertEpicBackpacks.run(cmd);
 					case "customcontent": return CommandCustomContent.run(cmd);
 					case "pluginreload": return CommandReloadPlugin.run(cmd);
+					case "dumplog": return CommandDumpLog.run(cmd);
 				}
 			}
 

@@ -255,7 +255,7 @@ public class HavenBags {
 					bag.getItemMeta().setCustomModelData(cmd);
 				}
 			}
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_4)) {
+			if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
 				String im = data.getItemmodel();
 				if(!Utils.IsStringNullOrEmpty(im)) {
 					if(bag.hasItemMeta()) {
@@ -333,7 +333,7 @@ public class HavenBags {
 					bag.getItemMeta().setCustomModelData(cmd);
 				}
 			}
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_4)) {
+			if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
 				String im = data.getItemmodel();
 				if(!Utils.IsStringNullOrEmpty(im)) {
 					if(bag.hasItemMeta()) {
@@ -406,7 +406,7 @@ public class HavenBags {
 	}
 
 	private static void updateNew(ItemStack bag, OfflinePlayer player) {
-		if(Server.VersionHigherOrEqualTo(Version.v1_21)) {
+		if(Server.versionHigherOrEqualTo(Version.v1_21)) {
 			ItemUtils.SetMaxStackSize(bag, 1);
 		}
 
@@ -449,7 +449,7 @@ public class HavenBags {
 		}
 
 		if(PDC.has(bag, "tooltip")) {
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_3)) {
+			if(Server.versionHigherOrEqualTo(Version.v1_21_3)) {
 				bagMeta.setTooltipStyle(NamespacedKey.fromString(PDC.getString(bag, "tooltip")));
 			}
 		}
@@ -459,7 +459,7 @@ public class HavenBags {
 	}
 
 	public static void updateUsed(ItemStack bag, Bag data, OfflinePlayer player) {
-		if(Server.VersionHigherOrEqualTo(Version.v1_21)) {
+		if(Server.versionHigherOrEqualTo(Version.v1_21)) {
 			ItemUtils.SetMaxStackSize(bag, 1);
 		}
 
@@ -509,7 +509,7 @@ public class HavenBags {
 								} else {
 									items.add(Lang.parse(Lang.get("bag-content-item"), itemph, player));
 								}
-							} else if (Server.VersionHigherOrEqualTo(Version.v1_20_5)) {
+							} else if (Server.versionHigherOrEqualTo(Version.v1_20_5)) {
 								if (ItemUtils.HasItemName(inventory.get(i))) {
 									itemph.add(new Placeholder("%item%", ItemUtils.GetItemName(inventory.get(i))));
 									itemph.add(new Placeholder("%amount%", inventory.get(i).getAmount()));
@@ -520,7 +520,7 @@ public class HavenBags {
 										items.add(Lang.parse(Lang.get("bag-content-item"), itemph, player));
 									}
 								} else {
-									itemph.add(new Placeholder("%item%", Main.translator.Translate(inventory.get(i).getType().getTranslationKey())));
+									itemph.add(new Placeholder("%item%", Main.translator.translate(inventory.get(i).getType().getTranslationKey())));
 									itemph.add(new Placeholder("%amount%", inventory.get(i).getAmount()));
 
 									if (inventory.get(i).getAmount() != 1) {
@@ -530,7 +530,7 @@ public class HavenBags {
 									}
 								}
 							} else {
-								itemph.add(new Placeholder("%item%", Main.translator.Translate(inventory.get(i).getType().getTranslationKey())));
+								itemph.add(new Placeholder("%item%", Main.translator.translate(inventory.get(i).getType().getTranslationKey())));
 								itemph.add(new Placeholder("%amount%", inventory.get(i).getAmount()));
 
 								if (inventory.get(i).getAmount() != 1) {
@@ -540,7 +540,7 @@ public class HavenBags {
 								}
 							}
 						} else {
-							itemph.add(new Placeholder("%item%", Main.translator.Translate(inventory.get(i).getType().getTranslationKey())));
+							itemph.add(new Placeholder("%item%", Main.translator.translate(inventory.get(i).getType().getTranslationKey())));
 							itemph.add(new Placeholder("%amount%", inventory.get(i).getAmount()));
 
 							if (inventory.get(i).getAmount() != 1) {
@@ -563,26 +563,26 @@ public class HavenBags {
                             int amount = itemMap.getOrDefault(key, 0);
                             amount += item.getAmount();
                             itemMap.put(key, amount);
-                        } else if (Server.VersionHigherOrEqualTo(Version.v1_20_5)) {
+                        } else if (Server.versionHigherOrEqualTo(Version.v1_20_5)) {
                             if (ItemUtils.HasItemName(item)) {
                                 String key = ItemUtils.GetItemName(item);
                                 int amount = itemMap.getOrDefault(key, 0);
                                 amount += item.getAmount();
                                 itemMap.put(key, amount);
                             } else {
-                                String key = Main.translator.Translate(item.getType().getTranslationKey());
+                                String key = Main.translator.translate(item.getType().getTranslationKey());
                                 int amount = itemMap.getOrDefault(key, 0);
                                 amount += item.getAmount();
                                 itemMap.put(key, amount);
                             }
                         } else {
-                            String key = Main.translator.Translate(item.getType().getTranslationKey());
+                            String key = Main.translator.translate(item.getType().getTranslationKey());
                             int amount = itemMap.getOrDefault(key, 0);
                             amount += item.getAmount();
                             itemMap.put(key, amount);
                         }
                     } else {
-                        String key = Main.translator.Translate(item.getType().getTranslationKey());
+                        String key = Main.translator.translate(item.getType().getTranslationKey());
                         int amount = itemMap.getOrDefault(key, 0);
                         amount += item.getAmount();
                         itemMap.put(key, amount);
@@ -735,26 +735,26 @@ public class HavenBags {
 		}
 
 		if(data.getTooltipStyle() != null) {
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_3)) {
+			if(Server.versionHigherOrEqualTo(Version.v1_21_3)) {
 				if(!Utils.IsStringNullOrEmpty(data.getTooltipStyle())) {
 					bagMeta.setTooltipStyle(NamespacedKey.fromString(data.getTooltipStyle()));
 				}
 
 			}
 		}else {
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_3)) {
+			if(Server.versionHigherOrEqualTo(Version.v1_21_3)) {
 				if(Utils.IsStringNullOrEmpty(Main.config.getString("bag.tooltip-style"))) {
 					bagMeta.setTooltipStyle(NamespacedKey.fromString(Main.config.getString("bag.tooltip-style")));
 				}
 			}
 		}
 		if(PDC.has(bag, "tooltip")) {
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_3)) {
+			if(Server.versionHigherOrEqualTo(Version.v1_21_3)) {
 				bagMeta.setTooltipStyle(NamespacedKey.fromString(PDC.getString(bag, "tooltip")));
 			}
 		}
 
-		if(Server.VersionHigherOrEqualTo(Version.v1_21_3)) {
+		if(Server.versionHigherOrEqualTo(Version.v1_21_3)) {
 			if(bagMeta.hasTooltipStyle()) {
 				if(bagMeta.getTooltipStyle().toString().equalsIgnoreCase("minecraft:null") || bagMeta.getTooltipStyle().toString().equalsIgnoreCase("minecraft:minecraft")) {
 					if(Utils.IsStringNullOrEmpty(Main.config.getString("bag.tooltip-style"))) {
@@ -1298,7 +1298,7 @@ public class HavenBags {
 		}
 		meta.setLore(l);
 		if(!Utils.IsStringNullOrEmpty(itemModel)) {
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_4)) {
+			if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
 				meta.setItemModel(NamespacedKey.fromString(itemModel));
 			}
 		}
@@ -1338,7 +1338,7 @@ public class HavenBags {
 		}
 		meta.setLore(l);
 		if(!Utils.IsStringNullOrEmpty(itemModel)) {
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_4)) {
+			if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
 				meta.setItemModel(NamespacedKey.fromString(itemModel));
 			}
 		}
@@ -1358,7 +1358,7 @@ public class HavenBags {
 	public static boolean isBagFull(ItemStack bag) {
 		try {
 			int size = PDC.getInteger(bag, "size");
-			List<ItemStack> content = Database.getBag(HavenBags.getBagUUID(bag), null).getContent();
+			List<ItemStack> content = Database.getBag(HavenBags.getBagUUID(bag)).getContent();
 			content.removeIf(item -> item.getType() == Material.AIR);
 			content.removeIf(Objects::isNull);
 			return content.size() >= size;
@@ -1396,7 +1396,7 @@ public class HavenBags {
 	public static boolean isBagEmpty(ItemStack bag) {
 		try {
 			int size = PDC.getInteger(bag, "size");
-			List<ItemStack> content = Database.getBag(HavenBags.getBagUUID(bag), null).getContent();
+			List<ItemStack> content = Database.getBag(HavenBags.getBagUUID(bag)).getContent();
 			content.removeIf(item -> item.getType() == Material.AIR);
 			content.removeIf(Objects::isNull);
 			return size == 0 || content.isEmpty();
@@ -1433,7 +1433,7 @@ public class HavenBags {
 
 	public static int slotsEmpty(ItemStack bag) {
 		int size = PDC.getInteger(bag, "size");
-		List<ItemStack> content = Database.getBag(HavenBags.getBagUUID(bag), null).getContent();
+		List<ItemStack> content = Database.getBag(HavenBags.getBagUUID(bag)).getContent();
 		content.removeIf(Objects::isNull);
 		content.removeIf(item -> item.getType() == Material.AIR);
 		return size - content.size();
@@ -1443,7 +1443,7 @@ public class HavenBags {
 		//Log.Error(Main.plugin, "content " + PDC.GetInt(bag, "bag-size"));
 		double size = Double.parseDouble(PDC.getInteger(bag, "size") + ".0");
 		//Log.Error(Main.plugin, "size " + size);
-		List<ItemStack> used = Database.getBag(HavenBags.getBagUUID(bag), null).getContent();
+		List<ItemStack> used = Database.getBag(HavenBags.getBagUUID(bag)).getContent();
 		used.removeIf(Objects::isNull);
 		used.removeIf(item -> item.getType() == Material.AIR);
 		//Log.Error(Main.plugin, "empty " + (size - used.size()));
@@ -1510,7 +1510,7 @@ public class HavenBags {
 		int count = 0;
 
 		for(BagSimple bag : HavenBags.getBagsDataInInventory(player)) {
-			count += Database.getBag(HavenBags.getBagUUID(bag.item), null).getSize();
+			count += Database.getBag(HavenBags.getBagUUID(bag.item)).getSize();
 		}
 
 		return count;
@@ -1520,8 +1520,8 @@ public class HavenBags {
 		boolean access = false;
 		String uuid = player.getUniqueId().toString();
 		for(BagSimple bag : HavenBags.getBagsDataInInventory(player)) {
-			if(Database.getBag(HavenBags.getBagUUID(bag.item), null).getOwner().equalsIgnoreCase(uuid)) access = true;
-			for(String trusted : Database.getBag(HavenBags.getBagUUID(bag.item), null).getTrusted()) {
+			if(Database.getBag(HavenBags.getBagUUID(bag.item)).getOwner().equalsIgnoreCase(uuid)) access = true;
+			for(String trusted : Database.getBag(HavenBags.getBagUUID(bag.item)).getTrusted()) {
 				if (trusted.equalsIgnoreCase(uuid)) {
 					access = true;
 					break;

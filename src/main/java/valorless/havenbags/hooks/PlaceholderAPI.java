@@ -68,7 +68,7 @@ public class PlaceholderAPI extends PlaceholderExpansion{
 					int count = 0;
 
 					for(String bag : Database.getBags(pl.getUniqueId().toString())) {
-						Bag data = Database.getBag(bag, null);
+						Bag data = Database.getBag(bag);
 						count += HavenBags.countItems(data.getContent(), Material.valueOf(material.toUpperCase()));
 					}
 
@@ -100,7 +100,7 @@ public class PlaceholderAPI extends PlaceholderExpansion{
 		}
 
 		if(identifier.contains("player_has_bag")) {
-			return (Database.getBags(player.getUniqueId().toString()).size() != 0) ? "true" : "false";
+			return !Database.getBags(player.getUniqueId().toString()).isEmpty() ? "true" : "false";
 		}
 
 		if(identifier.contains("carry_max")) {
@@ -123,7 +123,7 @@ public class PlaceholderAPI extends PlaceholderExpansion{
 					int count = 0;
 
 					for(BagSimple bag : HavenBags.getBagsDataInInventory(pl)) {
-						count += Database.getBag(HavenBags.getBagUUID(bag.item), null).getSize();
+						count += Database.getBag(HavenBags.getBagUUID(bag.item)).getSize();
 					}
 
 					return "" + count;

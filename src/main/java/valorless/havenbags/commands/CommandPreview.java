@@ -21,12 +21,12 @@ import valorless.havenbags.datamodels.Placeholder;
 import valorless.havenbags.gui.BagGUI;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
-import valorless.valorlessutils.ValorlessUtils.Log;
+import valorless.valorlessutils.logging.Log;
 import valorless.valorlessutils.utils.Utils;
 
 /**
- * @Deprecated To be removed due to the addition of {@link valorless.havenbags.gui.AdminGUI valorless.havenbags.AdminGUI},
- * and the additional of multiple database types.
+ * @deprecated To be removed due to the addition of {@link valorless.havenbags.gui.AdminGUI valorless.havenbags.AdminGUI},
+ * and the addition of multiple database types.
  */
 @Deprecated
 public class CommandPreview {
@@ -61,7 +61,7 @@ public class CommandPreview {
 				String uuid = command.args[2];
 				String path = String.format("%s/bags/%s/%s.yml", Main.plugin.getDataFolder(), owner, uuid);
 				File bagData;
-				Bag bag = Database.getBag(uuid, null);
+				Bag bag = Database.getBag(uuid);
 				try {
 					bagData = new File(path);
 				} catch(Exception e) {
@@ -131,7 +131,7 @@ public class CommandPreview {
 		    						items.add(Lang.parse(Lang.get("bag-content-item"), itemph, player));
 		    					}
 			    			}else {
-		    	    			itemph.add(new Placeholder("%item%", Main.translator.Translate(Content.get(i).getType().getTranslationKey())));
+		    	    			itemph.add(new Placeholder("%item%", Main.translator.translate(Content.get(i).getType().getTranslationKey())));
 		    	    			itemph.add(new Placeholder("%amount%", Content.get(i).getAmount()));
 		    	    			if(Content.get(i).getAmount() != 1) {
 		        					items.add(Lang.parse(Lang.get("bag-content-item-amount"), itemph, player));
@@ -186,8 +186,8 @@ public class CommandPreview {
 				gui.openInventory(Bukkit.getPlayer(command.sender.getName()));
 				//HavenBags.activeBags.remove(gui);
 				
-				Log.Debug(Main.plugin, "[DI-142] " + "Attempting to preview bag");
-				Log.Debug(Main.plugin, "[DI-143] " + String.format("%s previwing bag: %s/%s size: %s", command.sender.getName(), owner, uuid, contSize.size()));
+				Log.debug(Main.plugin, "[DI-142] " + "Attempting to preview bag");
+				Log.debug(Main.plugin, "[DI-143] " + String.format("%s previwing bag: %s/%s size: %s", command.sender.getName(), owner, uuid, contSize.size()));
 				//content = 
 			}else {
 				// No uuid

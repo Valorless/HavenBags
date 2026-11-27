@@ -37,6 +37,7 @@ import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Standalone;
 import valorless.valorlessutils.logging.Log;
 import valorless.valorlessutils.config.Config;
+import valorless.valorlessutils.translate.Language;
 import valorless.valorlessutils.translate.Translator;
 import valorless.valorlessutils.utils.Utils;
 import org.bukkit.Bukkit;
@@ -52,6 +53,8 @@ import java.util.List;
 
 @SuppressWarnings({"deprecated", "unused"})
 public final class Main extends JavaPlugin implements Listener {
+	private static boolean shutdown = false;
+
 	public static JavaPlugin plugin;
 	public static Config config;
 	//public static Config timeTable;
@@ -67,6 +70,7 @@ public final class Main extends JavaPlugin implements Listener {
 	int newupdate = 9999999;
 	String newVersion = null;
 	public static Translator translator;
+	private static Boolean standalone = false;
 	
 	public String[] commands = {
     		"havenbags", "bags", "bag",
@@ -79,6 +83,7 @@ public final class Main extends JavaPlugin implements Listener {
 			// Check if a correct version of ValorlessUtils is in use, otherwise don't run the rest of the code.
 			if (!valorlessUtils()) return;
 		}else{
+			standalone = true;
 			Standalone.onLoad(this);
 			//ValorlessUtils.plugin = this;
 			//Field vLang = ReflectUtils.getField(ValorlessUtils.class, "lang");
@@ -162,6 +167,7 @@ public final class Main extends JavaPlugin implements Listener {
 	@Override
     public void onEnable() {
 		if(getDescription().getVersion().contains("-standalone")) {
+			standalone = true;
 			Standalone.onEnable(this);
 		}
 
@@ -195,7 +201,7 @@ public final class Main extends JavaPlugin implements Listener {
 		
 		Log.debug(plugin, "[DI-1] " + System.currentTimeMillis() / 1000L);
 		
-		translator = new Translator(config.getString("language"));
+		translator = new Translator(Language.getLanguage(config.getString("language")));
 		
 		validateSizeTextures();
 		
@@ -269,6 +275,7 @@ public final class Main extends JavaPlugin implements Listener {
 
 	@Override
     public void onDisable() {
+    	shutdown = true;
     	closeBags(); // Close all open bags to prevent duping and other issues.
     	if(!BackBag.tracking.isEmpty()) {
     		for(Player player : BackBag.tracking.keySet()) {
@@ -288,6 +295,7 @@ public final class Main extends JavaPlugin implements Listener {
     }
 	
 	public void onCrashDisable() {
+    	shutdown = true;
     	closeBags();
     	if(!BackBag.tracking.isEmpty()) {
     		for(Player player : BackBag.tracking.keySet()) {
@@ -302,7 +310,6 @@ public final class Main extends JavaPlugin implements Listener {
     	SkinCache.shutdown();
     	EtherealBags.shutdown();
     	Insurance.shutdown();
-		
 	}
     
     public static void closeBags() {
@@ -313,7 +320,7 @@ public final class Main extends JavaPlugin implements Listener {
     				bag.getGui().close(true);
     			}
     		} catch (Exception e) {
-    		
+    			e.printStackTrace();
     		}
     	}
     	//activeBags.clear();
@@ -437,6 +444,7 @@ public final class Main extends JavaPlugin implements Listener {
     	try {
     		Runtime.getRuntime().addShutdownHook(
     				new Thread(() -> {
+						if(shutdown) return;
     					Log.error(plugin, "Detected possible crash. Attempting to save data, close bags properly and shutting down.");
     					onCrashDisable(); // Attempt to run the onDisable method to save data and close bags properly. This won't work on hard crashes, but should work on soft crashes.
     					Bukkit.getServer().getPluginManager().disablePlugin(this); // Disable the plugin to prevent further issues. Again, this won't work on hard crashes.
@@ -447,4 +455,8 @@ public final class Main extends JavaPlugin implements Listener {
         	Log.error(plugin, "Failed to register shutdown hook for crash detection. Data may not be saved properly on crashes.");
         }
     }
+
+	public static boolean isStandalone(){
+		return standalone;
+	}
 }

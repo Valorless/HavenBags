@@ -93,12 +93,12 @@ public class BagUpgrade implements Listener{
 			if(split.length == 3) {
 				cmd = Integer.parseInt(split[2]);
 				if(upgrade.hasItemMeta()) {
-					if(upgrade.getItemMeta().hasCustomModelData() == false) return;
+					if(!upgrade.getItemMeta().hasCustomModelData()) return;
 					if(upgrade.getItemMeta().getCustomModelData() != cmd) return;
 				}else return;
 			}
 		}catch(Exception e) { //ItemModel
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_4)) {
+			if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
 				model = split[2];
 				if(upgrade.hasItemMeta()) {
 					if(ItemUtils.GetItemModel(upgrade) == null) return;
@@ -161,7 +161,7 @@ public class BagUpgrade implements Listener{
 					}else return;
 				}
 			}catch(Exception e) { //ItemModel
-				if(Server.VersionHigherOrEqualTo(Version.v1_21_4)) {
+				if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
 					Log.debug(Main.plugin, "[DI-81] " + "[BagUpgrade] Checking ItemModel");
 					model = split[2];
 					Log.debug(Main.plugin, "[DI-82] " + "[BagUpgrade] " + model);
@@ -179,7 +179,7 @@ public class BagUpgrade implements Listener{
 			Log.debug(Main.plugin, "[DI-83] " + "[BagUpgrade] Size set to " + PDC.getInteger(clicked, "size"));
 
 			if(Main.weight.getBool("weight-per-size")) {
-				Database.getBag(HavenBags.getBagUUID(clicked), null).setWeightMax(Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
+				Database.getBag(HavenBags.getBagUUID(clicked)).setWeightMax(Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
 				//Database.setWeightMax(HavenBags.getBagUUID(clicked), Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
 				Log.debug(Main.plugin, "[DI-84] " + "[BagUpgrade] Weight Limit set to " + Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
 			}

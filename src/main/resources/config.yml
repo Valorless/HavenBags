@@ -5,7 +5,7 @@
 ############################################################
 
 # DO NOT EDIT
-config-version: 6
+config-version: 7
 
 # Additional messages used for debugging.
 debug: false
