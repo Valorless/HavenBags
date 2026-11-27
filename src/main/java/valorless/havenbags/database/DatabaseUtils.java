@@ -24,11 +24,6 @@ import valorless.valorlessutils.utils.Utils;
 
 public class DatabaseUtils {
 
-	private static final Set<String> ENCHANTMENT_COMPONENT_KEYS = Set.of(
-			"minecraft:enchantments",
-			"minecraft:stored_enchantments"
-	);
-
 	public static List<ItemStack> loadContent(String jsonString, String uuid) {
 		List<JsonObject> json = Database.deserializeItemStackList(jsonString);
 		boolean error = false;
