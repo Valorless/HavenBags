@@ -351,7 +351,7 @@ public class MySQL {
 	                data.setAutopickup(rs.getString("auto_pickup"));
 	                data.setWeight(rs.getDouble("weight"));
 	                data.setWeightMax(rs.getDouble("weight_max"));
-	                data.setContent(loadContent(rs.getString("content"), data.getUuid()));
+	                data.setContent(DatabaseUtils.loadContent(rs.getString("content"), data.getUuid()));
 	                data.setOpen(rs.getBoolean("open"));
 	                
 	                DatabaseUtils.applyExtra(data, rs.getString("extra"));
@@ -394,7 +394,7 @@ public class MySQL {
 	                data.setAutopickup(rs.getString("auto_pickup"));
 	                data.setWeight(rs.getDouble("weight"));
 	                data.setWeightMax(rs.getDouble("weight_max"));
-	                data.setContent(loadContent(rs.getString("content"), data.getUuid()));
+	                data.setContent(DatabaseUtils.loadContent(rs.getString("content"), data.getUuid()));
 	                data.setOpen(rs.getBoolean("open"));
 	                
 	                DatabaseUtils.applyExtra(data, rs.getString("extra"));
@@ -426,40 +426,4 @@ public class MySQL {
 	        e.printStackTrace();
 	    }
 	}
-	
-	public List<ItemStack> loadContent(String jsonString, String uuid) {
-    	List<JsonObject> json = Database.deserializeItemStackList(jsonString);
-		
-		List<ItemStack> items = new ArrayList<>();
-		for(JsonObject e : json) {
-			if(e == null) {
-				items.add(null); 
-				continue;
-			}
-			String entry = e.toString();
-			//Log.Info(Main.plugin, entry + "");
-			entry = entry.replace("◊","'");
-			ItemStack item = null;
-			if(entry.equalsIgnoreCase("null")) {
-				items.add(null); 
-				continue;
-			}
-			if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
-				try {
-					item = JsonUtils.fromJson(
-							FoodComponentFixer.fixFoodJson(entry)
-							);
-				}catch(Exception E) {
-					Log.error(uuid);
-					Log.error(entry);
-					Log.info(FoodComponentFixer.fixFoodJson(entry));
-					E.printStackTrace();
-				}
-			}else {
-				item = JsonUtils.fromJson(entry);
-			}
-			items.add(item);
-		}
-		return items;
-    }
 }

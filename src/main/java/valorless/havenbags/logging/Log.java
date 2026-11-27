@@ -66,7 +66,7 @@ public interface Log {
      */
     public static void error(String msg) {
         msg = McToAnsi.convert(Lang.parse(msg));
-        Logger.getLogger("Minecraft").log(Level.SEVERE, "[" + Main.plugin + "] " + msg);
+        Logger.getLogger("Minecraft").log(Level.SEVERE, "[" + Main.plugin.getName() + "] " + msg);
     }
 
     /**
@@ -83,7 +83,7 @@ public interface Log {
      */
     public static void stackTrace(String msg, Exception e) {
         msg = McToAnsi.convert(Lang.parse(msg));
-        Logger.getLogger("Minecraft").log(Level.SEVERE, "[" + Main.plugin + "] " + msg);
+        Logger.getLogger("Minecraft").log(Level.SEVERE, "[" + Main.plugin.getName() + "] " + msg);
         e.printStackTrace();
     }
 
@@ -103,9 +103,15 @@ public interface Log {
      * @param msg the debug message to write
      */
     public static void debug(String msg) {
+        if(Main.config == null){
+            Log.warning("Log.debug called before the config was loaded.");
+            msg = McToAnsi.convert(Lang.parse(msg));
+            Logger.getLogger("Minecraft").log(Level.WARNING, "[DEBUG][" + Main.plugin.getName() + "] " + msg);
+            return;
+        }
         if (Main.config.getBool("debug")) {
             msg = McToAnsi.convert(Lang.parse(msg));
-            Logger.getLogger("Minecraft").log(Level.WARNING, "[DEBUG][" + Main.plugin + "] " + msg);
+            Logger.getLogger("Minecraft").log(Level.WARNING, "[DEBUG][" + Main.plugin.getName() + "] " + msg);
         }
     }
 }

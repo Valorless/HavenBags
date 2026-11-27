@@ -10,16 +10,8 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.bukkit.inventory.ItemStack;
-
-import com.google.gson.JsonObject;
-
-import valorless.havenbags.Database;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Bag;
-import valorless.havenbags.utils.FoodComponentFixer;
-import valorless.valorlessutils.Server;
-import valorless.valorlessutils.Server.Version;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.json.JsonUtils;
 
@@ -288,7 +280,7 @@ public class SQLite {
                 data.setAutopickup(rs.getString("auto_pickup"));
                 data.setWeight(rs.getDouble("weight"));
                 data.setWeightMax(rs.getDouble("weight_max"));
-                data.setContent(loadContent(rs.getString("content"), data.getUuid()));
+                data.setContent(DatabaseUtils.loadContent(rs.getString("content"), data.getUuid()));
                 
                 DatabaseUtils.applyExtra(data, rs.getString("extra"));
                 
@@ -318,40 +310,4 @@ public class SQLite {
 	        e.printStackTrace();
 	    }
 	}
-    
-    public List<ItemStack> loadContent(String jsonString, String uuid) {
-    	List<JsonObject> json = Database.deserializeItemStackList(jsonString);
-		
-		List<ItemStack> items = new ArrayList<>();
-		for(JsonObject e : json) {
-			if(e == null) {
-				items.add(null); 
-				continue;
-			}
-			String entry = e.toString();
-			//Log.Info(Main.plugin, entry + "");
-			entry = entry.replace("◊","'");
-			ItemStack item = null;
-			if(entry.equalsIgnoreCase("null")) {
-				items.add(null); 
-				continue;
-			}
-			if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
-				try {
-					item = JsonUtils.fromJson(
-							FoodComponentFixer.fixFoodJson(entry)
-							);
-				}catch(Exception E) {
-					Log.error(uuid);
-					Log.error(entry);
-					Log.info(FoodComponentFixer.fixFoodJson(entry));
-					E.printStackTrace();
-				}
-			}else {
-				item = JsonUtils.fromJson(entry);
-			}
-			items.add(item);
-		}
-		return items;
-    }
 }

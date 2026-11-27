@@ -3,12 +3,120 @@ package valorless.havenbags.database;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
+import com.google.gson.JsonObject;
+import org.bukkit.JukeboxSong;
+import org.bukkit.Registry;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.ItemStack;
+import valorless.havenbags.Database;
 import valorless.havenbags.datamodels.Bag;
+import valorless.havenbags.datamodels.pairs.Pair;
+import valorless.havenbags.logging.ErrorLog;
+import valorless.havenbags.logging.Log;
+import valorless.havenbags.utils.EnchantmentJsonUtil;
+import valorless.havenbags.utils.FoodComponentFixer;
+import valorless.havenbags.utils.JukeboxJsonUtil;
+import valorless.valorlessutils.Server;
+import valorless.valorlessutils.json.JsonUtils;
 import valorless.valorlessutils.utils.Utils;
 
 public class DatabaseUtils {
-	
+
+	private static final Set<String> ENCHANTMENT_COMPONENT_KEYS = Set.of(
+			"minecraft:enchantments",
+			"minecraft:stored_enchantments"
+	);
+
+	public static List<ItemStack> loadContent(String jsonString, String uuid) {
+		List<JsonObject> json = Database.deserializeItemStackList(jsonString);
+		boolean error = false;
+
+		List<ItemStack> items = new ArrayList<>();
+		for(JsonObject e : json) {
+			if(e == null) {
+				items.add(null);
+				continue;
+			}
+
+			String entry = e.toString();
+			entry = entry.replace("◊", "'");
+			if(entry.equalsIgnoreCase("null")) {
+				items.add(null);
+				continue;
+			}
+
+			try {
+				String fixedEntry = entry;
+				if(Server.versionHigherOrEqualTo(Server.Version.v1_21_4)) {
+					fixedEntry = FoodComponentFixer.fixFoodJson(entry);
+				}
+
+				Pair<String, Boolean> e_result = stripInvalidEnchantments(fixedEntry, uuid);
+				fixedEntry = e_result.getKey();
+				if(e_result.getValue()) {
+					error = true;
+				}
+
+				Pair<String, Boolean> m_result = stripInvalidMusic(fixedEntry, uuid);
+				fixedEntry = m_result.getKey();
+				if(m_result.getValue()) {
+					error = true;
+				}
+
+				items.add(JsonUtils.fromJson(fixedEntry));
+			} catch (Throwable ex) {
+				error = true;
+				ErrorLog.addLog("Failed to load bag content for bag UUID: " + uuid + ". Invalid entry was removed. Error: " + ex.getMessage());
+				// Drop invalid elements instead of failing bag loading.
+			}
+		}
+
+		if(error) {
+			Log.error("Something failed to load from bag UUID: " + uuid + ". Please check the /HavenBags/data_error.log for details.");
+		}
+		return items;
+	}
+
+	public static Pair<String, Boolean> stripInvalidEnchantments(String entry, String uuid) {
+		String fixedEntry = entry;
+		boolean error = false;
+		Set<String> validEnchantments = Registry.ENCHANTMENT.stream()
+				.map(Enchantment::getKey)
+				.map(key -> key.getNamespace() + ":" + key.getKey())
+				.collect(Collectors.toSet());
+
+		Set<String> enchants = EnchantmentJsonUtil.extractEnchantmentKeys(entry);
+		for(String enchantmentKey : enchants) {
+			if(!validEnchantments.contains(enchantmentKey)) {
+				fixedEntry = EnchantmentJsonUtil.removeEnchantment(fixedEntry, enchantmentKey);
+				ErrorLog.addLog("Failed to get missing enchantment for bag UUID: " + uuid + ". Invalid enchantment '" + enchantmentKey + "' was removed from the bag content.");
+				error = true;
+			}
+		}
+
+		return new Pair<>(fixedEntry, error);
+	}
+
+	public static Pair<String, Boolean> stripInvalidMusic(String entry, String uuid) {
+		String fixedEntry = entry;
+		boolean error = false;
+		Set<String> valid = Registry.JUKEBOX_SONG.stream()
+				.map(JukeboxSong::getKey)
+				.map(key -> key.getNamespace() + ":" + key.getKey())
+				.collect(Collectors.toSet());
+
+		String music = JukeboxJsonUtil.extractSong(entry);
+		if(music != null && !valid.contains(music)) {
+			fixedEntry = JukeboxJsonUtil.removeSong(fixedEntry, music);
+			ErrorLog.addLog("Failed to get missing music for bag UUID: " + uuid + ". Invalid music '" + music + "' was removed from the bag content.");
+			error = true;
+		}
+
+		return new Pair<>(fixedEntry, error);
+	}
+
 	public static String extra(Bag data) {
 		String text = "extra{";
 		

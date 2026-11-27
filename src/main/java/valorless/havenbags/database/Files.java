@@ -103,39 +103,7 @@ public class Files {
 	
 	private static List<ItemStack> loadContent(Config file) {
 		String uuid = file.getString("uuid");
-		List<JsonObject> json = Database.deserializeItemStackList(file.getString("content"));
-		
-		List<ItemStack> items = new ArrayList<>();
-		for(JsonObject e : json) {
-			if(e == null) {
-				items.add(null); 
-				continue;
-			}
-			String entry = e.toString();
-			//Log.Info(Main.plugin, entry + "");
-			entry = entry.replace("◊","'");
-			ItemStack item = null;
-			if(entry.equalsIgnoreCase("null")) {
-				items.add(null); 
-				continue;
-			}
-			if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
-				try {
-					item = JsonUtils.fromJson(
-							FoodComponentFixer.fixFoodJson(entry)
-							);
-				}catch(Exception E) {
-					Log.error(uuid);
-					Log.error(entry);
-					Log.info(FoodComponentFixer.fixFoodJson(entry));
-					E.printStackTrace();
-				}
-			}else {
-				item = JsonUtils.fromJson(entry);
-			}
-			items.add(item);
-		}
-		return items;
+		return DatabaseUtils.loadContent(file.getString("content"), uuid);
 	}
 	
 	public static void deleteFile(String owner, String uuid) {
