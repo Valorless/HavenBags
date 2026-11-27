@@ -17,7 +17,7 @@ import valorless.valorlessutils.utils.Utils;
 public class Magnet {
 
 	public static void init() {
-		Log.debug("[DI-251] Registering Magnet");
+		Log.debug("Registering Magnet");
 
 		Integer ticks = Utils.Clamp(Main.config.getInt("magnet.tick-rate"), 1, 999);
 

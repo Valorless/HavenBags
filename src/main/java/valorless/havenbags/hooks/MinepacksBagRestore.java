@@ -29,7 +29,7 @@ import valorless.valorlessutils.utils.Utils;
 public class MinepacksBagRestore implements Listener{
 	
 	public static void init() {
-		Log.debug("[DI-211] Registering MinepacksBagRestore");
+		Log.debug("Registering MinepacksBagRestore");
 		Main.registerListener(new MinepacksBagRestore());
 	}
 	
@@ -40,7 +40,7 @@ public class MinepacksBagRestore implements Listener{
 		playersRemain = playersRemaining();
 		if(!playersRemain) return;
         Player player = event.getPlayer();
-        Log.debug("[DI-212] [MinepacksBagRestore] " + player.getName());
+        Log.debug("[MinepacksBagRestore] " + player.getName());
         Config config = new Config(Main.plugin, "minepacks/players.yml");
         ConfigurationSection playersSection = config.getConfigurationSection("players");
         
@@ -54,13 +54,13 @@ public class MinepacksBagRestore implements Listener{
         	return;
         }else {
         	for (String playerKey : playersSection.getKeys(false)) {
-        		Log.debug("[DI-213] [MinepacksBagRestore] " + playerKey);
+        		Log.debug("[MinepacksBagRestore] " + playerKey);
         		if(playerKey.equalsIgnoreCase(player.getUniqueId().toString())) {
         			String baguuid = config.getString(String.format("players.%s", playerKey));
-            		Log.debug("[DI-214] [MinepacksBagRestore] " + baguuid);
+            		Log.debug("[MinepacksBagRestore] " + baguuid);
         			ItemStack bag = getBag(baguuid, playerKey, player);
         			if(bag != null) {
-                		Log.debug("[DI-215] [MinepacksBagRestore] " + "BagData found, giving bag.");
+                		Log.debug("[MinepacksBagRestore] " + "BagData found, giving bag.");
         				giveItem(player, bag);
         				config.set(String.format("players.%s", playerKey), null);
         				config.saveConfig();

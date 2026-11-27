@@ -18,7 +18,7 @@ public class PickupPrevention implements Listener {
 	public static JavaPlugin plugin;
 
 	public static void init() {
-		Log.debug("[DI-12] Registering PickupPrevention");
+		Log.debug("Registering PickupPrevention");
 		Main.registerListener(new PickupPrevention());
 	}
 	

@@ -16,19 +16,19 @@ public class NoteBlockUtils implements Listener {
 	@SuppressWarnings("deprecation")
 	public static Boolean compareNoteBlock(NoteBlock noteBlock, String instrument, int note) {
 		if (noteBlock == null || instrument == null) {
-			Log.debug("NoteBlock or instrument is null.");
+			Log.debug("[NoteBlockUtils] NoteBlock or instrument is null.");
 			return false;
 		}
 
 		// Check if the NoteBlock's instrument matches
-		Log.debug("Comparing NoteBlock instrument: " + noteBlock.getInstrument() + " with instrument: " + instrument);
+		Log.debug("[NoteBlockUtils] Comparing NoteBlock instrument: " + noteBlock.getInstrument() + " with instrument: " + instrument);
 		if (!noteBlock.getInstrument().toString().equalsIgnoreCase(instrument)) {
 			return false;
 		}
 
 		// Check if the NoteBlock's note matches
 		try {
-			Log.debug("Comparing NoteBlock note: " + noteBlock.getNote().getId() + " with note: " + note);
+			Log.debug("[NoteBlockUtils] Comparing NoteBlock note: " + noteBlock.getNote().getId() + " with note: " + note);
 			return noteBlock.getNote().getId() == note;
 		} catch (IllegalArgumentException e) {
 			e.printStackTrace();

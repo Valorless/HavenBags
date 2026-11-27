@@ -353,8 +353,8 @@ public class Database {
 			}
 			return bag;
 		}
-		Log.debug(String.format("Failed to get bag '%s', this bag was not found.", uuid));
-		Log.debug("If you keep seeing this error, please replace the bag causing it.");
+		Log.debug(String.format("[Database] Failed to get bag '%s', this bag was not found.", uuid));
+		Log.debug("[Database] If you keep seeing this error, please replace the bag causing it.");
 		//if(bagItem != null) bagItem.setAmount(0);
 		return null;
 	}
@@ -434,12 +434,8 @@ public class Database {
 					}else {
 						bag.setModeldata(0);
 					}
-					if(Server.VersionHigherOrEqualTo(Version.v1_21_2)) {
-						if(ItemUtils.GetItemModel(bagItem) != null) {
-							bag.setItemmodel(ItemUtils.GetItemModel(bagItem).toString());
-						}else {
-							bag.setItemmodel("");
-						}
+					if(ItemUtils.GetItemModel(bagItem) != null) {
+						bag.setItemmodel(ItemUtils.GetItemModel(bagItem).toString());
 					}else {
 						bag.setItemmodel("");
 					}
@@ -508,12 +504,8 @@ public class Database {
 					dat.setModeldata(bag.getItemMeta().getCustomModelData());
 				}
 
-				if(Server.VersionHigherOrEqualTo(Version.v1_21_2)) {
-					if(ItemUtils.GetItemModel(bag) != null) {
-						dat.setItemmodel(ItemUtils.GetItemModel(bag).toString());
-					}else {
-						dat.setItemmodel("");
-					}
+				if(ItemUtils.GetItemModel(bag) != null) {
+					dat.setItemmodel(ItemUtils.GetItemModel(bag).toString());
 				}else {
 					dat.setItemmodel("");
 				}
@@ -570,7 +562,7 @@ public class Database {
 		if(databaseType == DatabaseType.MYSQLPLUS) {
 			Main.runAsyncTask(() -> getMysql().saveBag(dat));
 		}
-		Log.debug("[DI-30] " + "New bag data created: " + dat.getOwner() + "/" + dat.getUuid());
+		Log.debug("[Database] " + "New bag data created: " + dat.getOwner() + "/" + dat.getUuid());
 		Player creator = Bukkit.getPlayer(UUID.fromString(dat.getCreator()));
 		Bukkit.getPluginManager().callEvent(new BagCreateEvent(creator, null, dat));
 		return dat;
@@ -686,11 +678,11 @@ public class Database {
 
 			switch (getDatabaseType()) {
 				case FILES -> {
-					Log.debug("[DI-31] [FILES] " + "Attempting to write bag " + owner + "/" + uuid + " onto server");
+					Log.debug("[Database][FILES] " + "Attempting to write bag " + owner + "/" + uuid + " onto server");
 					Files.saveBag(bag);
 				}
 				case SQLITE -> {
-					Log.debug("[DI-231] [SQLITE] " + "Attempting to write bag " + owner + "/" + uuid + " onto database");
+					Log.debug("[Database][SQLITE] " + "Attempting to write bag " + owner + "/" + uuid + " onto database");
 					if(shutdown || conversion != null) {
 						sqlite.saveBag(bag);
 					}else {
@@ -706,7 +698,7 @@ public class Database {
 		}
 
 		if(getDatabaseType() == DatabaseType.MYSQL) {
-			Log.debug("[DI-232] [MYSQL] " + "Attempting to write bags onto database");
+			Log.debug("[Database][MYSQL] " + "Attempting to write bags onto database");
 			if(shutdown || conversion != null) {
 				for(List<Bag> chunk : mysql.chunkify(toSave, mysql.getMaxChunkSize())) {
 					getMysql().saveBags(chunk);
@@ -720,7 +712,7 @@ public class Database {
 			}
 		}
 		else if(getDatabaseType() == DatabaseType.MYSQLPLUS) {
-			Log.debug("[DI-233] [MYSQLPLUS] " + "Attempting to write bags onto database");
+			Log.debug("[Database][MYSQLPLUS] " + "Attempting to write bags onto database");
 			if(shutdown || conversion != null) {
 				for(List<Bag> chunk : mysql.chunkify(toSave, mysql.getMaxChunkSize())) {
 					getMysql().saveBags(chunk);
@@ -807,7 +799,7 @@ public class Database {
 	 * @return unmodifiable list of bag UUID strings; empty if the player owns none
 	 */
 	public static List<String> getBags(@NotNull String playerUUID) {
-		Log.debug("[DI-32] " + playerUUID);
+		Log.debug("[Database] " + playerUUID);
 		return data.values().stream()
 				.filter(dat -> dat.getOwner().equals(playerUUID))
 				.map(Bag::getUuid)
@@ -821,7 +813,7 @@ public class Database {
 	 * @return unmodifiable list of {@link Bag} objects; empty if the player owns none
 	 */
 	public static List<Bag> getBagsData(@NotNull String playerUUID) {
-		Log.debug("[DI-260] " + playerUUID);
+		Log.debug("[Database] " + playerUUID);
 		return data.values().stream()
 				.filter(dat -> dat.getOwner().equals(playerUUID))
 				.toList();

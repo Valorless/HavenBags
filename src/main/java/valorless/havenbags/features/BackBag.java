@@ -22,7 +22,7 @@ public class BackBag implements Listener {
 	
 	public static void init() {
 		if(!Main.config.getBool("back-bag.enabled")) return;
-		Log.debug("[DI-250] Registering BackBag");
+		Log.debug("Registering BackBag");
 		Main.registerListener(new BackBag());
 		
 		Restore();

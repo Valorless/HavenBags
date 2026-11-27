@@ -20,7 +20,7 @@ import valorless.havenbags.logging.Log;
 public class InventoryLock implements Listener {
 
 	public static void init() {
-		Log.debug("[DI-248] Registering InventoryLock");
+		Log.debug("Registering InventoryLock");
 		Main.registerListener(new InventoryLock());
 	}
 	
@@ -71,7 +71,7 @@ public class InventoryLock implements Listener {
 	public void onInventoryClick(InventoryClickEvent e) { 
 		//Log.Error(Main.plugin, e.getEventName());
 		if(!Main.config.getBool("inventory-lock.enabled")) return;
-		Log.debug("[DI-290] " + "[InventoryLock] Inventory Click");
+		Log.debug("[InventoryLock] Inventory Click");
 		
 		Inventory inv = e.getInventory();
 		

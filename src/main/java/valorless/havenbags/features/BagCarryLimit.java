@@ -20,7 +20,7 @@ import valorless.havenbags.logging.Log;
 public class BagCarryLimit implements Listener {
 	
 	public static void init() {
-		Log.debug("[DI-222] Registering BagCarryLimit");
+		Log.debug("Registering BagCarryLimit");
 		Main.registerListener(new BagCarryLimit());
 	}
 

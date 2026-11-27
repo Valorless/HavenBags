@@ -54,7 +54,7 @@ public class SkinCache implements Listener {
 	 * This method should be called when the plugin is enabled.
 	 */
 	public static void init() {
-		Log.debug("[DI-291] Registering SkinCache");
+		Log.debug("Registering SkinCache");
 		Main.registerListener(new SkinCache());
 		loadCache();
 		for(Player player : Bukkit.getOnlinePlayers()) {
@@ -145,7 +145,7 @@ public class SkinCache implements Listener {
 	        Entry<String, PlayerProfile> player = iterator.next();
 	        UUID uuid = player.getValue().getUniqueId();
 	        if (Database.getBags(uuid.toString()).isEmpty()) {
-	        	Log.debug("[DI-292] Removing player " + player.getKey() + " from skin cache, no bags found.");
+	        	Log.debug("[SkinCache] Removing player " + player.getKey() + " from skin cache, no bags found.");
 	            iterator.remove();
 	        }
 	    }

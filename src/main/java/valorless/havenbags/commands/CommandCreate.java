@@ -37,7 +37,7 @@ public class CommandCreate {
 						PDC.setBoolean(bagItem, "upgrade", false);
 					}
 					Bukkit.getPlayer(command.sender.getName()).getInventory().addItem(bagItem);
-					Log.debug("[DI-138] " + String.format("Bag created: %s %s %s %s (ownerless)", "null", "null", size, "false"));
+					Log.debug("[CommandCreate] " + String.format("Bag created: %s %s %s %s (ownerless)", "null", "null", size, "false"));
 					//sender.sendMessage(JsonUtils.toJson(bagItem));
 				}else {
 					command.sender.sendMessage(Lang.get("prefix") + Lang.get("bag-ownerless-no-size"));
@@ -55,7 +55,7 @@ public class CommandCreate {
 					}
 					
 					Bukkit.getPlayer(command.sender.getName()).getInventory().addItem(bagItem);
-					Log.debug("[DI-139] " + String.format("Bag created: %s %s %s %s", "null", "null", size, "true"));
+					Log.debug("[CommandCreate] " + String.format("Bag created: %s %s %s %s", "null", "null", size, "true"));
 				}
 				catch (NumberFormatException ex){
 					ex.printStackTrace();

@@ -88,47 +88,8 @@ public class HeadCreator {
             throw new IllegalArgumentException("ItemStack must be a Player Head");
         }
 
-        if(Server.versionHigherOrEqualTo(Server.Version.v1_21_1)) {
-            SkullMeta meta = (SkullMeta) head.getItemMeta();
-            //if(meta.getOwnerProfile().getTextures().getSkin() == null){
-            //	return getbag(HavenBags.GetBagUUID(head)).getTexture();
-            //}
-            return convertUrlToBase64(meta.getOwnerProfile().getTextures().getSkin().toString());
-        }else {
-
-            // Use NBTAPI to access the NBT data
-            if (!valorless.valorlessutils.nbtapi.NBT.readNbt(head).hasTag("SkullOwner")) {
-                return null;
-            }
-
-            // Access the SkullOwner NBT compound
-            //NBTCompound skullOwner = nbti.getCompound("SkullOwner");
-            ReadableNBT skullOwner = valorless.valorlessutils.nbtapi.NBT.readNbt(head).getCompound("SkullOwner");
-            if (skullOwner == null || !skullOwner.hasTag("Properties")) {
-                return null;
-            }
-
-            // Access the Properties NBT compound
-            ReadableNBT properties = skullOwner.getCompound("Properties");
-            if (properties == null || !properties.hasTag("textures")) {
-                return null;
-            }
-
-            // Access the textures NBT list
-            ReadableNBTList<ReadWriteNBT> textures = properties.getCompoundList("textures");
-            if (textures == null || textures.isEmpty()) {
-                return null;
-            }
-
-            // Get the first texture compound
-            ReadWriteNBT texture = textures.get(0);
-            if (texture == null || !texture.hasTag("Value")) {
-                return null;
-            }
-
-            // Return the texture value
-            return texture.getString("Value");
-        }
+        SkullMeta meta = (SkullMeta) head.getItemMeta();
+        return convertUrlToBase64(meta.getOwnerProfile().getTextures().getSkin().toString());
     }
 
     public static void setTextureValue(@NotNull ItemStack item, @NotNull String value) {
@@ -139,33 +100,19 @@ public class HeadCreator {
 
         UUID uuid = UUID.nameUUIDFromBytes(value.getBytes());
 
-        if(Server.versionHigherOrEqualTo(Server.Version.v1_21_1) || Server.versionEqualTo(Server.Version.NULL)) {
+        try {
+            // Create a new GameProfile with a random UUID and apply the texture
+            PlayerProfile profile = Bukkit.getServer().createPlayerProfile(uuid, "bag");
+            PlayerTextures textures = profile.getTextures();
             try {
-                // Create a new GameProfile with a random UUID and apply the texture
-                PlayerProfile profile = Bukkit.getServer().createPlayerProfile(uuid, "bag");
-                PlayerTextures textures = profile.getTextures();
-                try {
-                    textures.setSkin(new URL(extractUrlFromBase64(value)));
-                }catch (JSONException e) { return; }
-                profile.setTextures(textures);
+                textures.setSkin(new URL(extractUrlFromBase64(value)));
+            }catch (JSONException e) { return; }
+            profile.setTextures(textures);
 
-                // Use the API method to set the profile (this method was introduced in recent Spigot versions)
-                meta.setOwnerProfile(profile);
-            }catch(Exception E) {
-                E.printStackTrace();
-            }
-        }else {
-            try {
-                GameProfile profile = new GameProfile(uuid, "null");
-                profile.getProperties().put("textures", new Property("textures", value));
-
-                Method method = Reflect.getMethod(meta.getClass(), "setProfile", GameProfile.class);
-                if (method != null) {
-                    Reflect.invokeMethod(method, meta, profile);
-                } else {
-                    Reflect.setFieldValue(meta, "profile", profile);
-                }
-            }catch(Exception e) {}
+            // Use the API method to set the profile (this method was introduced in recent Spigot versions)
+            meta.setOwnerProfile(profile);
+        }catch(Exception E) {
+            E.printStackTrace();
         }
 
         item.setItemMeta(meta);

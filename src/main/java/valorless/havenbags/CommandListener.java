@@ -18,11 +18,11 @@ public class CommandListener implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-    	Log.debug("[DI-85] " + "Sender: " + sender.getName());
-    	Log.debug("[DI-86] " + "Command: " + command.toString());
-    	Log.debug("[DI-87] " + "Label: " + label);
+    	Log.debug("[CommandListener] Sender: " + sender.getName());
+    	Log.debug("[CommandListener] Command: " + command.toString());
+    	Log.debug("[CommandListener] Label: " + label);
     	for(int i = 0; i < args.length; i++) {
-			Log.debug("[DI-132] " + "Arg " + i + ": " + args[i]);
+			Log.debug("[CommandListener] Arg " + i + ": " + args[i]);
 		}
     	final HBCommand cmd = new HBCommand(sender, command, label, args);
     	

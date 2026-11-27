@@ -8,7 +8,7 @@ import valorless.havenbags.logging.Log;
 public class ProtocolLibHook {
 	
 	public static boolean hook() {
-		Log.debug("[DI-228] " + "Attempting to hook ProtocolLib.");
+		Log.debug("Attempting to hook ProtocolLib.");
         //Log.Info(plugin, "ProtocolLib integrated!");
         //Log.Debug(plugin, "[DI-229] " + "ProtocolLib not detected.");
         return Bukkit.getPluginManager().getPlugin("ProtocolLib") != null;

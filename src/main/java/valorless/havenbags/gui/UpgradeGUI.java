@@ -123,7 +123,7 @@ public class UpgradeGUI implements Listener {
 		try {
 			filler = Material.getMaterial(Main.config.getString("upgrade-gui.filler"));
 		} catch (Exception e) {
-			Log.error("[DI-287] Failed to get filler material from config, using default: GRAY_STAINED_GLASS_PANE");
+			Log.error("[UpgradeGUI] Failed to get filler material from config, using default: GRAY_STAINED_GLASS_PANE");
 		}
 
 		if(filler != Material.AIR) {
@@ -153,7 +153,7 @@ public class UpgradeGUI implements Listener {
 				try {
 					customFiller = Main.config.getMaterial(String.format("upgrade-gui.custom-filler.%s", slot));
 				} catch (Exception e) {
-					Log.error("[DI-287] Failed to get filler material from config, using default: AIR");
+					Log.error("[UpgradeGUI] Failed to get filler material from config, using default: AIR");
 				}
 				ItemStack fill = new ItemStack(customFiller);
 				ItemMeta fillMeta = fill.getItemMeta();
@@ -176,7 +176,7 @@ public class UpgradeGUI implements Listener {
 		OpenGUIs.add(player, this);
 
 		Main.registerListener(this);
-		Log.debug("[DI-284] [UpgradeGUI] Opening UpgradeGUI for " + player.getName());
+		Log.debug("[UpgradeGUI] Opening UpgradeGUI for " + player.getName());
 	}
 
 	public Inventory GetInv() {
@@ -276,7 +276,7 @@ public class UpgradeGUI implements Listener {
 		if(resultType == ResultType.Upgrade) {
 			String owner = PDC.getString(clicked, "owner");
 			Database.getBag(HavenBags.getBagUUID(clicked)).setSize(PDC.getInteger(clicked, "size"));
-			Log.debug("[DI-83] " + "[BagUpgrade] Size set to " + PDC.getInteger(clicked, "size"));
+			Log.debug("[UpgradeGUI] Size set to " + PDC.getInteger(clicked, "size"));
 
 			for (ItemStack item : new ArrayList<>(List.of(event.getInventory().getItem(itemSlot1), event.getInventory().getItem(itemSlot2)))) {
 				if(!HavenBags.isBag(item)) {
@@ -287,7 +287,7 @@ public class UpgradeGUI implements Listener {
 			if(Main.weight.getBool("weight-per-size")) {
 				Database.getBag(HavenBags.getBagUUID(clicked), null).setWeightMax(Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
 				//Database.setWeightMax(HavenBags.getBagUUID(clicked), Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
-				Log.debug("[DI-84] " + "[BagUpgrade] Weight Limit set to " + Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
+				Log.debug("[UpgradeGUI] Weight Limit set to " + Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
 			}
 			if(clicked.getType() == Material.PLAYER_HEAD) {
 				if(Main.config.getBool("bag-textures.enabled") && !Main.config.getBool("upgrades.keep-texture")) {
@@ -331,7 +331,7 @@ public class UpgradeGUI implements Listener {
 									Database.getBag(HavenBags.getBagUUID(clicked)).setTexture(value);
 								}
 							} else {
-								Log.debug("[DI-278] [UpgradeGUI] Invalid Skin.");
+								Log.debug("[UpgradeGUI] Invalid Skin.");
 								return;
 							}
 						}
@@ -359,13 +359,13 @@ public class UpgradeGUI implements Listener {
 				try {
 					int cmd = Integer.parseInt(value);
 					if (value != null && meta.hasCustomModelData()) {
-						Log.debug("[DI-287] " + "[BagSkin] CustomModelData Skin.");
+						Log.debug("[UpgradeGUI] CustomModelData Skin.");
 						meta.setCustomModelData(cmd);
 						clicked.setItemMeta(meta);
 					}
 				} catch (Exception e) {
 					if (value.chars().count() < 30) {
-						Log.debug("[DI-278] [UpgradeGUI] Textures.yml Skin.");
+						Log.debug("[UpgradeGUI] Textures.yml Skin.");
 						String texture = Main.textures.GetString(String.format("textures.%s", value));
 						if (BagState.getState(clicked) == BagState.NEW) {
 							HeadCreator.setTextureValue(clicked, texture);
@@ -373,7 +373,7 @@ public class UpgradeGUI implements Listener {
 							Database.getBag(HavenBags.getBagUUID(clicked)).setTexture(texture);
 						}
 					} else {
-						Log.debug("[DI-278] [UpgradeGUI] Texture Skin.");
+						Log.debug("[UpgradeGUI] Texture Skin.");
 						if (Base64Validator.isValidBase64(value)) {
 							if (BagState.getState(clicked) == BagState.NEW) {
 								HeadCreator.setTextureValue(clicked, value);
@@ -381,13 +381,13 @@ public class UpgradeGUI implements Listener {
 								Database.getBag(HavenBags.getBagUUID(clicked)).setTexture(value);
 							}
 						} else {
-							Log.debug("[DI-278] [UpgradeGUI] Invalid Skin.");
+							Log.debug("[UpgradeGUI] Invalid Skin.");
 							return;
 						}
 					}
 				}
 			}
-			Log.debug("[DI-289] " + "[BagSkin] Applied skin!");
+			Log.debug("[UpgradeGUI] Applied skin!");
 		}
 		else if(resultType == ResultType.Effect) {
 			for (ItemStack item : new ArrayList<>(List.of(event.getInventory().getItem(itemSlot1), event.getInventory().getItem(itemSlot2)))) {
@@ -468,16 +468,16 @@ public class UpgradeGUI implements Listener {
 	}
 
 	private ItemStack prepareResult(Player player, ItemStack slot1, ItemStack slot2) {
-		Log.debug("[DI-285] [UpgradeGUI] Preparing result.");
+		Log.debug("[UpgradeGUI] Preparing result.");
 		ItemStack bag = null;
 		ItemStack token = null;
 
 		try {
-			Log.debug("[DI-267] [UpgradeGUI] Checking items.");
+			Log.debug("[UpgradeGUI] Checking items.");
 			int i = 0;
 			for (ItemStack item : new ArrayList<>(List.of(slot1, slot2))) {
 				if(HavenBags.isBag(item)) {
-					Log.debug("[DI-268] [UpgradeGUI] Bag in slot " + i + ".");
+					Log.debug("[UpgradeGUI] Bag in slot " + i + ".");
 					bag = item;
 				}
 				else token = item;
@@ -490,11 +490,11 @@ public class UpgradeGUI implements Listener {
 		if(bag == null || token == null) return null;
 
 		if(PDC.has(bag, "skin") && PDC.getBoolean(bag, "skin") == false) {
-			Log.debug("[DI-269] [UpgradeGUI] Bag cannot be skinned.");
+			Log.debug("[UpgradeGUI] Bag cannot be skinned.");
 			return null;
 		}
 		if(PDC.has(token, "token-skin")) {
-			Log.debug("[DI-270] [UpgradeGUI] Bag is skinnable.");
+			Log.debug("[UpgradeGUI] Bag is skinnable.");
 			TokenType type = PDC.has(token, "token-type") ? TokenType.get(PDC.getString(token, "token-type")) : null;
 			resultType = ResultType.Skin;
 			return getSkinResult(bag, token, type);
@@ -507,22 +507,22 @@ public class UpgradeGUI implements Listener {
 
 
 		if(PDC.has(bag, "upgrade") && PDC.getBoolean(bag, "upgrade") == false) {
-			Log.debug("[DI-271] [UpgradeGUI] Bag cannot upgrade.");
+			Log.debug("[UpgradeGUI] Bag cannot upgrade.");
 			return null;
 		}else {
 			int size = PDC.getInteger(bag, "size");
-			Log.debug("[DI-272] [UpgradeGUI] Is bag max size?");
+			Log.debug("[UpgradeGUI] Is bag max size?");
 			if(size == 54) return null;
-			Log.debug("[DI-273] [UpgradeGUI] Is bag used?");
+			Log.debug("[UpgradeGUI] Is bag used?");
 			if(BagState.getState(bag) == BagState.NEW) return null;
-			Log.debug("[DI-274] [UpgradeGUI] Is player allowed to upgrade this size?");
+			Log.debug("[UpgradeGUI] Is player allowed to upgrade this size?");
 			if(!player.hasPermission(String.format("havenbags.upgrade.%s", size))) return null;
-			Log.debug("[DI-274] [UpgradeGUI] Is player allowed to open the new size?");
+			Log.debug("[UpgradeGUI] Is player allowed to open the new size?");
 			if(!player.hasPermission(String.format("havenbags.open.%s", size+9))) return null;
-			Log.debug("[DI-274] [UpgradeGUI] Is player the owner of the bag, or has bypass?");
+			Log.debug("[UpgradeGUI] Is player the owner of the bag, or has bypass?");
 			if(!HavenBags.isOwner(bag, player)) return null;
 
-			Log.debug("[DI-274] [UpgradeGUI] Do materials match?");
+			Log.debug("[UpgradeGUI] Do materials match?");
 			String req = Main.config.getString(String.format("upgrades.from-%s-to-%s", size, size+9));
 			int type = 0; // 0 = vanilla, 1 = nexo, 2 = oraxen
 			if(req.startsWith("nexo:")){
@@ -563,7 +563,7 @@ public class UpgradeGUI implements Listener {
 
 				}
 				default -> {
-					Log.debug("[DI-274] [UpgradeGUI] Do materials match?");
+					Log.debug("[UpgradeGUI] Do materials match?");
 					int cmd = 0;
 					String model = null;
 					Material requirement = Material.getMaterial(split[0]);
@@ -626,7 +626,7 @@ public class UpgradeGUI implements Listener {
 			returnItem(player, item);
 		}
 
-		Log.debug("[DI-283] [UpgradeGUI] Unregistering listener for " + player.getName());
+		Log.debug("[UpgradeGUI] Unregistering listener for " + player.getName());
 		Main.unregisterListener(this);
 		OpenGUIs.remove(this);
 	}
@@ -667,7 +667,7 @@ public class UpgradeGUI implements Listener {
 	}
 
 	ItemStack getSkinResult(ItemStack item, ItemStack skin, TokenType type) {
-		Log.debug("[DI-275] [UpgradeGUI] Preparing Result.");
+		Log.debug("[UpgradeGUI] Preparing Result.");
 		ItemMeta meta = item.getItemMeta();
 		String value = PDC.getString(skin, "token-skin");
 		//TokenType type = PDC.Has(skin, "token-type") ? TokenType.get(PDC.GetString(skin, "token-type")) : null;
@@ -675,21 +675,21 @@ public class UpgradeGUI implements Listener {
 		if(type != null) {
 			if(type ==  TokenType.Texture) {
 				if(value.chars().count() < 30) {
-					Log.debug("[DI-276] [UpgradeGUI] Textures.yml Skin.");
+					Log.debug("[UpgradeGUI] Textures.yml Skin.");
 					String texture = Main.textures.getString(String.format("textures.%s", value));
 					HeadCreator.setTextureValue(item, texture);
 					if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
 						ItemUtils.SetItemModel(item, "minecraft:player_head");
 					}
 				}else {
-					Log.debug("[DI-276] [UpgradeGUI] Texture Skin.");
+					Log.debug("[UpgradeGUI] Texture Skin.");
 					if(Base64Validator.isValidBase64(value)) {
 						HeadCreator.setTextureValue(item, value);
 						if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
 							ItemUtils.SetItemModel(item, "minecraft:player_head");
 						}
 					}else {
-						Log.debug("[DI-277] [UpgradeGUI] Invalid Skin.");
+						Log.debug("[UpgradeGUI] Invalid Skin.");
 						item = new ItemStack(Material.AIR);
 					}
 				}
@@ -699,14 +699,14 @@ public class UpgradeGUI implements Listener {
 				try {
 					int cmd = Integer.parseInt(value);
 					if(value != null) {
-						Log.debug("[DI-278] [UpgradeGUI] CustomModelData Skin.");
+						Log.debug("[UpgradeGUI] CustomModelData Skin.");
 						meta.setCustomModelData(cmd);
 						item.setItemMeta(meta);
 					}
 				}catch(Exception e) {}
 			}
 			else if(type == TokenType.ItemModel && Server.versionHigherOrEqualTo(Version.v1_21_4)) {
-				Log.debug("[DI-279] [UpgradeGUI] ItemModel Skin.");
+				Log.debug("[UpgradeGUI] ItemModel Skin.");
 				ItemUtils.SetItemModel(item, value);
 			}
 
@@ -714,21 +714,21 @@ public class UpgradeGUI implements Listener {
 			try {
 				int cmd = Integer.parseInt(value);
 				if(value != null) {
-					Log.debug("[DI-280] [UpgradeGUI] CustomModelData Skin.");
+					Log.debug("[UpgradeGUI] CustomModelData Skin.");
 					meta.setCustomModelData(cmd);
 					item.setItemMeta(meta);
 				}
 			}catch(Exception e) {
 				if(value.chars().count() < 30) {
-					Log.debug("[DI-281] [UpgradeGUI] Textures.yml Skin.");
+					Log.debug("[UpgradeGUI] Textures.yml Skin.");
 					String texture = Main.textures.getString(String.format("textures.%s", value));
 					HeadCreator.setTextureValue(item, texture);
 				}else {
-					Log.debug("[DI-281] [UpgradeGUI] Texture Skin.");
+					Log.debug("[UpgradeGUI] Texture Skin.");
 					if(Base64Validator.isValidBase64(value)) {
 						HeadCreator.setTextureValue(item, value);
 					}else {
-						Log.debug("[DI-282] [UpgradeGUI] Invalid Skin.");
+						Log.debug("[UpgradeGUI] Invalid Skin.");
 						item = new ItemStack(Material.AIR);
 					}
 				}
@@ -740,7 +740,7 @@ public class UpgradeGUI implements Listener {
 	}
 
 	ItemStack getEffectResult(ItemStack item, ItemStack skin) {
-		Log.debug("[DI-293] [UpgradeGUI] Preparing Result.");
+		Log.debug("[UpgradeGUI] Preparing Result.");
 		String value = PDC.getString(skin, "token-effect");
 		String uuid = HavenBags.getBagUUID(item);
 

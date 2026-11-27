@@ -23,7 +23,7 @@ import valorless.valorlessutils.utils.Utils;
 public class CloneListener implements Listener{
 
 	public static void init() {
-		Log.debug("[DI-10] Registering CloneListener");
+		Log.debug("Registering CloneListener");
 		Main.registerListener(new CloneListener());
 	}
 
@@ -56,7 +56,7 @@ public class CloneListener implements Listener{
 			
 			if(PDC.has(item, "uuid")) {
 				while(item.getAmount() > 1) {
-					Log.debug("[DI-191] " + "Stacked bag found!");
+					Log.debug("[CloneListener] " + "Stacked bag found!");
 					
 					ItemStack clone = item.clone();
 					clone.setAmount(1);
@@ -92,11 +92,11 @@ public class CloneListener implements Listener{
 					}
 					
 					
-					Log.debug("[DI-192] " + "Giving cloned bag a new id");
+					Log.debug("[CloneListener] " + "Giving cloned bag a new id");
 					PDC.setString(clone, "uuid", UUID.randomUUID().toString());
 					PDC.setString(clone, "owner", "null");
 
-					Log.debug("[DI-193] " + "Splitting bags apart");
+					Log.debug("[CloneListener] " + "Splitting bags apart");
 					item.setAmount(item.getAmount() - 1);
 					player.getInventory().addItem(clone);
 				}

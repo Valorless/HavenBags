@@ -30,7 +30,7 @@ import valorless.valorlessutils.utils.Utils;
 public class EpicBackpacksBagRestore implements Listener{
 	
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-220] Registering EpicBackpacksBagRestore");
+		Log.debug(Main.plugin, "Registering EpicBackpacksBagRestore");
 		Main.registerListener(new EpicBackpacksBagRestore());
 	}
 	
@@ -41,7 +41,7 @@ public class EpicBackpacksBagRestore implements Listener{
 		playersRemain = playersRemaining();
 		if(!playersRemain) return;
         Player player = event.getPlayer();
-        Log.debug(Main.plugin, "[DI-216] [EpicBackpacksBagRestore] " + player.getName());
+        Log.debug(Main.plugin, "[EpicBackpacksBagRestore] " + player.getName());
         Config config = new Config(Main.plugin, "epicbackpacks/players.yml");
         ConfigurationSection playersSection = config.getConfigurationSection("players");
         
@@ -55,13 +55,13 @@ public class EpicBackpacksBagRestore implements Listener{
         	return;
         }else {
         	for (String playerKey : playersSection.getKeys(false)) {
-        		Log.debug(Main.plugin, "[DI-217] [EpicBackpacksBagRestore] " + playerKey);
+        		Log.debug(Main.plugin, "[EpicBackpacksBagRestore] " + playerKey);
         		if(playerKey.equalsIgnoreCase(player.getUniqueId().toString())) {
         			String baguuid = config.getString(String.format("players.%s", playerKey));
-            		Log.debug(Main.plugin, "[DI-218] [EpicBackpacksBagRestore] " + baguuid);
+            		Log.debug(Main.plugin, "[EpicBackpacksBagRestore] " + baguuid);
         			ItemStack bag = getBag(baguuid, playerKey, player);
         			if(bag != null) {
-                		Log.debug(Main.plugin, "[DI-219] [EpicBackpacksBagRestore] " + "BagData found, giving bag.");
+                		Log.debug(Main.plugin, "[EpicBackpacksBagRestore] " + "BagData found, giving bag.");
         				giveItem(player, bag);
         				config.set(String.format("players.%s", playerKey), null);
         				config.saveConfig();

@@ -28,13 +28,13 @@ public class EventListener implements Listener {
 	public static Material upgradeBlock = Material.FLETCHING_TABLE; // The block that opens the upgrade GUI
 
 	public static void init() {
-		Log.debug("[DI-266] Registering EventListener");
+		Log.debug("Registering EventListener");
 		Main.registerListener(new EventListener());
 
 		try {
 			upgradeBlock = Main.config.getMaterial("upgrade-gui.block");
 		} catch (Exception e) {
-			Log.error("[DI-286] Failed to get upgrade block from config, using default: " + upgradeBlock);
+			Log.error("[EventListener] Failed to get upgrade block from config, using default: " + upgradeBlock);
 		}
 	}
 

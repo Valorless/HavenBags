@@ -19,7 +19,6 @@ public class PDC {
 	
 	public static Boolean has(ItemStack item, String key) {
 		if(item == null){
-			Log.debug(String.format("PDC.has() -> Item is null. Key: %s", key));
 			return false;
 		}
 	    //if (!item.hasItemMeta()) return false;

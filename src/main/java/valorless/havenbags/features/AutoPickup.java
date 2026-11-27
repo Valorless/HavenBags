@@ -56,7 +56,7 @@ public class AutoPickup implements Listener {
 	private static final List<CustomItemTag> customItemTags = new ArrayList<>();
 
 	public static void init() {
-		Log.debug("[DI-16] Registering AutoPickup");
+		Log.debug("Registering AutoPickup");
 		Main.registerListener(new AutoPickup());
 
 		if(!Main.config.getBool("auto-pickup.enabled")) return;
@@ -74,9 +74,9 @@ public class AutoPickup implements Listener {
 							if(!HavenBags.inventoryContainsBag(player)) continue;
 							ItemStack item = dropped.getItemStack();
 
-							Log.debug("[DI-153] " + item.getType().toString());
+							Log.debug("[AutoPickup] " + item.getType().toString());
 							boolean cancel = putItemInBag(item, player);
-							Log.debug("[DI-154] " + "Cancelled: " + cancel);
+							Log.debug("[AutoPickup] " + "Cancelled: " + cancel);
 							if(cancel) {
 								pickupParticles(player, dropped.getLocation(), item);
 								dropped.remove();
@@ -117,7 +117,7 @@ public class AutoPickup implements Listener {
 		long duration1 = endTime1 - startTime1;
 		Log.info(String.format("Loaded %s CustomItemTags. %sms", filter.getConfigurationSection("custom-item-tags").getKeys(false).size(), duration1));
 		//Object[] f = filter.getConfigurationSection("filters").getKeys(false).toArray();
-		Log.debug("[DI-145] " + "Filters: " + filter.getConfigurationSection("filters").getKeys(false).size());
+		Log.debug("[AutoPickup] " + "Filters: " + filter.getConfigurationSection("filters").getKeys(false).size());
 		for(String key : filter.getConfigurationSection("filters").getKeys(false)) {
 			List<String> items = new ArrayList<>();
 			for(String item : filter.getStringList(String.format("filters.%s.items", key))){
@@ -164,7 +164,7 @@ public class AutoPickup implements Listener {
 			filters.add(entry);
 			noGenFilters.add(entry);
 
-			Log.debug("[DI-146] " + "Filter: " + key);
+			Log.debug("[AutoPickup] " + "Filter: " + key);
 		}
 
 		try {
@@ -247,7 +247,7 @@ public class AutoPickup implements Listener {
 		if(event.getItem().getOwner() != null) {
 			if(event.getItem().getOwner() != player.getUniqueId()) return;
 		}
-		Log.debug("[DI-149] " + "AutoPickupArrow");
+		Log.debug("[AutoPickup] " + "AutoPickupArrow");
 		List<String> blacklist = Main.config.getStringList("blacklist");
 		if(blacklist != null) {
 			if(!blacklist.isEmpty()) {
@@ -260,9 +260,9 @@ public class AutoPickup implements Listener {
 		}
 		if(!HavenBags.inventoryContainsBag(player)) return;
 		if(HavenBags.isBag(item)) return;
-		Log.debug("[DI-153] " + item.getType().toString());
+		Log.debug("[AutoPickup] " + item.getType().toString());
 		boolean cancel = putItemInBag(item, player);
-		Log.debug("[DI-154] " + "Cancelled: " + cancel);
+		Log.debug("[AutoPickup] " + "Cancelled: " + cancel);
 		if(cancel) {
 			event.setCancelled(true);
 			int count = 10;
@@ -300,9 +300,9 @@ public class AutoPickup implements Listener {
 		if(!HavenBags.inventoryContainsBag(player)) return;
 		ItemStack item = event.getItem().getItemStack();
 
-		Log.debug("[DI-153] " + item.getType().toString());
+		Log.debug("[AutoPickup] " + item.getType().toString());
 		boolean cancel = putItemInBag(item, player);
-		Log.debug("[DI-154] " + "Cancelled: " + cancel);
+		Log.debug("[AutoPickup] " + "Cancelled: " + cancel);
 		if(cancel) {
 			event.setCancelled(true);
 			pickupParticles(player, event.getItem().getLocation(), item);
@@ -491,13 +491,13 @@ public class AutoPickup implements Listener {
 			return false;
 		}
 
-		Log.debug("[DI-149] " + "AutoPickup");
+		Log.debug("[AutoPickup] " + "AutoPickup");
 		List<String> blacklist = Main.config.getStringList("blacklist");
 		if(blacklist != null) {
 			if(!blacklist.isEmpty()) {
-				Log.debug("[DI-150] " + "Player World: " + player.getWorld().getName());
+				Log.debug("[AutoPickup] " + "Player World: " + player.getWorld().getName());
 				for(String world : blacklist) {
-					Log.debug("[DI-151] " + "Blacklist: " + world);
+					Log.debug("[AutoPickup] " + "Blacklist: " + world);
 					if(player.getWorld().getName().equalsIgnoreCase(world)) return false;
 				}
 			}
@@ -506,24 +506,24 @@ public class AutoPickup implements Listener {
 		// For some reason handling ExecutableItems items, would duplicate the item.
 		if (Bukkit.getPluginManager().getPlugin("ExecutableItems") != null) {
 			if(Tags.Has((JavaPlugin)Bukkit.getPluginManager().getPlugin("ExecutableItems"), item.getItemMeta().getPersistentDataContainer(), "ei-id", TagType.STRING)) {
-				Log.debug("[DI-152] " + "Item is ExecutableItem, skipping.");
+				Log.debug("[AutoPickup] " + "Item is ExecutableItem, skipping.");
 				return false;
 			}
 		}
 
 		if(HavenBags.isBag(item)) return false;
 
-		Log.debug("[DI-154] " + "PutItemInBag?");
+		Log.debug("[AutoPickup] " + "PutItemInBag?");
 
 		if(itemFilter(item) == null) {
-			Log.debug("[DI-155] " + "false");
+			Log.debug("[AutoPickup] " + "false");
 			//return false;
 		}
 
 		if(item.getType() == Material.AIR) return false;
 
 		List<BagSimple> bags = new ArrayList<Database.BagSimple>();
-		Log.debug("[DI-156] " + "Checking for bags.");
+		Log.debug("[AutoPickup] " + "Checking for bags.");
 		for(ItemStack i : player.getInventory().getContents()) {
 			//Log.debug(HavenBags.BagState(i).toString());
 			if(HavenBags.isBag(i) && BagState.getState(i) == BagState.USED) {
@@ -532,13 +532,13 @@ public class AutoPickup implements Listener {
 				}
 			}
 		}
-		Log.debug("[DI-157] " + "bags:" + bags.size());
-		Log.debug("[DI-158] " + "Checking bag filters.");
+		Log.debug("[AutoPickup] " + "bags:" + bags.size());
+		Log.debug("[AutoPickup] " + "Checking bag filters.");
 		//if(HavenBags.IsItemBlacklisted(item)) return false;
 		for(Database.BagSimple bag : HavenBags.getBagsDataInInventory(player)) {
 			Bag data = Database.getBag(HavenBags.getBagUUID(bag.item));
 			if(HavenBags.isItemBlacklisted(item, data)) continue;
-			Log.debug("[DI-159] " + "bag: " + PDC.getString(bag.item, "uuid"));
+			Log.debug("[AutoPickup] " + "bag: " + PDC.getString(bag.item, "uuid"));
 			//if(Database.isBagOpen(PDC.getString(bag.item, "uuid"), bag.item)) continue;
 			if(data.isOpen()) continue;
 			if(data.isFull()) continue;
@@ -548,18 +548,18 @@ public class AutoPickup implements Listener {
 				//Log.debug("Bag Filter: " + PDC.GetString(bag.item, "bag-filter"));
 				if(f.key.equalsIgnoreCase(PDC.getString(bag.item, "filter"))) {
 					if(AutoPickup.filter.hasKey("filters." + f.key + ".permission.node")) {
-						Log.debug("[DI-160] " + "[AutoPickup] Permission");
+						Log.debug("[AutoPickup] Permission");
 						if(!AutoPickup.filter.getString("filters." + f.key + ".permission.node").equalsIgnoreCase("none")) {
-							Log.debug("[DI-161] " + "[AutoPickup] Permission " + f.key);
+							Log.debug("[AutoPickup] Permission " + f.key);
 							if(AutoPickup.filter.getBool("filters." + f.key + ".permission.use")) {
 								if(!player.hasPermission(AutoPickup.filter.getString("filters." + f.key + ".permission.node"))) {
-									Log.debug("[DI-162] " + "[AutoPickup] Permission Use true - Player false");
+									Log.debug("[AutoPickup] Permission Use true - Player false");
 									c = false; break;
 								}else {
-									Log.debug("[DI-163] " + "[AutoPickup] Permission Use true - Player true");
+									Log.debug("[AutoPickup] Permission Use true - Player true");
 								}
 							}else {
-								Log.debug("[DI-164] " + "[AutoPickup] Permission Use false");
+								Log.debug("[AutoPickup] Permission Use false");
 								c = false; break;
 							}
 						}
@@ -569,14 +569,14 @@ public class AutoPickup implements Listener {
 				}
 			}
 
-			Log.debug("[DI-165] " + "Filter " + c);
+			Log.debug("[AutoPickup] " + "Filter " + c);
 			if(!c) {
-				Log.debug("[DI-166] " + "No filters, skipping.");
+				Log.debug("[AutoPickup] " + "No filters, skipping.");
 				continue;
 			}
 
 			if(!isItemInFilter(PDC.getString(bag.item, "filter"), item)) {
-				Log.debug("[DI-167] " + "Item " + item.getType().toString() + " is not in the filter. Skipping.");
+				Log.debug("[AutoPickup] " + "Item " + item.getType().toString() + " is not in the filter. Skipping.");
 				continue;
 			}
 
@@ -592,7 +592,7 @@ public class AutoPickup implements Listener {
 
 
 			int maxContent = PDC.getInteger(bag.item, "size");
-			Log.debug("[DI-168] " + "cont:" + bag.content.size());
+			Log.debug("[AutoPickup] " + "cont:" + bag.content.size());
 			int contSize = 0;
 //			for(int i = 0; i < bag.content.size(); i++) {
 //				if(bag.content.get(i) == null) {
@@ -603,7 +603,7 @@ public class AutoPickup implements Listener {
 //					contSize++;
 //				}
 //			}
-			Log.debug("[DI-169] " + "Checking bag content.");
+			Log.debug("[AutoPickup] " + "Checking bag content.");
 			for(ItemStack i : bag.content) {
 				try {
 					if(i.getType() != Material.AIR) {
@@ -616,9 +616,9 @@ public class AutoPickup implements Listener {
 
 			if(!HavenBags.canCarry(item, bag.item)) return false;
 
-			Log.debug("[DI-170] " + "maxContent:" + maxContent);
+			Log.debug("[AutoPickup] " + "maxContent:" + maxContent);
 			//if(contSize >= maxContent) return false;
-			Log.debug("[DI-171] " + "contSize:" + contSize);
+			Log.debug("[AutoPickup] " + "contSize:" + contSize);
 			if(contSize == 0) {
 				if(!bag.content.isEmpty()) {
 					bag.content.set(0, item);
@@ -654,10 +654,10 @@ public class AutoPickup implements Listener {
 				//HavenBags.WriteBagToServer(bag.item, bag.content, player);
 				Database.updateBag(bag.item, bag.content);
 				pickupSound(player);
-				Log.debug("[DI-172] " + "Item put in bag.");
+				Log.debug("[AutoPickup] " + "Item put in bag.");
 				return true;
 			}else {
-				Log.debug("[DI-173] " + "Item was not put in bag.");
+				Log.debug("[AutoPickup] " + "Item was not put in bag.");
 				return false;
 			}
 		}
@@ -665,7 +665,7 @@ public class AutoPickup implements Listener {
 		for(String ebag : EtherealBags.getPlayerBags(player.getUniqueId())) {
 			String key = EtherealBags.formatBagId(player.getUniqueId(), ebag);
 			if(HavenBags.isItemBlacklisted(item)) continue;
-			Log.debug("[DI-159] " + "ethereal bag: " + key);
+			Log.debug("[AutoPickup] " + "ethereal bag: " + key);
 			if(EtherealBags.isOpen(key)) continue;
 			if(EtherealBags.isBagFull(player.getUniqueId(), ebag)) continue;
 			boolean c = false;
@@ -675,18 +675,18 @@ public class AutoPickup implements Listener {
 				//Log.debug("Bag Filter: " + PDC.GetString(bag.item, "bag-filter"));
 				if(f.key.equalsIgnoreCase(filter)) {
 					if(AutoPickup.filter.hasKey("filters." + f.key + ".permission.node")) {
-						Log.debug("[DI-160] " + "[AutoPickup] Permission");
+						Log.debug("[AutoPickup] Permission");
 						if(!AutoPickup.filter.getString("filters." + f.key + ".permission.node").equalsIgnoreCase("none")) {
-							Log.debug("[DI-161] " + "[AutoPickup] Permission " + f.key);
+							Log.debug("[AutoPickup] Permission " + f.key);
 							if(AutoPickup.filter.getBool("filters." + f.key + ".permission.use")) {
 								if(!player.hasPermission(AutoPickup.filter.getString("filters." + f.key + ".permission.node"))) {
-									Log.debug("[DI-162] " + "[AutoPickup] Permission Use true - Player false");
+									Log.debug("[AutoPickup] Permission Use true - Player false");
 									c = false; break;
 								}else {
-									Log.debug("[DI-163] " + "[AutoPickup] Permission Use true - Player true");
+									Log.debug("[AutoPickup] Permission Use true - Player true");
 								}
 							}else {
-								Log.debug("[DI-164] " + "[AutoPickup] Permission Use false");
+								Log.debug("[AutoPickup] Permission Use false");
 								c = false; break;
 							}
 						}
@@ -696,19 +696,19 @@ public class AutoPickup implements Listener {
 				}
 			}
 
-			Log.debug("[DI-165] " + "Filter " + c);
+			Log.debug("[AutoPickup] " + "Filter " + c);
 			if(!c) {
-				Log.debug("[DI-166] " + "No filters, skipping.");
+				Log.debug("[AutoPickup] " + "No filters, skipping.");
 				continue;
 			}
 
 			if(!isItemInFilter(filter, item)) {
-				Log.debug("[DI-167] " + "Item " + item.getType().toString() + " is not in the filter. Skipping.");
+				Log.debug("[AutoPickup] " + "Item " + item.getType().toString() + " is not in the filter. Skipping.");
 				continue;
 			}
 
 			List<ItemStack> content = EtherealBags.getBagContentsOrEmpty(player.getUniqueId(), ebag);
-			Log.debug("[DI-169] " + "Checking bag content.");
+			Log.debug("[AutoPickup] " + "Checking bag content.");
 			int contSize = 0;
 			for(ItemStack i : content) {
 				try {
@@ -721,9 +721,9 @@ public class AutoPickup implements Listener {
 			}
 
 
-			Log.debug("[DI-170] " + "maxContent:" + content.size());
+			Log.debug("[AutoPickup] " + "maxContent:" + content.size());
 			//if(contSize >= maxContent) return false;
-			Log.debug("[DI-171] " + "contSize:" + contSize);
+			Log.debug("[AutoPickup] " + "contSize:" + contSize);
 			if(contSize == 0) {
 				if(!content.isEmpty()) {
 					content.set(0, item);
@@ -737,16 +737,16 @@ public class AutoPickup implements Listener {
 			HashMap<Boolean, List<ItemStack>> modified = HavenBags.addItemToEtherealInventory(player, ebag, item);
 			if(modified.containsKey(true)) {
 				pickupSound(player);
-				Log.debug("[DI-172] " + "Item put in bag.");
+				Log.debug("[AutoPickup] " + "Item put in bag.");
 				EtherealBags.updateBagContents(player.getUniqueId(), ebag, modified.get(true));
 				return true;
 			}else {
-				Log.debug("[DI-173] " + "Item was not put in bag.");
+				Log.debug("[AutoPickup] " + "Item was not put in bag.");
 				return false;
 			}
 		}
 
-		Log.debug("[DI-174] " + "Item was not put in bag.");
+		Log.debug("[AutoPickup] " + "Item was not put in bag.");
 		return false;
 	}
 
@@ -851,14 +851,14 @@ public class AutoPickup implements Listener {
 	}
 
 	boolean stackHasSpace(ItemStack stack, ItemStack pickup) {
-		Log.debug("[DI-178] " + "StackHasSpace?");
+		Log.debug("[AutoPickup] " + "StackHasSpace?");
 		int comb = stack.getAmount() + pickup.getAmount();
-		Log.debug("[DI-179] " + "comb: " + comb);
+		Log.debug("[AutoPickup] " + "comb: " + comb);
 		if((stack.getAmount() + pickup.getAmount()) <= stack.getMaxStackSize()) {
-			Log.debug("[DI-180] " + "StackHasSpace true");
+			Log.debug("[AutoPickup] " + "StackHasSpace true");
 			return true;
 		}else {
-			Log.debug("[DI-181] " + "StackHasSpace false");
+			Log.debug("[AutoPickup] " + "StackHasSpace false");
 			return false;
 		}
 	}
@@ -872,11 +872,10 @@ public class AutoPickup implements Listener {
 	}
 
 	static void pickupSound(Player player) {
-		double pitch = 1.0;
-		if(!Server.versionEqualTo(Version.v1_17) && !Server.versionEqualTo(Version.v1_17_1)) {
-			pitch = Utils.RandomRange(Main.config.getDouble("auto-pickup.sound.pitch.min"), Main.config.getDouble("auto-pickup.sound.pitch.max"));
-		}
-
+		double pitch = Utils.RandomRange(
+				Main.config.getDouble("auto-pickup.sound.pitch.min"),
+				Main.config.getDouble("auto-pickup.sound.pitch.max")
+		);
 
 		Sound sound = new Sound(Main.config.getString("auto-pickup.sound.key"),
 				Main.config.getDouble("auto-pickup.sound.volume"),
@@ -895,7 +894,7 @@ public class AutoPickup implements Listener {
 	}
 
 	void fromInventory(Player player) {
-		Log.debug("[DI-182] " + "Checking for items in inventory, to put into bag.");
+		Log.debug("[AutoPickup] " + "Checking for items in inventory, to put into bag.");
 		PlayerInventory inv = player.getInventory();
 		for(int i = 0; i < inv.getContents().length; i++) {
 			ItemStack item = inv.getItem(i);

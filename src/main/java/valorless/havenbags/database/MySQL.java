@@ -69,6 +69,7 @@ public class MySQL {
 	// Connect to MySQL
 	public void connect() throws SQLException {
 		if (connection != null && !connection.isClosed()) return;
+		Log.info("Connecting to MySQL...");
 		String url = "jdbc:mysql://" + host + ":" + port + "/" + database +
 		        "?useSSL=false&autoReconnect=true&connectTimeout=" + connectTimeout + "&socketTimeout=" + socketTimeout;
 		connection = DriverManager.getConnection(url, username, password);
@@ -205,7 +206,7 @@ public class MySQL {
     }
 
 	public void saveBag(Bag data) {
-		Log.debug("[DI-233] [MYSQL] " + "Attempting to write bag " + data.getOwner() + "/" + data.getUuid() + " onto database");
+		Log.debug("[MYSQL] " + "Attempting to write bag " + data.getOwner() + "/" + data.getUuid() + " onto database");
 		String sql = "INSERT INTO bags (uuid, owner, creator, size, texture, custommodeldata, " +
 				"itemmodel, trusted, auto_pickup, weight, weight_max, content, open, extra) " +
 				"VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
@@ -321,7 +322,7 @@ public class MySQL {
 	}
 
 	public Bag loadBag(String uuid) {
-		Log.debug("[DI-234] " + "Attempting to load bag "  + uuid + ".");
+		Log.debug("[MYSQL] " + "Attempting to load bag "  + uuid + ".");
 		String sql = "SELECT * FROM bags WHERE uuid = ?";
 
 		try {

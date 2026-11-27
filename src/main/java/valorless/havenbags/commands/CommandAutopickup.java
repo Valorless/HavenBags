@@ -44,18 +44,18 @@ public class CommandAutopickup {
 						if(filter.equalsIgnoreCase(command.args[1])) {
 							if(AutoPickup.filter.hasKey("filters." + filter + ".permission.node")) {
 								if(!player.hasPermission("havenbags.bypass")) {
-									Log.debug("[DI-133] " + "[AutoPickup] Has Permission");
+									Log.debug("[CommandAutopickup] Has Permission");
 									if(!AutoPickup.filter.getString("filters." + filter + ".permission.node").equalsIgnoreCase("none")) {
-										Log.debug("[DI-134] " + "[AutoPickup] Permission " + filter);
+										Log.debug("[CommandAutopickup] Permission " + filter);
 										if(AutoPickup.filter.getBool("filters." + filter + ".permission.apply")) {
 											if(!command.sender.hasPermission(AutoPickup.filter.getString("filters." + filter + ".permission.node"))) {
-												Log.debug("[DI-135] " + "[AutoPickup] Permission Apply true - Player false");
+												Log.debug("[CommandAutopickup] Permission Apply true - Player false");
 												return true;
 											}else {
-												Log.debug("[DI-136] " + "[AutoPickup] Permission Apply true - Player true");
+												Log.debug("[CommandAutopickup] Permission Apply true - Player true");
 											}
 										}else {
-											Log.debug("[DI-137] " + "[AutoPickup] Permission Apply false");
+											Log.debug("[CommandAutopickup] Permission Apply false");
 											return true;
 										}
 									}

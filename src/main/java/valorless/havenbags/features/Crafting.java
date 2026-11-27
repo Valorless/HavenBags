@@ -34,7 +34,7 @@ public class Crafting implements Listener {
 	public static List<NamespacedKey> Recipes = new ArrayList<NamespacedKey>();
 
 	public static void init() {
-		Log.debug("[DI-15] Registering Crafting");
+		Log.debug("Registering Crafting");
 		Main.registerListener(new Crafting());
 		PrepareRecipes();
 	}
@@ -166,7 +166,7 @@ public class Crafting implements Listener {
 			if(r == null) return;
 			String recipe = r.getKey().getKey();
 			if(!Recipes.contains(r.getKey())) return;
-			Log.debug("[DI-88] " + r.getKey().toString());
+			Log.debug("[Crafting] " + r.getKey().toString());
 			
 			for(HumanEntity player : event.getViewers()) {
 				//Log.Error(HavenBags.plugin, config.GetString("recipes." + recipe + ".permission"));
@@ -180,8 +180,8 @@ public class Crafting implements Listener {
 	@EventHandler
 	public void onCraftItem (CraftItemEvent event) {
 		if(config.getBool("enabled") == false) return;
-		Log.debug("[DI-89] " + event.getInventory().getType());
-		Log.debug("[DI-90] " + event.getRecipe());
+		Log.debug("[Crafting] " + event.getInventory().getType());
+		Log.debug("[Crafting] " + event.getRecipe());
 		try {
 			//if(event.getInventory().getType() != InventoryType.WORKBENCH) return;
 			ShapedRecipe r = (ShapedRecipe)event.getRecipe();

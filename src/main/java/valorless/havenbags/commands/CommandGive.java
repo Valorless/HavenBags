@@ -58,7 +58,7 @@ public class CommandGive {
                 receiver.getInventory().addItem(bagItem);
                 placeholders.add(new Placeholder("%name%", Lang.get("bag-ownerless-unused")));
                 receiver.sendMessage(Lang.get("prefix") + Lang.parse(Lang.get("bag-given"), placeholders));
-                Log.debug("[DI-140] " + String.format("Bag created: %s %s %s %s (ownerless)", "null", "null", size, "false"));
+                Log.debug("[CommandGive] " + String.format("Bag created: %s %s %s %s (ownerless)", "null", "null", size, "false"));
             }else {
                 command.sender.sendMessage(Lang.get("prefix") + Lang.get("bag-ownerless-no-size"));
             }
@@ -74,7 +74,7 @@ public class CommandGive {
                 receiver.getInventory().addItem(bagItem);
                 placeholders.add(new Placeholder("%name%", Lang.get("bag-unbound-name")));
                 receiver.sendMessage(Lang.get("prefix") + Lang.parse(Lang.get("bag-given"), placeholders));
-                Log.debug("[DI-141] " + String.format("Bag created: %s %s %s %s", "null", "null", size, "true"));
+                Log.debug("[CommandGive] " + String.format("Bag created: %s %s %s %s", "null", "null", size, "true"));
             }
             catch (NumberFormatException ex){
                 ex.printStackTrace();

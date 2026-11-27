@@ -13,7 +13,7 @@ import valorless.havenbags.logging.Log;
 public class BundlePrevention implements Listener {
 	
 	public static void init() {
-		Log.debug("[DI-254] Registering BundlePrevention");
+		Log.debug("Registering BundlePrevention");
 		Main.registerListener(new BundlePrevention());
 	}
 	
@@ -21,7 +21,7 @@ public class BundlePrevention implements Listener {
     public void onInventoryClick(final InventoryClickEvent e) {
 		if(Main.config.getBool("bags-in-bundles")) return;
 		if(e.getRawSlot() == -1 || e.getRawSlot() == 999) return;
-		Log.debug("[DI-255] " + "[BundlePrevention] Inventory Click");
+		Log.debug("[BundlePrevention] Inventory Click");
 		boolean isBag = e.getCursor() != null ? HavenBags.isBag(e.getCursor()) : false;
 		Material held = e.getCursor() != null ? e.getCursor().getType() : Material.AIR;
 		Material clicked = e.getCurrentItem() != null ? e.getCurrentItem().getType() : Material.AIR;

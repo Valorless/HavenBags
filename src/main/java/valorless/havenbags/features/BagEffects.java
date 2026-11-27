@@ -41,7 +41,7 @@ public class BagEffects implements Listener {
 	private static final HashMap<UUID, BukkitTask> tasks = new HashMap<>();
 	
 	public static void init() {
-		Log.debug("[DI-256] Registering BagEffects");
+		Log.debug("Registering BagEffects");
 		Main.registerListener(new BagEffects());
 		loadEffects();
 		reload();
@@ -62,7 +62,7 @@ public class BagEffects implements Listener {
 	
 	public static void loadEffects() {
 		Object[] f = Main.effects.getConfigurationSection("effects").getKeys(false).toArray();
-		Log.debug("[DI-258] " + "Effects: " + f.length);
+		Log.debug("[BagEffects] " + "Effects: " + f.length);
 		for(int i = 0; i < f.length; i++) {
 			String id = String.valueOf(f[i]);
 			String name = Lang.parse(Main.effects.getString(String.format("effects.%s.displayname", id)), null);
@@ -83,7 +83,7 @@ public class BagEffects implements Listener {
 			BagEffect effect = new BagEffect(name, potions);
 			effects.put(id, effect);
 
-			Log.debug("[DI-259] " + "Effect: " + id);
+			Log.debug("[BagEffects] " + "Effect: " + id);
 		}
 	}
 	
@@ -128,23 +128,23 @@ public class BagEffects implements Listener {
 		// Mainly for if you use 1.21 names while on 1.20.
         return switch (key) {
             case "RESISTANCE" -> {
-                Log.debug("Legacy Effect: RESISTANCE - PotionEffectType.DAMAGE_RESISTANCE");
+                Log.debug("[BagEffects] " + "Legacy Effect: RESISTANCE - PotionEffectType.DAMAGE_RESISTANCE");
                 yield PotionEffectType.RESISTANCE;
             }
             case "STRENGTH" -> {
-                Log.debug("Legacy Effect: STRENGTH - PotionEffectType.INCREASE_DAMAGE");
+                Log.debug("[BagEffects] " + "Legacy Effect: STRENGTH - PotionEffectType.INCREASE_DAMAGE");
                 yield PotionEffectType.STRENGTH;
             }
             case "HASTE" -> {
-                Log.debug("Legacy Effect: HASTE - PotionEffectType.FAST_DIGGING");
+                Log.debug("[BagEffects] " + "Legacy Effect: HASTE - PotionEffectType.FAST_DIGGING");
                 yield PotionEffectType.HASTE;
             }
             case "MINING_FATIGUE" -> {
-                Log.debug("Legacy Effect: MINING_FATIGUE - PotionEffectType.SLOW_DIGGING");
+                Log.debug("[BagEffects] " + "Legacy Effect: MINING_FATIGUE - PotionEffectType.SLOW_DIGGING");
                 yield PotionEffectType.MINING_FATIGUE;
             }
             case "JUMP_BOOST" -> {
-                Log.debug("Legacy Effect: JUMP_BOOST - PotionEffectType.JUMP");
+                Log.debug("[BagEffects] " + "Legacy Effect: JUMP_BOOST - PotionEffectType.JUMP");
                 yield PotionEffectType.JUMP_BOOST;
             }
             default -> null;

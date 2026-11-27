@@ -99,7 +99,7 @@ public class AdminGUI implements Listener {
 		this.target = target.getUniqueId().toString();
 		this.targetPlayer = target;
 
-		Log.debug("[DI-23] " + type.toString());
+		Log.debug("[AdminGUI] " + type.toString());
 
 		try {
 			content = prepareMain();
@@ -168,7 +168,7 @@ public class AdminGUI implements Listener {
 				}
 			}, (_content) -> {
 				if(loading == null) {
-					Log.debug("[AdminGUI][DI-265] " + "Loading task was cancelled for " + player.getName());
+					Log.debug("[AdminGUI] Loading task was cancelled for " + player.getName());
 					return;
 				}
 				loading = null;
@@ -326,7 +326,7 @@ public class AdminGUI implements Listener {
 
 		InventoryView view = player.getOpenInventory();
 		if (!view.getTopInventory().equals(inv)) {
-			Log.debug("[AdminGUI][DI-264] Unregistering listener for " + player.getName());
+			Log.debug("[AdminGUI] Unregistering listener for " + player.getName());
 			Main.unregisterListener(this);
 			unused = true;
 		}
@@ -436,7 +436,7 @@ public class AdminGUI implements Listener {
 			}
 
 			String owner = PDC.getString(clickedItem, "owner");
-			Log.debug("[DI-24] " + "Changing Admin target to " + owner);
+			Log.debug("[AdminGUI] Changing Admin target to " + owner);
 			if(owner == null) return;
 			if(owner.equalsIgnoreCase("ownerless")) {
 				target = "ownerless";
@@ -485,7 +485,7 @@ public class AdminGUI implements Listener {
 			}
 
 			String owner = PDC.getString(clickedItem, "owner");
-			Log.debug("[DI-25] " + "Changing Admin target to " + owner);
+			Log.debug("[AdminGUI] Changing Admin target to " + owner);
 			if(owner == null) return;
 			if(owner.equalsIgnoreCase("ownerless")) {
 				target = "ownerless";
@@ -534,7 +534,7 @@ public class AdminGUI implements Listener {
 			}
 
 			String owner = PDC.getString(clickedItem, "owner");
-			Log.debug("[DI-26] " + "Changing Admin target to " + owner);
+			Log.debug("[AdminGUI] Changing Admin target to " + owner);
 			if(owner == null) return;
 			if(owner.equalsIgnoreCase("ownerless")) {
 				target = "ownerless";
@@ -851,9 +851,7 @@ public class AdminGUI implements Listener {
 	}
 
 	public static void modifyMaxStack(ItemStack item, int amount) {
-		if(Server.versionHigherOrEqualTo(Version.v1_20_5)){
-			ItemUtils.SetMaxStackSize(item, amount);
-		}
+		ItemUtils.SetMaxStackSize(item, amount);
 	}
 
 	ArrayList<ItemStack> prepareTemplates() {
@@ -1026,9 +1024,7 @@ public class AdminGUI implements Listener {
 
 			bagItem.setItemMeta(meta);
 
-			if(Server.versionHigherOrEqualTo(Version.v1_21_2)) {
-				ItemUtils.SetItemName(bagItem, Lang.parse(Lang.lang.getString("bag-bound-name"), targetPlayer));
-			}
+			ItemUtils.SetItemName(bagItem, Lang.parse(Lang.lang.getString("bag-bound-name"), targetPlayer));
 
 			PDC.setString(bagItem, "uuid", data.getUuid());
 			// No need to set more, will be added automatically by HavenBags.UpdateBagItem(), which runs HavenBags.UpdateNBT();

@@ -95,14 +95,14 @@ public class BagCache implements Listener {
 
 	public static class Observer implements Listener {
 		public static void init() {
-			Log.debug("[DI-257] Registering BagCache.Observer");
+			Log.debug("Registering BagCache.Observer");
 			Main.registerListener(new Observer());
 			reload();
 		}
 
 		@EventHandler
 		public void onPlayerJoin(PlayerJoinEvent e) {
-			Log.debug("[DI-258] [BagCache] Checking for bags on " + e.getPlayer().getName() + ".");
+			Log.debug("[BagCache] Checking for bags on " + e.getPlayer().getName() + ".");
 			checkInventory(e.getPlayer().getInventory().getContents());
 		}
 
@@ -157,7 +157,7 @@ public class BagCache implements Listener {
 
 	public static class Converter {
 		public static void convertBag(ItemStack bag) {
-			Log.debug(String.format("[DI-260] [BagCache] Converting Bag NBT => PDC %s", NBT.GetString(bag, "bag-uuid")));
+			Log.debug(String.format("[BagCache] Converting Bag NBT => PDC %s", NBT.GetString(bag, "bag-uuid")));
 			if(NBT.Has(bag, "bag-uuid"))
 				PDC.setString(bag, "uuid", NBT.GetString(bag, "bag-uuid"));
 				NBT.Remove(bag, "bag-uuid");
@@ -214,7 +214,7 @@ public class BagCache implements Listener {
 		}
 
 		public static void convertToken(ItemStack bag) {
-			Log.debug(String.format("[DI-261] [BagCache] Converting Token NBT => PDC %s", NBT.GetString(bag, "bag-token-type")));
+			Log.debug(String.format("[BagCache] Converting Token NBT => PDC %s", NBT.GetString(bag, "bag-token-type")));
 			if(NBT.Has(bag, "bag-token-skin"))
 				PDC.setString(bag, "token-skin", NBT.GetString(bag, "bag-token-skin"));
 				NBT.Remove(bag, "bag-token-skin");

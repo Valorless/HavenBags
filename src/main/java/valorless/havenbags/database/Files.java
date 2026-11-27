@@ -112,7 +112,7 @@ public class Files {
 	}
 
 	public static List<String> getBags(@NotNull String playerUUID){
-		Log.debug("[DI-32] " + playerUUID);
+		Log.debug("[Files] " + playerUUID);
 		try {
 			List<String> bags = Stream.of(new File(String.format("%s/bags/%s/", Main.plugin.getDataFolder(), playerUUID)).listFiles())
 					.filter(file -> !file.isDirectory())

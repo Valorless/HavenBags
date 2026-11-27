@@ -28,7 +28,7 @@ import valorless.valorlessutils.utils.Utils;
 public class Encumbering implements Listener {
 	
 	public static void init() {
-		Log.debug("[DI-17] Registering Encumbering");
+		Log.debug("Registering Encumbering");
 		Main.registerListener(new Encumbering());
 		
 		reload();
@@ -74,15 +74,15 @@ public class Encumbering implements Listener {
 	}
 	
 	public static void reload() {
-		Log.debug("[DI-91] " + "[Encumbering] Reloading.");
+		Log.debug("[Encumbering] Reloading.");
 		enabled = Main.weight.getBool("over-encumber.enabled");
-		Log.debug("[DI-92] " + "[Encumbering] " + enabled);
+		Log.debug("[Encumbering] " + enabled);
 		percent = Main.weight.getDouble("over-encumber.percent");
-		Log.debug("[DI-93] " + "[Encumbering] " + percent);
+		Log.debug("[Encumbering] " + percent);
 		message = Lang.parse(Lang.get("prefix") + Main.weight.getString("over-encumber.message"), null);
-		Log.debug("[DI-94] " + "[Encumbering] " + message);
+		Log.debug("[Encumbering] " + message);
 		not = Lang.parse(Lang.get("prefix") + Main.weight.getString("over-encumber.not"), null);
-		Log.debug("[DI-95] " + "[Encumbering] " + not);
+		Log.debug("[Encumbering] " + not);
 		reloadEffects();
 		encumbered.clear();
 		bagWeights.clear();
@@ -116,7 +116,7 @@ public class Encumbering implements Listener {
 				Log.error("[Encumbering] Failed to load PotionEffect '" + split[0] + "'");
 				Log.error("[Encumbering] It may have a different name on some server versions.");
 			}
-			Log.debug("[DI-97] " + "[Encumbering] " + eff);
+			Log.debug("[Encumbering] " + eff);
 		}
 	}
 		
@@ -155,7 +155,7 @@ public class Encumbering implements Listener {
 	
 	
 	public static void updateWeight(Player player) {
-		Log.debug("[DI-98] " + "[Encumbering] " + player.toString());
+		Log.debug("[Encumbering] " + player.toString());
 		for(BagWeight bw : bagWeights) {
 			if(bw.player == player) bw.weight = 0.0; 
 		}
@@ -166,16 +166,16 @@ public class Encumbering implements Listener {
 				if(uuid.equalsIgnoreCase("null")) continue;
 				if(PDC.has(i, "weight")) {
 					Double weight = Utils.Percent(PDC.getDouble(i, "weight"), PDC.getDouble(i, "weight-limit"));
-					Log.debug("[DI-99] " + "[Encumbering] " + weight);
+					Log.debug("[Encumbering] " + weight);
 					//bagWeights.add(new Bag(uuid, Utils.Percent(PDC.GetDouble(i, "bag-weight"), PDC.GetDouble(i, "bag-weight-limit"))));
 					if(!contains(player)) {
 						BagWeight bag = new BagWeight(player, weight);
 						bagWeights.add(bag);
-						Log.debug("[DI-100] " + "[Encumbering] Added weight");
+						Log.debug("[Encumbering] Added weight");
 					}else {
 						if(weight > getBag(player).weight) {
 							getBag(player).weight = weight;
-							Log.debug("[DI-101] " + "[Encumbering] Updated weight");
+							Log.debug("[Encumbering] Updated weight");
 						}
 					}
 					
@@ -188,7 +188,7 @@ public class Encumbering implements Listener {
 			player.sendMessage(message);
 			encumbered.add(player);
 			for(PotionEffect effect : effects) {
-				Log.debug("[DI-102] " + effect.toString());
+				Log.debug("[Encumbering] " + effect.toString());
 				if(!player.hasPotionEffect(effect.getType())) {
 					player.addPotionEffect(effect);
 				}
@@ -200,7 +200,7 @@ public class Encumbering implements Listener {
 			encumbered.remove(player);
 			if(player.getActivePotionEffects().isEmpty()) return;
 			for(PotionEffect effect : effects) {
-				Log.debug("[DI-103] " + effect.toString());
+				Log.debug("[Encumbering] " + effect.toString());
 				if(player.hasPotionEffect(effect.getType())) {
 					for(PotionEffect eff : player.getActivePotionEffects()) {
 						if(eff.getAmplifier() != effect.getAmplifier()) continue;

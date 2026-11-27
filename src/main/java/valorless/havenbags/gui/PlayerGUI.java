@@ -54,7 +54,7 @@ public class PlayerGUI implements Listener {
 		this.plugin = Main.plugin;
 		this.player = player;
 		
-		Log.debug("[PlayerGUI][DI-287] " + player.getName());
+		Log.debug("[PlayerGUI] " + player.getName());
 
 		try {
 			content = prepareMain();
@@ -84,7 +84,7 @@ public class PlayerGUI implements Listener {
 			}
 			}, (_content) -> {
 				if(loading == null) {
-					Log.debug("[PlayerGUI][DI-288] " + "Loading task was cancelled for " + player.getName());
+					Log.debug("[PlayerGUI] " + "Loading task was cancelled for " + player.getName());
 					return;
 				}
 				loading = null;
@@ -166,7 +166,7 @@ public class PlayerGUI implements Listener {
 		}
 		
 		if (!view.getTopInventory().equals(inv)) {
-			Log.debug("[PlayerGUI][DI-289] Unregistering listener for " + player.getName());
+			Log.debug("[PlayerGUI] Unregistering listener for " + player.getName());
 			Main.unregisterListener(this);
 			unused = true;
 		}

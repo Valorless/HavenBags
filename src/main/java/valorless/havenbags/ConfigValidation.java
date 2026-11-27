@@ -34,7 +34,7 @@ public class ConfigValidation {
 			));
 		}
 
-		Log.debug("[DI-6] Validating filters.yml");
+		Log.debug("Validating filtering.yml...");
 		AutoPickup.filter.validate();
 	}
 	

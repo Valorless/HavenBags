@@ -19,7 +19,7 @@ import valorless.havenbags.logging.Log;
 public class BagDamagePrevention implements Listener{
 
 	public static void init() {
-		Log.debug("[DI-8] Registering BagDamagePrevention");
+		Log.debug("Registering BagDamagePrevention");
 		Main.registerListener(new BagDamagePrevention());
 	}
 

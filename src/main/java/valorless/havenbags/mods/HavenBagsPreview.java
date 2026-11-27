@@ -72,11 +72,9 @@ public class HavenBagsPreview {
             if (meta.hasCustomModelData()) {
                 itemData.m = meta.getCustomModelData();
             }
-            
-            if(Server.VersionHigherOrEqualTo(Version.v1_21_4)) {
-            	if(meta.hasItemModel()) {
-            		itemData.im = meta.getItemModel().toString();
-				}
+
+            if(meta.hasItemModel()) {
+                itemData.im = meta.getItemModel().toString();
             }
         }
 

@@ -28,7 +28,7 @@ public class Quiver implements Listener {
 	public static final List<Material> Projectiles = List.of(Material.ARROW, Material.SPECTRAL_ARROW, Material.TIPPED_ARROW);
 	
 	public static void init() {
-		Log.debug("[DI-221] Registering Quiver");
+		Log.debug("Registering Quiver");
 		Main.registerListener(new Quiver());
 	}
 	
@@ -48,8 +48,8 @@ public class Quiver implements Listener {
     		if(cross.hasChargedProjectiles()) return;
     	}
     	
-		Log.debug("[DI-235] Fetching bags.");
-		Log.debug("[DI-236] " + player.getName());
+		Log.debug("[Quiver] Fetching bags.");
+		Log.debug("[Quiver] " + player.getName());
     	bags = HavenBags.getBagsDataInInventory(player);
     	if(bags.isEmpty()) return;
 

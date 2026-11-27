@@ -10,12 +10,12 @@ public class PlaceholderAPIHook {
 	public static boolean hook() {
 		if(!Main.plugins.getBool("plugins.PlaceholderAPI.enabled")) return false;
 
-		Log.debug("[DI-187] " + "Attempting to hook PlaceholderAPI.");
+		Log.debug("Attempting to hook PlaceholderAPI.");
 		if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
     		Log.info("PlaceholderAPI integrated!");
     		return true;
 		}else {
-			Log.debug("[DI-188] " + "PlaceholderAPI not detected.");
+			Log.debug("PlaceholderAPI not detected.");
 			return false;
 		}
 	}

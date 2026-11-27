@@ -16,7 +16,7 @@ import valorless.havenbags.logging.Log;
 public class CraftPrevention implements Listener {
 
 	public static void init() {
-		Log.debug("[DI-13] Registering CraftPrevention");
+		Log.debug("Registering CraftPrevention");
 		Main.registerListener(new CraftPrevention());
 	}
 	
@@ -25,7 +25,7 @@ public class CraftPrevention implements Listener {
 		for(ItemStack item : e.getInventory().getContents()) {
 			if(item.isSimilar(e.getInventory().getResult())) return;
 			if(HavenBags.isBag(item)) {
-				Log.debug("[DI-209] [CraftPrevention] Trying to craft with bag.");
+				Log.debug("[CraftPrevention] Trying to craft with bag.");
 				e.getInventory().setResult(null);
 			}
 		}
@@ -36,7 +36,7 @@ public class CraftPrevention implements Listener {
 		for(ItemStack item : e.getInventory().getContents()) {
 			if(item.isSimilar(e.getInventory().getResult())) return;
 			if(HavenBags.isBag(item)) {
-				Log.debug("[DI-210] [CraftPrevention] Trying to craft with bag.");
+				Log.debug("[CraftPrevention] Trying to craft with bag.");
 				e.setCancelled(true);
 			}
 		}

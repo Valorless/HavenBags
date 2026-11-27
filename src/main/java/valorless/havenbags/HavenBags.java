@@ -56,17 +56,17 @@ public class HavenBags {
 	}
 
 	public static void returnBag(ItemStack bag, Player player) {
-		Log.debug("[DI-104] " + "Returning bag to " + player.getName());
-		Log.debug("[DI-105] " + "health " + player.getHealth());
+		Log.debug("[HavenBags] " + "Returning bag to " + player.getName());
+		Log.debug("[HavenBags] " + "health " + player.getHealth());
 
 		if(player.isDead()) {
 			if (Bukkit.getPluginManager().getPlugin("AngelChest") == null) {
-				Log.debug("[DI-106] " + "Player dead, dropping bag instead.");
+				Log.debug("[HavenBags] " + "Player dead, dropping bag instead.");
 				player.getWorld().dropItem(player.getLocation(), bag);
 				return;
 			}else {
 				if(player.getInventory().getItemInMainHand().getType() == Material.AIR) {
-					Log.debug("[DI-107] " + "Hand Empty.");
+					Log.debug("[HavenBags] " + "Hand Empty.");
 					player.getInventory().setItemInMainHand(bag);
 					return;
 				}
@@ -83,9 +83,9 @@ public class HavenBags {
 				}
 			}
 		}else {
-			Log.debug("[DI-108] " + "Player alive.");
+			Log.debug("[HavenBags] " + "Player alive.");
 			if(player.getInventory().getItemInMainHand().getType() == Material.AIR) {
-				Log.debug("[DI-109] " + "Hand Empty.");
+				Log.debug("[HavenBags] " + "Hand Empty.");
 				player.getInventory().setItemInMainHand(bag);
 				return;
 			}
@@ -253,9 +253,9 @@ public class HavenBags {
 	}
 
 	private static void updateNew(ItemStack bag, OfflinePlayer player) {
-		if(Server.versionHigherOrEqualTo(Version.v1_21)) {
-			ItemUtils.SetMaxStackSize(bag, 1);
-		}
+		ItemMeta meta = bag.getItemMeta();
+		meta.setMaxStackSize(1);
+		bag.setItemMeta(meta);
 
 		List<Placeholder> placeholders = new ArrayList<>();
 
@@ -574,36 +574,27 @@ public class HavenBags {
 		}
 
 		if(data.getTooltipStyle() != null) {
-			if(Server.versionHigherOrEqualTo(Version.v1_21_3)) {
-				if(!Utils.IsStringNullOrEmpty(data.getTooltipStyle())) {
-					bagMeta.setTooltipStyle(NamespacedKey.fromString(data.getTooltipStyle()));
-				}
-
+			if(!Utils.IsStringNullOrEmpty(data.getTooltipStyle())) {
+				bagMeta.setTooltipStyle(NamespacedKey.fromString(data.getTooltipStyle()));
 			}
 		}else {
-			if(Server.versionHigherOrEqualTo(Version.v1_21_3)) {
-				if(Utils.IsStringNullOrEmpty(Main.config.getString("bag.tooltip-style"))) {
-					bagMeta.setTooltipStyle(NamespacedKey.fromString(Main.config.getString("bag.tooltip-style")));
-				}
+			if(Utils.IsStringNullOrEmpty(Main.config.getString("bag.tooltip-style"))) {
+				bagMeta.setTooltipStyle(NamespacedKey.fromString(Main.config.getString("bag.tooltip-style")));
 			}
 		}
 		if(PDC.has(bag, "tooltip")) {
-			if(Server.versionHigherOrEqualTo(Version.v1_21_3)) {
-				bagMeta.setTooltipStyle(NamespacedKey.fromString(PDC.getString(bag, "tooltip")));
-			}
+			bagMeta.setTooltipStyle(NamespacedKey.fromString(PDC.getString(bag, "tooltip")));
 		}
 
-		if(Server.versionHigherOrEqualTo(Version.v1_21_3)) {
-			if(bagMeta.hasTooltipStyle()) {
-				if(bagMeta.getTooltipStyle().toString().equalsIgnoreCase("minecraft:null") || bagMeta.getTooltipStyle().toString().equalsIgnoreCase("minecraft:minecraft")) {
-					if(Utils.IsStringNullOrEmpty(Main.config.getString("bag.tooltip-style"))) {
-						bagMeta.setTooltipStyle(null);
-						data.setTooltipStyle(null);
-					}
-					else {
-						bagMeta.setTooltipStyle(NamespacedKey.fromString(Main.config.getString("bag.tooltip-style")));
-						data.setTooltipStyle(Main.config.getString("bag.tooltip-style"));
-					}
+		if(bagMeta.hasTooltipStyle()) {
+			if(bagMeta.getTooltipStyle().toString().equalsIgnoreCase("minecraft:null") || bagMeta.getTooltipStyle().toString().equalsIgnoreCase("minecraft:minecraft")) {
+				if(Utils.IsStringNullOrEmpty(Main.config.getString("bag.tooltip-style"))) {
+					bagMeta.setTooltipStyle(null);
+					data.setTooltipStyle(null);
+				}
+				else {
+					bagMeta.setTooltipStyle(NamespacedKey.fromString(Main.config.getString("bag.tooltip-style")));
+					data.setTooltipStyle(Main.config.getString("bag.tooltip-style"));
 				}
 			}
 		}
@@ -651,7 +642,7 @@ public class HavenBags {
 
 	public static void emptyBag(ItemStack bag, Player player) {
 		String uuid = PDC.getString(bag, "uuid");
-		Log.debug("[DI-110] " + "Attempting to initialize bag items");
+		Log.debug("[HavenBags] " + "Attempting to initialize bag items");
 		List<ItemStack> content = Database.getBag(uuid).getContent();
 
 		Sound sound = new Sound(Main.config.getString("sound.close.key"),
@@ -764,36 +755,36 @@ public class HavenBags {
 	}
 
 	public static boolean canCarry(ItemStack item, ItemStack bag) {
-		Log.debug("[DI-111] " + "Can carry?");
+		Log.debug("[HavenBags] " + "Can carry?");
 		hasWeightLimit(bag);
 		double maxWeight = PDC.getDouble(bag, "weight-limit");
 		double weight = getWeight(bag);
 		double itemWeight = itemWeight(item);
 
-		Log.debug("[DI-112] " + (weight + itemWeight) + "");
+		Log.debug("[HavenBags] " + (weight + itemWeight) + "");
 		if(weight + itemWeight <= maxWeight) {
-			Log.debug("[DI-113] " + "true");
+			Log.debug("[HavenBags] " + "true");
 			return true;
 		}else {
-			Log.debug("[DI-114] " + "false");
+			Log.debug("[HavenBags] " + "false");
 			return false;
 		}
 	}
 
 	public static boolean canCarry(ItemStack item, ItemStack bag, List<ItemStack> content) {
-		Log.debug("[DI-115] " + "Can carry?");
+		Log.debug("[HavenBags] " + "Can carry?");
 		if(bag == null) return false;
 		hasWeightLimit(bag);
 		double maxWeight = PDC.getDouble(bag, "weight-limit");
 		double weight = getWeight(content);
 		double itemWeight = itemWeight(item);
 
-		Log.debug((weight + itemWeight) + "");
+		Log.debug("[HavenBags] " + (weight + itemWeight) + "");
 		if(weight + itemWeight <= maxWeight) {
-			Log.debug("[DI-116] " + "true");
+			Log.debug("[HavenBags] " + "true");
 			return true;
 		}else {
-			Log.debug("[DI-117] " + "false");
+			Log.debug("[HavenBags] " + "false");
 			return false;
 		}
 	}
@@ -814,19 +805,19 @@ public class HavenBags {
 	}
 
 	public static boolean addItemToInventory(List<ItemStack> items, int inventorySlots, ItemStack itemToAdd, Player player) {
-		Log.debug("[DI-118] " + "Put item in bag?");
+		Log.debug("[HavenBags] " + "Put item in bag?");
 
 		items = removeAir(items);
 
 		// Check if there is still space in the list for new items
 
 		if (items.size() >= inventorySlots && allSlotsFull(items, itemToAdd)) {
-			Log.debug("[DI-119] " + "bag full!");
+			Log.debug("[HavenBags] " + "bag full!");
 			return false; // The bag is full and item is dropped
 		}
 
 		boolean added = false;
-		Log.debug("[DI-120] " + "checking bag.");
+		Log.debug("[HavenBags] " + "checking bag.");
 		for (ItemStack stack : items) {
 			if(stack == null) continue;
 			if (stack.isSimilar(itemToAdd)) {
@@ -834,11 +825,11 @@ public class HavenBags {
 				int totalAmount = stack.getAmount() + itemToAdd.getAmount();
 
 				if (totalAmount <= maxStackSize) {
-					Log.debug("[DI-121] " + "stack has space.");
+					Log.debug("[HavenBags] " + "stack has space.");
 					stack.setAmount(totalAmount); // Perfect fit or less
 					return true;
 				} else {
-					Log.debug("[DI-122] " + "stack overflow, adjusting.");
+					Log.debug("[HavenBags] " + "stack overflow, adjusting.");
 					stack.setAmount(maxStackSize); // Max out the stack
 					itemToAdd.setAmount(totalAmount - maxStackSize); // Adjust remaining
 					added = true; // Partially added
@@ -851,34 +842,34 @@ public class HavenBags {
 			if (items.size() < inventorySlots) {
 				items.add(itemToAdd.clone());
 				itemToAdd.setAmount(0);
-				Log.debug("[DI-123] " + "success.");
+				Log.debug("[HavenBags] " + "success.");
 				return true; // New stack added successfully
 			} else {
-				Log.debug("[DI-124] " + "no space.");
+				Log.debug("[HavenBags] " + "no space.");
 				dropItem(player.getLocation(), itemToAdd); // No space left, drop the remaining items
 				return false;
 			}
 		}
-		Log.debug("[DI-125] " + "failed.");
+		Log.debug("[HavenBags] " + "failed.");
 
 		return true; // This line is theoretically unreachable
 	}
 
 	public static HashMap<Boolean, List<ItemStack>> addItemToEtherealInventory(Player player, String bagId, ItemStack itemToAdd) {
 		HashMap<Boolean, List<ItemStack>> result = new HashMap<>();
-		Log.debug("[DI-118] " + "Put item in bag? (ethereal)");
+		Log.debug("[HavenBags] " + "Put item in bag? (ethereal)");
 
 		List<ItemStack> items = EtherealBags.getBagContentsOrNull(player.getUniqueId(), bagId);
 
 		// Check if there is still space in the list for new items
 
 		if (EtherealBags.isBagFull(player.getUniqueId(), bagId)) {
-			Log.debug("[DI-119] " + "bag full!");
+			Log.debug("[HavenBags] " + "bag full!");
 			result.put(false, items);
 			return result;
 		}
 
-		Log.debug("[DI-120] " + "checking bag.");
+		Log.debug("[HavenBags] " + "checking bag.");
 		for (ItemStack stack : items) {
 			if(stack == null) continue;
 			if (stack.isSimilar(itemToAdd)) {
@@ -886,12 +877,12 @@ public class HavenBags {
 				int totalAmount = stack.getAmount() + itemToAdd.getAmount();
 
 				if (totalAmount <= maxStackSize) {
-					Log.debug("[DI-121] " + "stack has space.");
+					Log.debug("[HavenBags] " + "stack has space.");
 					stack.setAmount(totalAmount); // Perfect fit or less
 					result.put(true, items);
 					return result;
 				} else {
-					Log.debug("[DI-122] " + "stack overflow, adjusting.");
+					Log.debug("[HavenBags] " + "stack overflow, adjusting.");
 					stack.setAmount(maxStackSize); // Max out the stack
 					itemToAdd.setAmount(totalAmount - maxStackSize); // Adjust remaining
 				}
@@ -900,7 +891,7 @@ public class HavenBags {
 
 		// Try to add remaining part of itemToAdd in a new slot if not all added
 		if (itemToAdd.getAmount() > 0) {
-			Log.debug("[DI-124] " + "adding new stack.");
+			Log.debug("[HavenBags] " + "adding new stack.");
 			int free = -1;
 			for(int i = 0; i < items.size(); i++) {
 				if(items.get(i) == null || items.get(i).getType() == Material.AIR) {
@@ -911,7 +902,7 @@ public class HavenBags {
 			if(free != -1) {
 				items.set(free, itemToAdd.clone());
 				itemToAdd.setAmount(0);
-				Log.debug("[DI-123] " + "success.");
+				Log.debug("[HavenBags] " + "success.");
 				result.put(true, items);
 				return result;
 			}else {
@@ -919,7 +910,7 @@ public class HavenBags {
 				return result;
 			}
 		}
-		Log.debug("[DI-125] " + "failed.");
+		Log.debug("[HavenBags] " + "failed.");
 		result.put(false, items);
 		return result;
 	}
@@ -935,7 +926,7 @@ public class HavenBags {
 	}
 
 	private static List<ItemStack> removeAir(List<ItemStack> items){
-		Log.debug("[DI-126] " + "removing air, if any.");
+		Log.debug("[HavenBags] " + "removing air, if any.");
 		for(int i = 0; i < items.size(); i++) {
 			if(items.get(i) == null) {
 				items.remove(i);
@@ -958,9 +949,9 @@ public class HavenBags {
 		if(bagData != null && bagData.length != 0) {
 			Bag data = bagData[0];
 			if(data.getBlacklist() != null && !data.getBlacklist().isEmpty()) {
-				Log.debug("[DI-243] " + "Checking bag's whitelist.");
+				Log.debug("[HavenBags] " + "Checking bag's whitelist.");
 				boolean whitelist = data.isWhitelist();
-				if(whitelist) Log.debug("[DI-244] " + "Treating blacklist as whitelist!");
+				if(whitelist) Log.debug("[HavenBags] " + "Treating blacklist as whitelist!");
 				for(String entry : data.getBlacklist()) {
 					Log.debug(entry);
 					Material mat = null;
@@ -976,13 +967,13 @@ public class HavenBags {
 						mat = Material.valueOf(entry);
 					}
 					if(item.getType() == mat) {
-						Log.debug("[DI-245] " + "Material blacklisted!");
+						Log.debug("[HavenBags] " + "Material blacklisted!");
 						return !whitelist;
 					}
 					if(item.hasItemMeta()) {
 						if(item.getItemMeta().hasCustomModelData()) {
 							if(cmd == item.getItemMeta().getCustomModelData()) {
-								Log.debug("[DI-246] " + "CustomModelData blacklisted!");
+								Log.debug("[HavenBags] " + "CustomModelData blacklisted!");
 								return !whitelist;
 							}
 						}
@@ -1000,8 +991,8 @@ public class HavenBags {
 		}
 		boolean whitelist = blacklist.getBool("use-as-whitelist");
 		if(item.getType() == Material.AIR) return false;
-		if(whitelist) Log.debug("[DI-127] " + "Treating blacklist as whitelist!");
-		Log.debug("[DI-128] " + "Is item blacklisted?");
+		if(whitelist) Log.debug("[HavenBags] " + "Treating blacklist as whitelist!");
+		Log.debug("[HavenBags] " + "Is item blacklisted?");
 		List<Material> materials = new ArrayList<>();
 		List<String> names = blacklist.getStringList("blacklist.displayname");
 		List<Integer> cmd = blacklist.getIntList("blacklist.custommodeldata");
@@ -1026,14 +1017,14 @@ public class HavenBags {
 		}
 
 		if(materials.contains(item.getType())) {
-			Log.debug("[DI-129] " + "Material blacklisted!");
+			Log.debug("[HavenBags] " + "Material blacklisted!");
 			return !whitelist;
 		}
 
 		if(item.hasItemMeta()) {
 			for(String name : names) {
 				if(name.equalsIgnoreCase(Lang.removeColorFormatting(item.getItemMeta().getDisplayName()))) {
-					Log.debug("[DI-130] " + "Name blacklisted!");
+					Log.debug("[HavenBags] " + "Name blacklisted!");
 					return !whitelist;
 				}
 			}
@@ -1041,7 +1032,7 @@ public class HavenBags {
 			for(Integer c : cmd) {
 				if(item.getItemMeta().hasCustomModelData()) {
 					if(c == item.getItemMeta().getCustomModelData()) {
-						Log.debug("[DI-208] " + "CustomModelData blacklisted!");
+						Log.debug("[HavenBags] " + "CustomModelData blacklisted!");
 						return !whitelist;
 					}
 				}
@@ -1050,7 +1041,7 @@ public class HavenBags {
 
 		for(BlacklistNBT nk : nbt) {
 			if(PDC.has(item, nk.key)) {
-				Log.debug("[DI-131] " + "NBT blacklisted!");
+				Log.debug("[HavenBags] " + "NBT blacklisted!");
 				return !whitelist;
 			}
 		}
@@ -1108,9 +1099,7 @@ public class HavenBags {
 		}
 		meta.setLore(l);
 		if(!Utils.IsStringNullOrEmpty(itemModel)) {
-			if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
-				meta.setItemModel(NamespacedKey.fromString(itemModel));
-			}
+			meta.setItemModel(NamespacedKey.fromString(itemModel));
 		}
 		item.setItemMeta(meta);
 
@@ -1148,9 +1137,7 @@ public class HavenBags {
 		}
 		meta.setLore(l);
 		if(!Utils.IsStringNullOrEmpty(itemModel)) {
-			if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
-				meta.setItemModel(NamespacedKey.fromString(itemModel));
-			}
+			meta.setItemModel(NamespacedKey.fromString(itemModel));
 		}
 		item.setItemMeta(meta);
 

@@ -74,7 +74,7 @@ public class BagGUI implements Listener {
     			this.bagOwner = "ownerless" + "/" + PDC.getString(bagItem, "uuid");
     		}
     	}
-    	Log.debug("[DI-33] " + "Attempting to create and open bag " + bag);
+    	Log.debug("[BagGUI] " + "Attempting to create and open bag " + bag);
     	this.plugin = plugin;
     	this.bagItem = bagItem;
     	this.uuid = PDC.getString(bagItem, "uuid");
@@ -175,7 +175,7 @@ public class BagGUI implements Listener {
     void checkInstances() {
     	List<BagGUI> thisUUID = new ArrayList<BagGUI>();
     	for (Bag openBag : Database.getOpenBags()) {
-    		Log.debug("[DI-34] " + "Open Bag: " + openBag.getUuid() + " - " + PDC.getString(bagItem, "uuid"));
+    		Log.debug("[BagGUI] " + "Open Bag: " + openBag.getUuid() + " - " + PDC.getString(bagItem, "uuid"));
     		if(openBag.getUuid().equalsIgnoreCase(PDC.getString(bagItem, "uuid"))) {
     			thisUUID.add(openBag.getGui());
     		}
@@ -195,7 +195,7 @@ public class BagGUI implements Listener {
     
 	public void initializeItems() {
 		try {
-			Log.debug("[DI-35] " + "Attempting to initialize bag items");
+			Log.debug("[BagGUI] " + "Attempting to initialize bag items");
     		for(int i = 0; i < content.size(); i++) {
     			inv.setItem(i, content.get(i));
     		}
@@ -218,7 +218,7 @@ public class BagGUI implements Listener {
 						"################################\n";
 				console.sendMessage(String.format(errorMessage, bag));
 				for (Bag openBag : Database.getOpenBags()) {
-		    		Log.debug("[DI-36] " + "Open Bag: " + openBag.getUuid() + " - " + PDC.getString(bagItem, "uuid"));
+		    		Log.debug("[BagGUI] " + "Open Bag: " + openBag.getUuid() + " - " + PDC.getString(bagItem, "uuid"));
 		    		if(openBag.getUuid().equalsIgnoreCase(PDC.getString(bagItem, "uuid"))) {
 		    			close(true);
 		    		}
@@ -231,7 +231,7 @@ public class BagGUI implements Listener {
     }
 	
 	List<ItemStack> loadContent() {
-		Log.debug("[DI-37] " + "Attempting to load bag content");
+		Log.debug("[BagGUI] " + "Attempting to load bag content");
 
     	String uuid = PDC.getString(this.bagItem, "uuid");
     	String owner = PDC.getString(this.bagItem, "owner");
@@ -265,11 +265,11 @@ public class BagGUI implements Listener {
         if (!e.getInventory().equals(inv)) return;
         if(e.getRawSlot() == -999) return;
         if(e.getHotbarButton() != -1) {
-        	Log.debug("[DI-38] " + e.getHotbarButton());
+        	Log.debug("[BagGUI] " + e.getHotbarButton());
         	e.setCancelled(true);
         	return;
         }
-        Log.debug("[DI-39] " + e.getRawSlot());
+        Log.debug("[BagGUI] " + e.getRawSlot());
         
         ItemStack clickedItem = e.getCurrentItem();
         ItemStack cursorItem = e.getCursor();
@@ -288,9 +288,9 @@ public class BagGUI implements Listener {
       //Check Weight When cursor isnt air, clicked item is null. Therefore we run this before the null check.
         if(cursorItem != null) {        	
         	if(e.getRawSlot() < inv.getSize() && !cursorItem.getType().equals(Material.AIR)) {
-        		Log.debug("[DI-40] " + "within");
+        		Log.debug("[BagGUI] " + "within");
         		if(Main.weight.getBool("enabled")) {
-        			Log.debug("[DI-41] " + "enabled");
+        			Log.debug("[BagGUI] " + "enabled");
         			List<ItemStack> cont = new ArrayList<ItemStack>();
         			for(int i = 0; i < inv.getSize(); i++) {
         				cont.add(inv.getItem(i));
@@ -354,9 +354,9 @@ public class BagGUI implements Listener {
         }
     	
         if(e.getRawSlot() > inv.getSize() && e.isShiftClick()) {
-            Log.debug("[DI-42] " + "within");
+            Log.debug("[BagGUI] " + "within");
         	if(Main.weight.getBool("enabled") == false) return;
-            Log.debug("[DI-43] " + "enabled");
+            Log.debug("[BagGUI] " + "enabled");
             List<ItemStack> cont = new ArrayList<ItemStack>();
             for(int i = 0; i < inv.getSize(); i++) {
         		cont.add(inv.getItem(i));
@@ -411,7 +411,7 @@ public class BagGUI implements Listener {
     			Main.config.getDouble("sound.close.pitch"));
     	sound.play(player);
     	
-        Log.debug("[DI-44] " + "Bag closed, attempting to save bag. (" + bag + ")");
+        Log.debug("[BagGUI] " + "Bag closed, attempting to save bag. (" + bag + ")");
     	
         List<ItemStack> cont = new ArrayList<ItemStack>();
         for(int i = 0; i < inv.getSize(); i++) {
@@ -433,9 +433,9 @@ public class BagGUI implements Listener {
 		}
 
 		Database.markBagClosed(uuid);
-		Log.debug("[DI-46] " + "Remaining Open Bags: " + Database.getOpenBags().size());
+		Log.debug("[BagGUI] " + "Remaining Open Bags: " + Database.getOpenBags().size());
         //Unregister this GUI from listening to event.
-    	Log.debug("[BagGUI][DI-263] Unregistering listener for " + player.getName());
+    	Log.debug("[BagGUI] Unregistering listener for " + player.getName());
 		Main.unregisterListener(this);
 		
 		Bukkit.getPluginManager().callEvent(new BagCloseEvent(inv, player, bagItem, Database.getBag(uuid), forced));

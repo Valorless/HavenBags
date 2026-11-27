@@ -89,9 +89,6 @@ public final class Main extends JavaPlugin implements Listener {
 			standalone = true;
 			Standalone.onLoad(this);
 		}
-
-		Log.debug(Bukkit.getVersion());
-		Log.debug(Bukkit.getBukkitVersion());
 		Server.resolveVersion();
 
 		validateConfigs();
@@ -117,7 +114,7 @@ public final class Main extends JavaPlugin implements Listener {
 	}
 	
 	boolean valorlessUtils() {
-		Log.debug("[DI-0] Checking ValorlessUtils");
+		Log.debug("Checking ValorlessUtils");
 		int requiresBuild = 374; // The build number of ValorlessUtils that is required for HavenBags to run.
 		
 		String ver = Bukkit.getPluginManager().getPlugin("ValorlessUtils").getDescription().getVersion();
@@ -147,6 +144,8 @@ public final class Main extends JavaPlugin implements Listener {
 		}
 
 		Log.debug("HavenBags Debugging Enabled!");
+		Log.debug(Bukkit.getVersion());
+		Log.debug(Bukkit.getBukkitVersion());
 		
 		registerSoftCrash();
 
@@ -172,7 +171,7 @@ public final class Main extends JavaPlugin implements Listener {
 		
 		//OraxenHook.Hook();
 		
-		Log.debug("[DI-1] " + System.currentTimeMillis() / 1000L);
+		Log.debug("[Main] " + System.currentTimeMillis() / 1000L);
 		
 		translator = new Translator(Language.getLanguage(config.getString("language")));
 		

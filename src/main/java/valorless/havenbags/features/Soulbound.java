@@ -24,7 +24,7 @@ public class Soulbound implements Listener {
     private final Map<UUID, List<ItemStack>> savedItems = new HashMap<>();
 	
 	public static void init() {
-		Log.debug("[DI-230] Registering Soulbound");
+		Log.debug("Registering Soulbound");
         Main.registerListener(new Soulbound());
 	}
 

@@ -20,14 +20,14 @@ import valorless.havenbags.logging.Log;
 public class InventoryListener implements Listener {
 	
 	public static void init() {
-		Log.debug("[DI-11] Registering InventoryListener");
+		Log.debug("Registering InventoryListener");
 		Main.registerListener(new InventoryListener());
 	}
 		
 	final private List<InventoryType> allowedContainers = prepareAllowedContainers();
 		
 	List<InventoryType> prepareAllowedContainers() {
-		Log.debug("[DI-198] " + "[InventoryListener] Preparing Allowed Containers");
+		Log.debug("[InventoryListener] Preparing Allowed Containers");
 		List<InventoryType> cont = new ArrayList<InventoryType>();
 		cont.add(InventoryType.CRAFTING);
 		cont.add(InventoryType.HOPPER);
@@ -37,18 +37,18 @@ public class InventoryListener implements Listener {
 		for(String container : Main.config.getStringList("allowed-containers")) {
 			cont.add(getInventoryType(container));
 		}
-		Log.debug("[DI-199] " + "[InventoryListener] Allowed Containers:");
+		Log.debug("[InventoryListener] Allowed Containers:");
 		for(InventoryType type : cont) {
 			Log.debug("- " + type.toString());
 		}
-		Log.debug("[DI-200] " + "[InventoryListener] To update this list, you have to restart or reload the server, not /bags reload.");
+		Log.debug("[InventoryListener] To update this list, you have to restart or reload the server, not /bags reload.");
 		return cont;
 	}
 
 	@EventHandler
     public void onInventoryClick(final InventoryClickEvent e) {
 		if(e.getRawSlot() == -1 || e.getRawSlot() == 999) return;
-		Log.debug("[DI-223] " + "[InventoryListener] Inventory Click");
+		Log.debug("[InventoryListener] Inventory Click");
 		if (e.getHotbarButton() != -1) {
             ItemStack swapItem = e.getWhoClicked().getInventory().getItem(e.getHotbarButton());
             if (swapItem != null && HavenBags.isBag(swapItem)) e.setCancelled(true);
@@ -84,7 +84,7 @@ public class InventoryListener implements Listener {
 	
 	void skulkers(final InventoryClickEvent e) {
         if(e.getInventory().getType() != InventoryType.SHULKER_BOX) return;
-		Log.debug("[DI-225] " + "[InventoryListener] Shulker");
+		Log.debug("[InventoryListener] Shulker");
         if (Main.config.getBool("bags-in-shulkers") == true) return;
 
         boolean holdingBag = HavenBags.isBag(e.getCursor());

@@ -23,7 +23,6 @@ import valorless.havenbags.utils.HeadCreator;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.annotations.NotNull;
-import valorless.valorlessutils.Server;
 import valorless.valorlessutils.items.ItemUtils;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.utils.Utils;
@@ -163,29 +162,25 @@ public final class BagItemFactory {
         lore.add(Lang.parse(Lang.get("bag-size"), placeholders, player));
         bagMeta.setLore(lore);
 
-        if(Server.VersionHigherOrEqualTo(Server.Version.v1_21_3)) {
-            bagMeta.setTooltipStyle(NamespacedKey.fromString(Main.config.getString("bag.tooltip-style")));
-        }
+        bagMeta.setTooltipStyle(NamespacedKey.fromString(Main.config.getString("bag.tooltip-style")));
 
         bagItem.setItemMeta(bagMeta);
 
         modifyMaxStack(bagItem, 1);
 
-        if(Server.versionHigherOrEqualTo(Server.Version.v1_21_4)) {
-            if (Main.config.getBool("bag-custom-model-datas.enabled")) {
-                for (int s = 9; s <= 54; s += 9) {
-                    if (size == s) {
-                        if (!Utils.IsStringNullOrEmpty(Main.config.getString("bag-custom-model-datas.size-" + size)) &&
-                                !Main.config.getString("bag-custom-model-datas.size-" + size).matches("-?\\d+(\\.\\d+)?")) {
-                            ItemUtils.SetItemModel(bagItem, Main.config.getString("bag-custom-model-datas.size-" + size));
-                        }
+        if (Main.config.getBool("bag-custom-model-datas.enabled")) {
+            for (int s = 9; s <= 54; s += 9) {
+                if (size == s) {
+                    if (!Utils.IsStringNullOrEmpty(Main.config.getString("bag-custom-model-datas.size-" + size)) &&
+                            !Main.config.getString("bag-custom-model-datas.size-" + size).matches("-?\\d+(\\.\\d+)?")) {
+                        ItemUtils.SetItemModel(bagItem, Main.config.getString("bag-custom-model-datas.size-" + size));
                     }
                 }
             }
+        }
 
-            if (!Utils.IsStringNullOrEmpty(Main.config.getString("bag.itemmodel"))) {
-                ItemUtils.SetItemModel(bagItem, Main.config.getString("bag.itemmodel"));
-            }
+        if (!Utils.IsStringNullOrEmpty(Main.config.getString("bag.itemmodel"))) {
+            ItemUtils.SetItemModel(bagItem, Main.config.getString("bag.itemmodel"));
         }
 
         if(!HavenBags.isPowerOfNine(size)) {
