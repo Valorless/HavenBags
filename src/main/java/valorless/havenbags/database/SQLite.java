@@ -39,7 +39,6 @@ public class SQLite {
 
     public void connect() throws SQLException {
         if (connection != null && !connection.isClosed()) return;
-        Log.info("Connecting to SQLite...");
 
         File dbFile = new File(Main.plugin.getDataFolder(), databaseName);
         String url = "jdbc:sqlite:" + dbFile.getAbsolutePath();

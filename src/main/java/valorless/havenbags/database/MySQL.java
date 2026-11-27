@@ -69,7 +69,6 @@ public class MySQL {
 	// Connect to MySQL
 	public void connect() throws SQLException {
 		if (connection != null && !connection.isClosed()) return;
-		Log.info("Connecting to MySQL...");
 		String url = "jdbc:mysql://" + host + ":" + port + "/" + database +
 		        "?useSSL=false&autoReconnect=true&connectTimeout=" + connectTimeout + "&socketTimeout=" + socketTimeout;
 		connection = DriverManager.getConnection(url, username, password);
