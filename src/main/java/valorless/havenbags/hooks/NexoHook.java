@@ -9,7 +9,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import valorless.havenbags.Main;
 import valorless.havenbags.features.CustomBags;
 import valorless.valorlessutils.config.Config;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -49,7 +49,7 @@ public class NexoHook implements Listener {
 	 */
 	@EventHandler
 	public void onItemsLoaded(NexoItemsLoadedEvent event) {
-		Log.info(Main.plugin, "Nexo Ready.");
+		Log.info("Nexo Ready.");
 		ready = true;
 		CustomBags.init();
 	}
@@ -64,14 +64,14 @@ public class NexoHook implements Listener {
 	 * Check the {@link #ready} flag to ensure items are loaded.
 	 */
 	public NexoHook() {
-		Log.debug(Main.plugin, "Attempting to hook Nexo.");
+		Log.debug("Attempting to hook Nexo.");
 		if (Bukkit.getPluginManager().getPlugin("Nexo") != null) {
 			plugin = (JavaPlugin)Bukkit.getPluginManager().getPlugin("Nexo");
-			Log.info(Main.plugin, "Nexo integrated!");
+			Log.info("Nexo integrated!");
 			hooked = true;
 			Main.plugin.getServer().getPluginManager().registerEvents(this, Main.plugin);
 		} else {
-			Log.debug(Main.plugin, "Nexo not detected.");
+			Log.debug("Nexo not detected.");
 		}
 
 	}

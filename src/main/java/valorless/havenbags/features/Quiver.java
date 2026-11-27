@@ -18,7 +18,7 @@ import valorless.havenbags.Database;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.havenbags.Database.BagSimple;
 
 public class Quiver implements Listener {
@@ -28,8 +28,8 @@ public class Quiver implements Listener {
 	public static final List<Material> Projectiles = List.of(Material.ARROW, Material.SPECTRAL_ARROW, Material.TIPPED_ARROW);
 	
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-221] Registering Quiver");
-		Bukkit.getServer().getPluginManager().registerEvents(new Quiver(), Main.plugin);
+		Log.debug("[DI-221] Registering Quiver");
+		Main.registerListener(new Quiver());
 	}
 	
 	@EventHandler
@@ -42,20 +42,19 @@ public class Quiver implements Listener {
         Player player = event.getPlayer();
         if(player.getGameMode() == GameMode.CREATIVE) return;
         ItemStack hand = player.getInventory().getItemInMainHand();
-        if(hand == null) return;
         if(hand.getType() != Material.BOW && hand.getType() != Material.CROSSBOW) return;
         ItemStack offhand = player.getInventory().getItemInOffHand();
         if(hand.getItemMeta() instanceof CrossbowMeta cross) {
     		if(cross.hasChargedProjectiles()) return;
     	}
     	
-		Log.debug(Main.plugin, "[DI-235] Fetching bags.");
-		Log.debug(Main.plugin, "[DI-236] " + player.getName());
+		Log.debug("[DI-235] Fetching bags.");
+		Log.debug("[DI-236] " + player.getName());
     	bags = HavenBags.getBagsDataInInventory(player);
     	if(bags.isEmpty()) return;
 
     	if(Main.config.getInt("quiver-shield-fix") == 1){ // Semi-fix
-    		if(offhand != null && offhand.getType() != Material.AIR && !hasProjectile(player)) {
+    		if(offhand.getType() != Material.AIR && !hasProjectile(player)) {
     			if (offhand.getType() == Material.SHIELD && hand.getType() == Material.BOW ||
     					offhand.getType() == Material.SHIELD && hand.getType() == Material.CROSSBOW) {
     				event.setCancelled(true);
@@ -63,14 +62,14 @@ public class Quiver implements Listener {
     		}
     	}
     	else if(Main.config.getInt("quiver-shield-fix") == 2){ // Disable quiver
-    		if(offhand != null && offhand.getType() != Material.AIR) {
+    		if(offhand.getType() != Material.AIR) {
     			if (offhand.getType() == Material.SHIELD) {
     				return;
     			}
     		}
     	}
     	
-    	if(offhand != null && offhand.getType() != Material.AIR) {
+    	if(offhand.getType() != Material.AIR) {
     		if(HavenBags.isBag(offhand) && !hasProjectile(player)) {
 				BagSimple quiver = new BagSimple(offhand, Database.getBag(HavenBags.getBagUUID(offhand)).getContent());
 				if(quiver != null) {

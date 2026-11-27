@@ -17,7 +17,7 @@ import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Placeholder;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.config.Config;
 import valorless.valorlessutils.utils.Utils;
 
@@ -32,8 +32,6 @@ import valorless.valorlessutils.utils.Utils;
  * @since 1.26.0
  */
 public class CommandConvertMinepacks {
-	
-	static String prefix = "§7[§aHaven§bBags§7]§r ";
 
 	/**
 	 * Execute the Minepacks -> HavenBags conversion routine.
@@ -45,8 +43,8 @@ public class CommandConvertMinepacks {
 	public static boolean run(HBCommand command) {
 		Config config = new Config(Main.plugin, "minepacks/players.yml");
 		try {
-			Log.info(Main.plugin, "Attempting to convert Minepacks data to HavenBags.");
-			command.sender.sendMessage(prefix + "Attempting to convert Minepacks data to HavenBags.");
+			Log.info("Attempting to convert Minepacks data to HavenBags.");
+			command.sender.sendMessage(Lang.get("prefix") +  "Attempting to convert Minepacks data to HavenBags.");
 			OfflinePlayer[] players = Bukkit.getOfflinePlayers();
 			//OfflinePlayer alynie = Bukkit.getOfflinePlayer(UUID.fromString("84c1800c-ecbd-4f45-8ebb-4d251a196726"));
 			
@@ -59,7 +57,7 @@ public class CommandConvertMinepacks {
 					content = MinepacksPlugin.getInstance().getBackpackCachedOnly(player).getInventory().getContents();
 				}
 				if(content == null) continue; // Casual bonus check.
-				Log.info(Main.plugin, player.getName());
+				Log.info(player.getName());
 				List<ItemStack> cont = new ArrayList<>();
 				for(ItemStack item : content) {
 					cont.add(item);
@@ -75,14 +73,13 @@ public class CommandConvertMinepacks {
 			}
 			config.saveConfig();
 
-			Log.info(Main.plugin, "Successfully converted Minepacks data to HavenBags.");
-			command.sender.sendMessage(prefix + "§aSuccessfully converted Minepacks data to HavenBags.");
+			Log.info("Successfully converted Minepacks data to HavenBags.");
+			command.sender.sendMessage(Lang.get("prefix") +  "§aSuccessfully converted Minepacks data to HavenBags.");
 			command.sender.sendMessage("Players will get their new bag, the next time they log on.");
 			return true;
 		}catch(Exception e) {
-			Log.error(Main.plugin, "Something failed during convertion:");
-			command.sender.sendMessage(prefix + "§cSomething failed during convertion, please check the console.");
-			e.printStackTrace();
+			Log.stackTrace("Something failed during convertion:", e);
+			command.sender.sendMessage(Lang.get("prefix") +  "§cSomething failed during convertion, please check the console.");
 			return true;
 		}
 	}

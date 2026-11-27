@@ -23,7 +23,7 @@ import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Bag;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 public class BagEffects implements Listener {
 	
@@ -41,8 +41,8 @@ public class BagEffects implements Listener {
 	private static final HashMap<UUID, BukkitTask> tasks = new HashMap<>();
 	
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-256] Registering BagEffects");
-		Bukkit.getServer().getPluginManager().registerEvents(new BagEffects(), Main.plugin);
+		Log.debug("[DI-256] Registering BagEffects");
+		Main.registerListener(new BagEffects());
 		loadEffects();
 		reload();
 	}
@@ -62,7 +62,7 @@ public class BagEffects implements Listener {
 	
 	public static void loadEffects() {
 		Object[] f = Main.effects.getConfigurationSection("effects").getKeys(false).toArray();
-		Log.debug(Main.plugin, "[DI-258] " + "Effects: " + f.length);
+		Log.debug("[DI-258] " + "Effects: " + f.length);
 		for(int i = 0; i < f.length; i++) {
 			String id = String.valueOf(f[i]);
 			String name = Lang.parse(Main.effects.getString(String.format("effects.%s.displayname", id)), null);
@@ -72,7 +72,7 @@ public class BagEffects implements Listener {
 				try {
 					type = getPotionType(e.toString());
 				} catch (Exception e1) {
-					Log.error(Main.plugin, e1.getMessage());
+					Log.error(e1.getMessage());
 					//e1.printStackTrace();
 					continue;
 				}
@@ -83,7 +83,7 @@ public class BagEffects implements Listener {
 			BagEffect effect = new BagEffect(name, potions);
 			effects.put(id, effect);
 
-			Log.debug(Main.plugin, "[DI-259] " + "Effect: " + id);
+			Log.debug("[DI-259] " + "Effect: " + id);
 		}
 	}
 	
@@ -100,7 +100,7 @@ public class BagEffects implements Listener {
 	}
 	
 	public static List<String> getEffectNames(){
-		List<String> effectnames = new ArrayList<String>();
+		List<String> effectnames = new ArrayList<>();
 		for(Entry<String, BagEffect> effect : effects.entrySet()) {
 			effectnames.add(effect.getKey());
 		}
@@ -128,23 +128,23 @@ public class BagEffects implements Listener {
 		// Mainly for if you use 1.21 names while on 1.20.
         return switch (key) {
             case "RESISTANCE" -> {
-                Log.debug(Main.plugin, "Legacy Effect: RESISTANCE - PotionEffectType.DAMAGE_RESISTANCE");
+                Log.debug("Legacy Effect: RESISTANCE - PotionEffectType.DAMAGE_RESISTANCE");
                 yield PotionEffectType.RESISTANCE;
             }
             case "STRENGTH" -> {
-                Log.debug(Main.plugin, "Legacy Effect: STRENGTH - PotionEffectType.INCREASE_DAMAGE");
+                Log.debug("Legacy Effect: STRENGTH - PotionEffectType.INCREASE_DAMAGE");
                 yield PotionEffectType.STRENGTH;
             }
             case "HASTE" -> {
-                Log.debug(Main.plugin, "Legacy Effect: HASTE - PotionEffectType.FAST_DIGGING");
+                Log.debug("Legacy Effect: HASTE - PotionEffectType.FAST_DIGGING");
                 yield PotionEffectType.HASTE;
             }
             case "MINING_FATIGUE" -> {
-                Log.debug(Main.plugin, "Legacy Effect: MINING_FATIGUE - PotionEffectType.SLOW_DIGGING");
+                Log.debug("Legacy Effect: MINING_FATIGUE - PotionEffectType.SLOW_DIGGING");
                 yield PotionEffectType.MINING_FATIGUE;
             }
             case "JUMP_BOOST" -> {
-                Log.debug(Main.plugin, "Legacy Effect: JUMP_BOOST - PotionEffectType.JUMP");
+                Log.debug("Legacy Effect: JUMP_BOOST - PotionEffectType.JUMP");
                 yield PotionEffectType.JUMP_BOOST;
             }
             default -> null;
@@ -175,7 +175,7 @@ public class BagEffects implements Listener {
 	    BukkitTask task = Bukkit.getScheduler().runTaskTimer(Main.plugin, () -> {
 	        
 	        for(BagSimple bag : HavenBags.getBagsDataInInventory(player)) {
-	        	Bag data = Database.getBag(HavenBags.getBagUUID(bag.item), null);
+	        	Bag data = Database.getBag(HavenBags.getBagUUID(bag.item));
 	        	if(data.getEffect() == null) continue;
 	        	if(data.getEffect().equalsIgnoreCase("null")) continue;
 	        	

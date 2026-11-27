@@ -355,7 +355,7 @@ public class HavenBagsAPI {
 	 * @param player player to check
 	 * @return true if present
 	 */
-	public static boolean hasEtherialBag(@NotNull String bagId, @NotNull Player player) {
+	public static boolean hasEtherealBag(@NotNull String bagId, @NotNull Player player) {
 		return EtherealBags.hasBag(player.getUniqueId(), bagId);
 	}
 	
@@ -365,7 +365,7 @@ public class HavenBagsAPI {
 	 * @param player player to check
 	 * @return true if the player has one or more ethereal bags
 	 */
-	public static boolean hasEtherialBags(@NotNull Player player) {
+	public static boolean hasEtherealBags(@NotNull Player player) {
 		return EtherealBags.hasBags(player.getUniqueId());
 	}
 	
@@ -569,7 +569,7 @@ public class HavenBagsAPI {
 	 * @return true if the bag is full, false otherwise.
 	 */
 	public static boolean isBagFull(@NotNull ItemStack bag) {
-		return HavenBags.isBagFull(bag);
+		return getBagData(bag).isFull();
 	}
 	
 	/**
@@ -579,7 +579,7 @@ public class HavenBagsAPI {
 	 * @return true if the bag is full, false otherwise.
 	 */
 	public static boolean isBagFull(@NotNull UUID uuid) {
-		return HavenBags.isBagFull(uuid);
+		return Database.getBag(uuid.toString()).isFull();
 	}
 	
 	/**
@@ -589,7 +589,7 @@ public class HavenBagsAPI {
 	 * @return true if the bag is full, false otherwise.
 	 */
 	public static boolean isBagFull(@NotNull String uuid) {
-		return HavenBags.isBagFull(uuid);
+		return Database.getBag(uuid).isFull();
 	}
 	
 	/**
@@ -599,7 +599,7 @@ public class HavenBagsAPI {
 	 * @return The number of empty slots in the bag.
 	 */
 	public static int bagSlotsEmpty(@NotNull ItemStack bag) {
-		return HavenBags.slotsEmpty(bag);
+		return getBagData(bag).slotsEmpty();
 	}
 	
 	/**
@@ -609,7 +609,7 @@ public class HavenBagsAPI {
 	 * @return The percentage of used capacity in the bag (0.0 to 100.0).
 	 */
 	public static double usedCapacity(@NotNull ItemStack bag) {
-		return HavenBags.usedCapacity(bag, getBagData(bag).getContent());
+		return getBagData(bag).usedCapacity();
 	}
     
 	/** Calculates the total number of bag slots in a player's inventory.
@@ -762,7 +762,7 @@ public class HavenBagsAPI {
 	 * @return true if the bag is empty, false otherwise.
 	 */
 	public static boolean isBagEmpty(@NotNull ItemStack bag) {
-		return HavenBags.isBagEmpty(bag);
+		return Database.getBag(getBagUUID(bag)).isEmpty();
 	}
 	
 	/**
@@ -772,7 +772,7 @@ public class HavenBagsAPI {
 	 * @return true if the bag is empty, false otherwise.
 	 */
 	public static boolean isBagEmpty(@NotNull UUID uuid) {
-		return HavenBags.isBagEmpty(uuid);
+		return Database.getBag(uuid.toString()).isEmpty();
 	}
 	
 	/**
@@ -782,7 +782,7 @@ public class HavenBagsAPI {
 	 * @return true if the bag is empty, false otherwise.
 	 */
 	public static boolean isBagEmpty(@NotNull String uuid) {
-		return HavenBags.isBagEmpty(uuid);
+		return Database.getBag(uuid).isEmpty();
 	}
 
 	/**

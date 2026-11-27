@@ -21,14 +21,14 @@ import valorless.havenbags.enums.BagState;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.Base64Validator;
 import valorless.havenbags.utils.HeadCreator;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.items.ItemUtils;
 
 public class BagSkin implements Listener{
 	
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-19] Registering BagSkin");
-		Bukkit.getServer().getPluginManager().registerEvents(new BagSkin(), Main.plugin);
+		Log.debug("[DI-19] Registering BagSkin");
+		Main.registerListener(new BagSkin());
 	}
 	
 	@EventHandler (priority = EventPriority.MONITOR)
@@ -57,17 +57,17 @@ public class BagSkin implements Listener{
 		//Log.Debug(Main.plugin, skin.toString());
 		
 		if(!HavenBags.isBag(bag)) return;
-		Log.debug(Main.plugin, "[DI-66] " + "[BagSkin] Was bag.");
+		Log.debug("[DI-66] " + "[BagSkin] Was bag.");
 		if(PDC.has(bag, "skin")) {
 			if(PDC.getBoolean(bag, "skin") == false) {
-				Log.debug(Main.plugin, "[DI-247] [BagUpgrade] Bag cannot be skinned.");
+				Log.debug("[DI-247] [BagUpgrade] Bag cannot be skinned.");
 				return;
 			}
 		}
 		if(BagState.getState(bag) == BagState.NEW) return;
-		Log.debug(Main.plugin, "[DI-67] " + "[BagSkin] BagState.Used");
+		Log.debug("[DI-67] " + "[BagSkin] BagState.Used");
 		if(!PDC.has(skin, "token-skin")) return;
-		Log.debug(Main.plugin, "[DI-68] " + "[BagSkin] Found skin.");
+		Log.debug("[DI-68] " + "[BagSkin] Found skin.");
 		
 		ItemStack result = bag.clone();
 		
@@ -92,20 +92,20 @@ public class BagSkin implements Listener{
 		catch(Exception e) {}
 		if(clicked == null || skin == null) return;
 		if(!PDC.has(skin, "token-skin")) return; // If the item in slot 2 isnt a skin token, return.
-		Log.debug(Main.plugin, "[DI-69] " + "[BagSkin] is bag?");
+		Log.debug("[DI-69] " + "[BagSkin] is bag?");
 		if(HavenBags.isBag(clicked)) {
 			ItemMeta meta = clicked.getItemMeta();
 			String value = PDC.getString(skin, "token-skin");
 			try {
 				int cmd = Integer.parseInt(value);
 				if(value != null && meta.hasCustomModelData()) {
-					Log.debug(Main.plugin, "[DI-70] " + "[BagSkin] CustomModelData Skin.");
+					Log.debug("[DI-70] " + "[BagSkin] CustomModelData Skin.");
 					meta.setCustomModelData(cmd);
 					clicked.setItemMeta(meta);
 				}
 			}catch(Exception e) {
 				if((long) value.length() < 30) {
-					Log.debug(Main.plugin, "[DI-75] [UpgradeGUI] Textures.yml Skin.");
+					Log.debug("[DI-75] [UpgradeGUI] Textures.yml Skin.");
 					String texture = Main.textures.getString(String.format("textures.%s", value));
 					if(BagState.getState(clicked) == BagState.NEW) {
 						HeadCreator.setTextureValue(clicked, texture);
@@ -113,7 +113,7 @@ public class BagSkin implements Listener{
 						Database.getBag(HavenBags.getBagUUID(clicked)).setTexture(texture);
 					}
 				}else {
-					Log.debug(Main.plugin, "[DI-75] [UpgradeGUI] Texture Skin.");
+					Log.debug("[DI-75] [UpgradeGUI] Texture Skin.");
 					if(Base64Validator.isValidBase64(value)) {
 						if(BagState.getState(clicked) == BagState.NEW) {
 							HeadCreator.setTextureValue(clicked, value);
@@ -121,20 +121,20 @@ public class BagSkin implements Listener{
 							Database.getBag(HavenBags.getBagUUID(clicked)).setTexture(value);
 						}
 					}else {
-						Log.debug(Main.plugin, "[DI-76] [UpgradeGUI] Invalid Skin.");
+						Log.debug("[DI-76] [UpgradeGUI] Invalid Skin.");
 						return;
 					}
 				}
-				Log.debug(Main.plugin, "[DI-71] " + "[BagSkin] Texture Skin.");
+				Log.debug("[DI-71] " + "[BagSkin] Texture Skin.");
 				Database.getBag(HavenBags.getBagUUID(clicked)).setTexture(value);
 			}
-			Log.debug(Main.plugin, "[DI-72] " + "[BagSkin] Applied skin!");
+			Log.debug("[DI-72] " + "[BagSkin] Applied skin!");
 		}
 		
 	}
 	
 	ItemStack getResult(ItemStack item, ItemStack skin) {
-		Log.debug(Main.plugin, "[DI-73] " + "[BagSkin] Preparing Result.");
+		Log.debug("[DI-73] " + "[BagSkin] Preparing Result.");
 		ItemMeta meta = item.getItemMeta();
 		String value = PDC.getString(skin, "token-skin");
 		String type = PDC.has(skin, "token-type") ? PDC.getString(skin, "token-type") : null;
@@ -142,15 +142,15 @@ public class BagSkin implements Listener{
 		if(type != null) {
 			if(type.equalsIgnoreCase("texture")) {
 				if((long) value.length() < 30) {
-					Log.debug(Main.plugin, "[DI-75] [UpgradeGUI] Textures.yml Skin.");
+					Log.debug("[DI-75] [UpgradeGUI] Textures.yml Skin.");
 					String texture = Main.textures.getString(String.format("textures.%s", value));
 					HeadCreator.setTextureValue(item, texture);
 				}else {
-					Log.debug(Main.plugin, "[DI-75] [UpgradeGUI] Texture Skin.");
+					Log.debug("[DI-75] [UpgradeGUI] Texture Skin.");
 					if(Base64Validator.isValidBase64(value)) {
 						HeadCreator.setTextureValue(item, value);
 					}else {
-						Log.debug(Main.plugin, "[DI-76] [UpgradeGUI] Invalid Skin.");
+						Log.debug("[DI-76] [UpgradeGUI] Invalid Skin.");
 						item = new ItemStack(Material.AIR);
 					}
 				}
@@ -159,14 +159,14 @@ public class BagSkin implements Listener{
 				try {
 					int cmd = Integer.parseInt(value);
 					if(value != null) {
-						Log.debug(Main.plugin, "[DI-74] " + "[BagSkin] CustomModelData Skin.");
+						Log.debug("[DI-74] " + "[BagSkin] CustomModelData Skin.");
 						meta.setCustomModelData(cmd);
 						item.setItemMeta(meta);
 					}
 				}catch(Exception e) {}
 			}
 			else if(type.equalsIgnoreCase("itemmodel")) {
-				Log.debug(Main.plugin, "[DI-249] " + "[BagSkin] ItemModel Skin.");
+				Log.debug("[DI-249] " + "[BagSkin] ItemModel Skin.");
 				ItemUtils.SetItemModel(item, value);
 			}
 			
@@ -174,21 +174,21 @@ public class BagSkin implements Listener{
 			try {
 				int cmd = Integer.parseInt(value);
 				if(value != null) {
-					Log.debug(Main.plugin, "[DI-74] " + "[BagSkin] CustomModelData Skin.");
+					Log.debug("[DI-74] " + "[BagSkin] CustomModelData Skin.");
 					meta.setCustomModelData(cmd);
 					item.setItemMeta(meta);
 				}
 			}catch(Exception e) {
 				if((long) value.length() < 30) {
-					Log.debug(Main.plugin, "[DI-75] [UpgradeGUI] Textures.yml Skin.");
+					Log.debug("[DI-75] [UpgradeGUI] Textures.yml Skin.");
 					String texture = Main.textures.getString(String.format("textures.%s", value));
 					HeadCreator.setTextureValue(item, texture);
 				}else {
-					Log.debug(Main.plugin, "[DI-75] [UpgradeGUI] Texture Skin.");
+					Log.debug("[DI-75] [UpgradeGUI] Texture Skin.");
 					if(Base64Validator.isValidBase64(value)) {
 						HeadCreator.setTextureValue(item, value);
 					}else {
-						Log.debug(Main.plugin, "[DI-76] [UpgradeGUI] Invalid Skin.");
+						Log.debug("[DI-76] [UpgradeGUI] Invalid Skin.");
 						item = new ItemStack(Material.AIR);
 					}
 				}

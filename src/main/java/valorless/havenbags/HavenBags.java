@@ -19,7 +19,6 @@ import org.jetbrains.annotations.NotNull;
 import com.google.gson.Gson;
 
 import valorless.havenbags.Database.BagSimple;
-import valorless.havenbags.database.BagCache;
 import valorless.havenbags.database.EtherealBags;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.BlacklistNBT;
@@ -33,7 +32,7 @@ import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.Base64Validator;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.config.Config;
 import valorless.valorlessutils.items.ItemUtils;
 import valorless.valorlessutils.nbt.NBT;
@@ -44,61 +43,32 @@ import valorless.valorlessutils.utils.Utils;
 public class HavenBags {
 	private static final Gson gson = new Gson();
 
-	// ngl, forgot what this is used for..
-	public static class BagHashes {
-
-		// Static list of HashCodes from bags.
-		private static final ArrayList<Integer> hashes = new ArrayList<Integer>();
-
-		public static void add(Integer hash) {
-			if(!hashes.contains(hash)) {
-				hashes.add(hash);
-			}
-		}
-
-		public static Boolean contains(Integer hash) {
-			return hashes.contains(hash);
-		}
-
+	public static Boolean isBag(@NotNull ItemStack item) {
+		return PDC.has(item, "uuid");
 	}
 
-	public static Boolean isBag(ItemStack item) {
-		if(item == null) return false;
-		if(PDC.has(item, "uuid")) {
-			return true;
-		}
-		return false;
-	}
-
-	public static Boolean isSkinToken(ItemStack item) {
-		if(item == null) return false;
-		if(item.hasItemMeta()) {
-			return PDC.has(item, "token-skin");
-		}
-		return false;
+	public static Boolean isSkinToken(@NotNull ItemStack item) {
+		return item.hasItemMeta() ? PDC.has(item, "token-skin") : false;
 	}
 
 	public static String getBagUUID(@NotNull ItemStack item) {
-		if(isBag(item)) return PDC.getString(item, "uuid");
-		else return null;
+		return isBag(item) ? PDC.getString(item, "uuid") : null;
 	}
 
 	public static void returnBag(ItemStack bag, Player player) {
-		Log.debug(Main.plugin, "[DI-104] " + "Returning bag to " + player.getName());
-		Log.debug(Main.plugin, "[DI-105] " + "health " + player.getHealth());
+		Log.debug("[DI-104] " + "Returning bag to " + player.getName());
+		Log.debug("[DI-105] " + "health " + player.getHealth());
 
 		if(player.isDead()) {
 			if (Bukkit.getPluginManager().getPlugin("AngelChest") == null) {
-				Log.debug(Main.plugin, "[DI-106] " + "Player dead, dropping bag instead.");
+				Log.debug("[DI-106] " + "Player dead, dropping bag instead.");
 				player.getWorld().dropItem(player.getLocation(), bag);
 				return;
 			}else {
-				if(player.getInventory().getItemInMainHand() != null) {
-					if(player.getInventory().getItemInMainHand().getType() == Material.AIR) {
-						Log.debug(Main.plugin, "[DI-107] " + "Hand Empty.");
-						player.getInventory().setItemInMainHand(bag);
-						return;
-					}
+				if(player.getInventory().getItemInMainHand().getType() == Material.AIR) {
+					Log.debug("[DI-107] " + "Hand Empty.");
+					player.getInventory().setItemInMainHand(bag);
+					return;
 				}
 				if(player.getInventory().firstEmpty() != -1) {
 					player.getInventory().addItem(bag);
@@ -113,13 +83,11 @@ public class HavenBags {
 				}
 			}
 		}else {
-			Log.debug(Main.plugin, "[DI-108] " + "Player alive.");
-			if(player.getInventory().getItemInMainHand() != null) {
-				if(player.getInventory().getItemInMainHand().getType() == Material.AIR) {
-					Log.debug(Main.plugin, "[DI-109] " + "Hand Empty.");
-					player.getInventory().setItemInMainHand(bag);
-					return;
-				}
+			Log.debug("[DI-108] " + "Player alive.");
+			if(player.getInventory().getItemInMainHand().getType() == Material.AIR) {
+				Log.debug("[DI-109] " + "Hand Empty.");
+				player.getInventory().setItemInMainHand(bag);
+				return;
 			}
 			if(player.getInventory().firstEmpty() != -1) {
 				player.getInventory().addItem(bag);
@@ -134,112 +102,14 @@ public class HavenBags {
 		}
 	}
 
-
-	/*public static void WriteBagToServer(ItemStack bag, List<ItemStack> inventory, Player player) {
-		String uuid = PDC.GetString(bag, "bag-uuid");
-    	String owner = PDC.GetString(bag, "bag-owner");
-    	Log.Debug(Main.plugin, "Attempting to write bag " + owner + "/" + uuid + " onto server");
-
-    	File bagData;
-    	List<ItemStack> cont = new ArrayList<ItemStack>();
-        for(int i = 0; i < inventory.size(); i++) {
-    		cont.add(inventory.get(i));
-    	}
-    	if(owner != "ownerless") {
-    		bagData = new File(Main.plugin.getDataFolder() + "/bags/", owner + "/" + uuid + ".json");
-    		if(!bagData.exists()) {
-            	bagData.getParentFile().mkdirs();
-                Log.Debug(Main.plugin, String.format("Bag data for (%s) %s does not exist, creating new.", owner, uuid));
-            }
-    	}else {
-    		bagData = new File(Main.plugin.getDataFolder() + "/bags/", owner + "/" + uuid + ".json");
-    		if(!bagData.exists()) {
-            	bagData.getParentFile().mkdirs();
-                Log.Debug(Main.plugin, String.format("Bag data for (%s) %s does not exist, creating new.", owner, uuid));
-            }
-    	}
-
-    	Path path = Paths.get(Main.plugin.getDataFolder() + "/bags/", owner + "/" + uuid + ".json");
-    	List<String> lines = Arrays.asList(JsonUtils.toPrettyJson(cont));
-    	try {
-    		Files.write(path, lines, StandardCharsets.UTF_8);
-    	}catch(IOException e){
-			player.sendMessage("§7[§aHaven§bBags§7]§r §c Something went wrong! \n§fPlayer tell the owner this: '§eHavenBags:BagGUI:WriteToServer()§f'. \nThank you! §4❤§r");
-			e.printStackTrace();
-    	}
-
-    }
-
-	public static List<ItemStack> LoadBagContentFromServer(String uuid, String owner, @Nullable Player player){
-		String path = String.format("%s/bags/%s/%s.json", Main.plugin.getDataFolder(), owner, uuid);
-
-		File bagData;
-		try {
-			bagData = new File(path);
-		} catch(Exception e) {
-			player.sendMessage(e.toString());
-			e.printStackTrace();
-			return null;
-		}
-        if(!bagData.exists()) {
-        	//player.sendMessage(Name + "§c No bag found with that UUID.");
-        	if(player != null) player.sendMessage(Lang.Get("bag-does-not-exist"));
-        	return null;
-        }
-        String content = "";
-		try {
-			Path filePath = Path.of(path);
-			content = Files.readString(filePath);
-			return JsonUtils.fromJson(content);
-		} catch (IOException e) {
-			if(player != null) player.sendMessage("§7[§aHaven§bBags§7]§r §c Something went wrong! \n§fPlayer tell the owner this: '§eHavenBags:BagGUI:LoadContent()§f'. \nThank you! §4❤§r");
-			e.printStackTrace();
-			return null;
-		}
-	}*/
-
 	public static List<ItemStack> loadBagContentFromServer(ItemStack bag){
 		return Database.getBag(getBagUUID(bag)).getContent();
 	}
 
-	/*public static boolean DoesBagExist(String uuid, String owner, @Nullable Player player) {
-		String path = String.format("%s/bags/%s/%s.json", Main.plugin.getDataFolder(), owner, uuid);
-
-		File bagData;
-		try {
-			bagData = new File(path);
-		} catch(Exception e) {
-			player.sendMessage(e.toString());
-			return false;
-		}
-        if(!bagData.exists()) {
-        	//player.sendMessage(Name + "§c No bag found with that UUID.");
-        	if(player != null) player.sendMessage(Lang.Get("bag-does-not-exist"));
-        	Log.Debug(Main.plugin, "This bag does not exist.");
-        	return false;
-        }
-        return true;
-	}*/
-
 	public static void updatePDC(ItemStack bag) {
 		String uuid = PDC.getString(bag, "uuid");
-		//String display = bag.getItemMeta().getDisplayName();
 		String id = uuid.replace(".json", "");
-		Bag data = Database.getBag(id, null);
-		//Log.Error(Main.plugin, uuid);
-		//Log.Error(Main.plugin, id);
-		//Log.Error(Main.plugin, data + "");
-
-		//ItemStack skull = HeadCreator.itemFromBase64(data.GetString("texture"));
-		//if(!Utils.IsStringNullOrEmpty(data.GetString("texture"))) {
-		//	bag.setItemMeta((SkullMeta)HeadCreator.itemFromBase64(data.GetString("texture")).getItemMeta());
-		//}
-
-		//ItemMeta meta = bag.getItemMeta();
-		//meta.setDisplayName(display);
-		//bag.setItemMeta(meta);
-
-		//PDC.SetString(bag, "bag-uuid", uuid);
+		Bag data = Database.getBag(id);
 
 		if(bag.getType() == Material.PLAYER_HEAD) {
 			String texture = data.getTexture();
@@ -265,7 +135,6 @@ public class HavenBags {
 			}
 		}
 
-
 		PDC.setString(bag, "owner", data.getOwner());
 
 		if(data.getOwner().equalsIgnoreCase("ownerless")) {
@@ -289,35 +158,17 @@ public class HavenBags {
 				if(Main.weight.getBool("weight-per-size")) {
 					PDC.setDouble(bag, "weight-limit", Main.weight.getDouble(String.format("weight-size-%s", data.getSize())));
 					data.setWeightMax(Main.weight.getDouble(String.format("weight-size-%s", data.getSize())));
-					//Database.setWeightMax(id, Main.weight.getDouble(String.format("weight-size-%s", data.getSize())));
 				}else {
 					PDC.setDouble(bag, "weight-limit", Main.weight.getDouble("weight-limit"));
 					data.setWeightMax(Main.weight.getDouble("weight-limit"));
-					//Database.setWeightMax(id, Main.weight.getDouble("weight-limit"));
 				}
 			}
 		}
-		//PDC.SetString(bag, "bag-creator", data.getCreator());
 	}
 
 	public static void updatePDC(ItemStack bag, Bag data) {
 		String uuid = PDC.getString(bag, "uuid");
-		//String display = bag.getItemMeta().getDisplayName();
 		String id = uuid.replace(".json", "");
-		//Log.Error(Main.plugin, uuid);
-		//Log.Error(Main.plugin, id);
-		//Log.Error(Main.plugin, data + "");
-
-		//ItemStack skull = HeadCreator.itemFromBase64(data.GetString("texture"));
-		//if(!Utils.IsStringNullOrEmpty(data.GetString("texture"))) {
-		//	bag.setItemMeta((SkullMeta)HeadCreator.itemFromBase64(data.GetString("texture")).getItemMeta());
-		//}
-
-		//ItemMeta meta = bag.getItemMeta();
-		//meta.setDisplayName(display);
-		//bag.setItemMeta(meta);
-
-		//PDC.SetString(bag, "bag-uuid", uuid);
 
 		if(bag.getType() == Material.PLAYER_HEAD) {
 			String texture = data.getTexture();
@@ -343,7 +194,6 @@ public class HavenBags {
 			}
 		}
 
-
 		PDC.setString(bag, "owner", data.getOwner());
 
 		if(data.getOwner().equalsIgnoreCase("ownerless")) {
@@ -367,20 +217,17 @@ public class HavenBags {
 				if(Main.weight.getBool("weight-per-size")) {
 					PDC.setDouble(bag, "weight-limit", Main.weight.getDouble(String.format("weight-size-%s", data.getSize())));
 					data.setWeightMax(Main.weight.getDouble(String.format("weight-size-%s", data.getSize())));
-					//Database.setWeightMax(id, Main.weight.getDouble(String.format("weight-size-%s", data.getSize())));
 				}else {
 					PDC.setDouble(bag, "weight-limit", Main.weight.getDouble("weight-limit"));
 					data.setWeightMax(Main.weight.getDouble("weight-limit"));
-					//Database.setWeightMax(id, Main.weight.getDouble("weight-limit"));
 				}
 			}
 		}
-		//PDC.SetString(bag, "bag-creator", data.getCreator());
 	}
 
 	public static void updateBagItem(ItemStack bag, OfflinePlayer player, boolean...preview) {
 		if(bag == null || bag.getType() == Material.AIR) {
-			Log.warning(Main.plugin, String.format("Failed to update bag item for player '%s'.\n"
+			Log.warning(String.format("Failed to update bag item for player '%s'.\n"
 					+ "It's possible they have a mod allowing them to move the item away.", player.getName()));
 			return;
 		}
@@ -391,7 +238,7 @@ public class HavenBags {
 			// Apply custom data before anything else, so that it can be used in the following methods.
 			CustomData.updateBag(bag);
 		} catch(Exception e) {
-			//Log.Error(Main.plugin, "Failed to apply custom data to bag " + uuid + " for player " + player.getName());
+			Log.error("Failed to apply custom data to bag " + uuid + " for player " + player.getName());
 			e.printStackTrace();
 		}
 
@@ -410,11 +257,11 @@ public class HavenBags {
 			ItemUtils.SetMaxStackSize(bag, 1);
 		}
 
-		List<Placeholder> placeholders = new ArrayList<Placeholder>();
+		List<Placeholder> placeholders = new ArrayList<>();
 
 		ItemMeta bagMeta = bag.getItemMeta();
 
-		List<String> lore = new ArrayList<String>();
+		List<String> lore = new ArrayList<>();
 		for (String l : Lang.lang.getStringList("bag-lore")) {
 			if(!Utils.IsStringNullOrEmpty(l)) lore.add(Lang.parse(l, player));
 		}
@@ -427,14 +274,11 @@ public class HavenBags {
 		if(PDC.has(bag, "size")) {
 			placeholders.add(new Placeholder("%size%", PDC.getInteger(bag, "size")));
 			placeholders.add(new Placeholder("%bag-size%", Lang.parse(Lang.get("bag-size"), placeholders, player)));
-			//if(!Utils.IsStringNullOrEmpty(l)) lore.add(Lang.Parse(String.format(l, inventory.size()), player));
 		}
 
 		if(PDC.has(bag, "filter")) {
 			placeholders.add(new Placeholder("%filter%", AutoPickup.getFilterDisplayname(PDC.getString(bag, "filter"))));
 			placeholders.add(new Placeholder("%bag-auto-pickup%", Lang.parse(Lang.get("bag-auto-pickup"), placeholders, player)));
-			//lore.add(Lang.Parse(Lang.Parse(String.format(Lang.Get("bag-auto-pickup"), AutoPickup.GetFilterDisplayname(PDC.GetString(bag, "bag-filter"))), player)));
-			//lore.add(Lang.Parse("&7Auto Loot: " + AutoPickup.GetFilterDisplayname(PDC.GetString(bag, "bag-filter")), player));
 		}
 
 		for(String line : Lang.lang.getStringList("bag-lore-add")) {
@@ -485,12 +329,12 @@ public class HavenBags {
 			PDC.setString(bag, "mod", gson.toJson(new HavenBagsPreview(inventory)));
 		}
 
-		List<Placeholder> placeholders = new ArrayList<Placeholder>();
+		List<Placeholder> placeholders = new ArrayList<>();
 
 		ItemMeta bagMeta = bag.getItemMeta();
 
-		List<ItemStack> cont = new ArrayList<ItemStack>();
-		List<String> items = new ArrayList<String>();
+		List<ItemStack> cont = new ArrayList<>();
+		List<String> items = new ArrayList<>();
 
 		if(inventory != null) {
 			if(!Lang.lang.getBool("bag-content-stack")) {
@@ -498,7 +342,7 @@ public class HavenBags {
 					if (PDC.has(inventory.get(i), "locked")) continue;
 					cont.add(inventory.get(i));
 					if (inventory.get(i) != null && inventory.get(i).getType() != Material.AIR) {
-						List<Placeholder> itemph = new ArrayList<Placeholder>();
+						List<Placeholder> itemph = new ArrayList<>();
 						if (inventory.get(i).hasItemMeta()) {
 							if (inventory.get(i).getItemMeta().hasDisplayName()) {
 								itemph.add(new Placeholder("%item%", inventory.get(i).getItemMeta().getDisplayName()));
@@ -609,7 +453,7 @@ public class HavenBags {
 
 
 
-		List<String> lore = new ArrayList<String>();
+		List<String> lore = new ArrayList<>();
 		for (String l : Lang.lang.getStringList("bag-lore")) {
 			if(!Utils.IsStringNullOrEmpty(l)) lore.add(Lang.parse(l, player));
 		}
@@ -622,21 +466,17 @@ public class HavenBags {
 		if(PDC.getBoolean(bag, "binding") == true) {
 			placeholders.add(new Placeholder("%owner%", Bukkit.getOfflinePlayer(UUID.fromString(data.getOwner())).getName()));
 			placeholders.add(new Placeholder("%bound-to%", Lang.parse(Lang.get("bound-to"), placeholders, player)));
-			//if(!Utils.IsStringNullOrEmpty(l)) lore.add(Lang.Parse(String.format(l, Bukkit.getOfflinePlayer(UUID.fromString(owner)).getName()), player));
 		}
 		if(PDC.has(bag, "size")) {
 			placeholders.add(new Placeholder("%size%", PDC.getInteger(bag, "size")));
 			placeholders.add(new Placeholder("%slots_used%", items.size()));
 			placeholders.add(new Placeholder("%slots_free%", PDC.getInteger(bag, "size") - items.size()));
 			placeholders.add(new Placeholder("%bag-size%", Lang.parse(Lang.get("bag-size"), placeholders, player)));
-			//if(!Utils.IsStringNullOrEmpty(l)) lore.add(Lang.Parse(String.format(l, inventory.size()), player));
 		}
 
 		if(PDC.has(bag, "filter")) {
 			placeholders.add(new Placeholder("%filter%", AutoPickup.getFilterDisplayname(PDC.getString(bag, "filter"))));
 			placeholders.add(new Placeholder("%bag-auto-pickup%", Lang.parse(Lang.get("bag-auto-pickup"), placeholders, player)));
-			//lore.add(Lang.Parse(Lang.Parse(String.format(Lang.Get("bag-auto-pickup"), AutoPickup.GetFilterDisplayname(PDC.GetString(bag, "bag-filter"))), player)));
-			//lore.add(Lang.Parse("&7Auto Loot: " + AutoPickup.GetFilterDisplayname(PDC.GetString(bag, "bag-filter")), player));
 		}
 
 		if(PDC.has(bag, "weight") && PDC.has(bag, "weight-limit") && Main.weight.getBool("enabled")) {
@@ -645,7 +485,6 @@ public class HavenBags {
 			placeholders.add(new Placeholder("%limit%", String.valueOf(PDC.getDouble(bag, "weight-limit").intValue())));
 			placeholders.add(new Placeholder("%percent%", TextFeatures.limitDecimal(String.valueOf(Utils.Percent(getWeight(bag), PDC.getDouble(bag, "weight-limit"))), 2) + "%"));
 			placeholders.add(new Placeholder("%bag-weight%", Lang.parse(Main.weight.getString("weight-lore"), placeholders, player)));
-			//lore.add(Lang.Parse(Main.weight.GetString("weight-lore"), placeholders, player));
 		}
 
 		boolean hasTrust = false;
@@ -774,12 +613,12 @@ public class HavenBags {
 	}
 
 	public static String capacityTexture(ItemStack bag, List<ItemStack> content) {
-		double capacity = usedCapacity(bag, content);
+		double capacity = Database.getBag(getBagUUID(bag)).usedCapacity();
 		//Log.Error(Main.plugin, capacity + "");
-		Map<Double, String> map = new HashMap<Double, String>();
+		Map<Double, String> map = new HashMap<>();
 		for(Object entry : Main.config.getConfigurationSection("capacity-based-textures.textures").getKeys(false)) {
 			Double key = Double.valueOf(entry.toString());
-			String value = Main.config.getString("capacity-based-textures.textures." + entry.toString());
+			String value = Main.config.getString("capacity-based-textures.textures." + entry);
 			map.put(key, value);
 		}
 		// Sorting the map by keys in descending order
@@ -812,9 +651,7 @@ public class HavenBags {
 
 	public static void emptyBag(ItemStack bag, Player player) {
 		String uuid = PDC.getString(bag, "uuid");
-		//String owner = PDC.GetString(bag, "bag-owner");
-		Log.debug(Main.plugin, "[DI-110] " + "Attempting to initialize bag items");
-		//List<ItemStack> content = LoadBagContentFromServer(uuid, owner, player);
+		Log.debug("[DI-110] " + "Attempting to initialize bag items");
 		List<ItemStack> content = Database.getBag(uuid).getContent();
 
 		Sound sound = new Sound(Main.config.getString("sound.close.key"),
@@ -827,11 +664,8 @@ public class HavenBags {
 				Item dropped = player.getWorld().dropItem(player.getLocation(), content.get(i));
 				dropped.setPickupDelay(100);
 				content.set(i, null);
-			} catch (Exception e) {
-				continue;
-			}
+			} catch (Exception e) {}
 		}
-		//WriteBagToServer(bag, content, player);
 		Database.updateBag(uuid, content);
 		updateBagItem(bag, player);
 	}
@@ -863,7 +697,7 @@ public class HavenBags {
 		} else if(Main.config.getString("bag.type").equalsIgnoreCase("ITEM")) {
 			bagItem = new ItemStack(Main.config.getMaterial("bag.material"));
 		} else {
-			Log.error(Main.plugin, (Lang.get("prefix") + "&cbag.type must be either HEAD or ITEM."));
+			Log.error(Lang.get("prefix") + "&cbag.type must be either HEAD or ITEM.");
 			return null;
 		}
 		return bagItem;
@@ -876,8 +710,6 @@ public class HavenBags {
 			try {
 				double weight = 0.0;
 				String uuid = PDC.getString(bag, "uuid");
-				//String owner = PDC.GetString(bag, "bag-owner");
-				//List<ItemStack> content = LoadBagContentFromServer(uuid, owner, null);
 				List<ItemStack> content = Database.getBag(uuid).getContent();
 				for(ItemStack item : content) {
 					weight += (Main.weight.getDouble(item.getType().toString()) * item.getAmount());
@@ -898,25 +730,19 @@ public class HavenBags {
 			if(item == null) continue;
 			if(item.hasItemMeta() && item.getItemMeta().hasCustomModelData()) {
 				int cmd = item.getItemMeta().getCustomModelData();
-				if(Main.weight.hasKey(item.getType().toString() + "-" + cmd)) {
+				if(Main.weight.hasKey(item.getType() + "-" + cmd)) {
 					try {
-						weight += (Main.weight.getDouble(item.getType().toString() + "-" + cmd) * item.getAmount());
-					} catch(Exception e) {
-						continue;
-					}
+						weight += (Main.weight.getDouble(item.getType() + "-" + cmd) * item.getAmount());
+					} catch(Exception e) {}
 				}else {
 					try {
 						weight += (Main.weight.getDouble(item.getType().toString()) * item.getAmount());
-					} catch(Exception e) {
-						continue;
-					}
+					} catch(Exception e) {}
 				}
 			}else {
 				try {
 					weight += (Main.weight.getDouble(item.getType().toString()) * item.getAmount());
-				} catch(Exception e) {
-					continue;
-				}
+				} catch(Exception e) {}
 			}
 		}
 		return weight;
@@ -927,49 +753,47 @@ public class HavenBags {
 		if(item == null) return 0.0;
 		if(item.hasItemMeta() && item.getItemMeta().hasCustomModelData()) {
 			int cmd = item.getItemMeta().getCustomModelData();
-			if(Main.weight.hasKey(item.getType().toString() + "-" + cmd)) {
-				return Main.weight.getDouble(item.getType().toString() + "-" + cmd) * item.getAmount();
+			if(Main.weight.hasKey(item.getType() + "-" + cmd)) {
+				return Main.weight.getDouble(item.getType() + "-" + cmd) * item.getAmount();
 			}else {
 				return Main.weight.getDouble(item.getType().toString()) * item.getAmount();
 			}
 		}else {
 			return Main.weight.getDouble(item.getType().toString()) * item.getAmount();
 		}
-
-		//return Main.weight.GetDouble(item.getType().toString()) * item.getAmount();
 	}
 
 	public static boolean canCarry(ItemStack item, ItemStack bag) {
-		Log.debug(Main.plugin, "[DI-111] " + "Can carry?");
+		Log.debug("[DI-111] " + "Can carry?");
 		hasWeightLimit(bag);
 		double maxWeight = PDC.getDouble(bag, "weight-limit");
 		double weight = getWeight(bag);
 		double itemWeight = itemWeight(item);
 
-		Log.debug(Main.plugin, "[DI-112] " + (weight + itemWeight) + "");
+		Log.debug("[DI-112] " + (weight + itemWeight) + "");
 		if(weight + itemWeight <= maxWeight) {
-			Log.debug(Main.plugin, "[DI-113] " + "true");
+			Log.debug("[DI-113] " + "true");
 			return true;
 		}else {
-			Log.debug(Main.plugin, "[DI-114] " + "false");
+			Log.debug("[DI-114] " + "false");
 			return false;
 		}
 	}
 
 	public static boolean canCarry(ItemStack item, ItemStack bag, List<ItemStack> content) {
-		Log.debug(Main.plugin, "[DI-115] " + "Can carry?");
+		Log.debug("[DI-115] " + "Can carry?");
 		if(bag == null) return false;
 		hasWeightLimit(bag);
 		double maxWeight = PDC.getDouble(bag, "weight-limit");
 		double weight = getWeight(content);
 		double itemWeight = itemWeight(item);
 
-		Log.debug(Main.plugin, (weight + itemWeight) + "");
+		Log.debug((weight + itemWeight) + "");
 		if(weight + itemWeight <= maxWeight) {
-			Log.debug(Main.plugin, "[DI-116] " + "true");
+			Log.debug("[DI-116] " + "true");
 			return true;
 		}else {
-			Log.debug(Main.plugin, "[DI-117] " + "false");
+			Log.debug("[DI-117] " + "false");
 			return false;
 		}
 	}
@@ -990,19 +814,19 @@ public class HavenBags {
 	}
 
 	public static boolean addItemToInventory(List<ItemStack> items, int inventorySlots, ItemStack itemToAdd, Player player) {
-		Log.debug(Main.plugin, "[DI-118] " + "Put item in bag?");
+		Log.debug("[DI-118] " + "Put item in bag?");
 
 		items = removeAir(items);
 
 		// Check if there is still space in the list for new items
 
 		if (items.size() >= inventorySlots && allSlotsFull(items, itemToAdd)) {
-			Log.debug(Main.plugin, "[DI-119] " + "bag full!");
+			Log.debug("[DI-119] " + "bag full!");
 			return false; // The bag is full and item is dropped
 		}
 
 		boolean added = false;
-		Log.debug(Main.plugin, "[DI-120] " + "checking bag.");
+		Log.debug("[DI-120] " + "checking bag.");
 		for (ItemStack stack : items) {
 			if(stack == null) continue;
 			if (stack.isSimilar(itemToAdd)) {
@@ -1010,11 +834,11 @@ public class HavenBags {
 				int totalAmount = stack.getAmount() + itemToAdd.getAmount();
 
 				if (totalAmount <= maxStackSize) {
-					Log.debug(Main.plugin, "[DI-121] " + "stack has space.");
+					Log.debug("[DI-121] " + "stack has space.");
 					stack.setAmount(totalAmount); // Perfect fit or less
 					return true;
 				} else {
-					Log.debug(Main.plugin, "[DI-122] " + "stack overflow, adjusting.");
+					Log.debug("[DI-122] " + "stack overflow, adjusting.");
 					stack.setAmount(maxStackSize); // Max out the stack
 					itemToAdd.setAmount(totalAmount - maxStackSize); // Adjust remaining
 					added = true; // Partially added
@@ -1027,34 +851,34 @@ public class HavenBags {
 			if (items.size() < inventorySlots) {
 				items.add(itemToAdd.clone());
 				itemToAdd.setAmount(0);
-				Log.debug(Main.plugin, "[DI-123] " + "success.");
+				Log.debug("[DI-123] " + "success.");
 				return true; // New stack added successfully
 			} else {
-				Log.debug(Main.plugin, "[DI-124] " + "no space.");
+				Log.debug("[DI-124] " + "no space.");
 				dropItem(player.getLocation(), itemToAdd); // No space left, drop the remaining items
 				return false;
 			}
 		}
-		Log.debug(Main.plugin, "[DI-125] " + "failed.");
+		Log.debug("[DI-125] " + "failed.");
 
 		return true; // This line is theoretically unreachable
 	}
 
 	public static HashMap<Boolean, List<ItemStack>> addItemToEtherealInventory(Player player, String bagId, ItemStack itemToAdd) {
-		HashMap<Boolean, List<ItemStack>> result = new HashMap<Boolean, List<ItemStack>>();
-		Log.debug(Main.plugin, "[DI-118] " + "Put item in bag? (ethereal)");
+		HashMap<Boolean, List<ItemStack>> result = new HashMap<>();
+		Log.debug("[DI-118] " + "Put item in bag? (ethereal)");
 
 		List<ItemStack> items = EtherealBags.getBagContentsOrNull(player.getUniqueId(), bagId);
 
 		// Check if there is still space in the list for new items
 
 		if (EtherealBags.isBagFull(player.getUniqueId(), bagId)) {
-			Log.debug(Main.plugin, "[DI-119] " + "bag full!");
+			Log.debug("[DI-119] " + "bag full!");
 			result.put(false, items);
 			return result;
 		}
 
-		Log.debug(Main.plugin, "[DI-120] " + "checking bag.");
+		Log.debug("[DI-120] " + "checking bag.");
 		for (ItemStack stack : items) {
 			if(stack == null) continue;
 			if (stack.isSimilar(itemToAdd)) {
@@ -1062,12 +886,12 @@ public class HavenBags {
 				int totalAmount = stack.getAmount() + itemToAdd.getAmount();
 
 				if (totalAmount <= maxStackSize) {
-					Log.debug(Main.plugin, "[DI-121] " + "stack has space.");
+					Log.debug("[DI-121] " + "stack has space.");
 					stack.setAmount(totalAmount); // Perfect fit or less
 					result.put(true, items);
 					return result;
 				} else {
-					Log.debug(Main.plugin, "[DI-122] " + "stack overflow, adjusting.");
+					Log.debug("[DI-122] " + "stack overflow, adjusting.");
 					stack.setAmount(maxStackSize); // Max out the stack
 					itemToAdd.setAmount(totalAmount - maxStackSize); // Adjust remaining
 				}
@@ -1076,7 +900,7 @@ public class HavenBags {
 
 		// Try to add remaining part of itemToAdd in a new slot if not all added
 		if (itemToAdd.getAmount() > 0) {
-			Log.debug(Main.plugin, "[DI-124] " + "adding new stack.");
+			Log.debug("[DI-124] " + "adding new stack.");
 			int free = -1;
 			for(int i = 0; i < items.size(); i++) {
 				if(items.get(i) == null || items.get(i).getType() == Material.AIR) {
@@ -1087,7 +911,7 @@ public class HavenBags {
 			if(free != -1) {
 				items.set(free, itemToAdd.clone());
 				itemToAdd.setAmount(0);
-				Log.debug(Main.plugin, "[DI-123] " + "success.");
+				Log.debug("[DI-123] " + "success.");
 				result.put(true, items);
 				return result;
 			}else {
@@ -1095,7 +919,7 @@ public class HavenBags {
 				return result;
 			}
 		}
-		Log.debug(Main.plugin, "[DI-125] " + "failed.");
+		Log.debug("[DI-125] " + "failed.");
 		result.put(false, items);
 		return result;
 	}
@@ -1111,11 +935,10 @@ public class HavenBags {
 	}
 
 	private static List<ItemStack> removeAir(List<ItemStack> items){
-		Log.debug(Main.plugin, "[DI-126] " + "removing air, if any.");
+		Log.debug("[DI-126] " + "removing air, if any.");
 		for(int i = 0; i < items.size(); i++) {
 			if(items.get(i) == null) {
 				items.remove(i);
-				continue;
 			}else {
 				if(items.get(i).getType() == Material.AIR) items.remove(i);
 			}
@@ -1135,11 +958,11 @@ public class HavenBags {
 		if(bagData != null && bagData.length != 0) {
 			Bag data = bagData[0];
 			if(data.getBlacklist() != null && !data.getBlacklist().isEmpty()) {
-				Log.debug(Main.plugin, "[DI-243] " + "Checking bag's whitelist.");
+				Log.debug("[DI-243] " + "Checking bag's whitelist.");
 				boolean whitelist = data.isWhitelist();
-				if(whitelist) Log.debug(Main.plugin, "[DI-244] " + "Treating blacklist as whitelist!");
+				if(whitelist) Log.debug("[DI-244] " + "Treating blacklist as whitelist!");
 				for(String entry : data.getBlacklist()) {
-					Log.debug(Main.plugin, entry);
+					Log.debug(entry);
 					Material mat = null;
 					int cmd = 0;
 					if(entry.contains(":")) {
@@ -1153,13 +976,13 @@ public class HavenBags {
 						mat = Material.valueOf(entry);
 					}
 					if(item.getType() == mat) {
-						Log.debug(Main.plugin, "[DI-245] " + "Material blacklisted!");
+						Log.debug("[DI-245] " + "Material blacklisted!");
 						return !whitelist;
 					}
 					if(item.hasItemMeta()) {
 						if(item.getItemMeta().hasCustomModelData()) {
 							if(cmd == item.getItemMeta().getCustomModelData()) {
-								Log.debug(Main.plugin, "[DI-246] " + "CustomModelData blacklisted!");
+								Log.debug("[DI-246] " + "CustomModelData blacklisted!");
 								return !whitelist;
 							}
 						}
@@ -1177,14 +1000,12 @@ public class HavenBags {
 		}
 		boolean whitelist = blacklist.getBool("use-as-whitelist");
 		if(item.getType() == Material.AIR) return false;
-		//if(HavenBags.IsBag(item));
-		if(whitelist) Log.debug(Main.plugin, "[DI-127] " + "Treating blacklist as whitelist!");
-		Log.debug(Main.plugin, "[DI-128] " + "Is item blacklisted?");
-		//Log.Debug(Main.plugin, item.toString());	
-		List<Material> materials = new ArrayList<Material>();
+		if(whitelist) Log.debug("[DI-127] " + "Treating blacklist as whitelist!");
+		Log.debug("[DI-128] " + "Is item blacklisted?");
+		List<Material> materials = new ArrayList<>();
 		List<String> names = blacklist.getStringList("blacklist.displayname");
 		List<Integer> cmd = blacklist.getIntList("blacklist.custommodeldata");
-		List<BlacklistNBT> nbt = new ArrayList<BlacklistNBT>();
+		List<BlacklistNBT> nbt = new ArrayList<>();
 
 		for(String mat : blacklist.getStringList("blacklist.materials")) {
 			//Log.Debug(Main.plugin, "Blacklisted Material: " + mat);	
@@ -1205,14 +1026,14 @@ public class HavenBags {
 		}
 
 		if(materials.contains(item.getType())) {
-			Log.debug(Main.plugin, "[DI-129] " + "Material blacklisted!");
+			Log.debug("[DI-129] " + "Material blacklisted!");
 			return !whitelist;
 		}
 
 		if(item.hasItemMeta()) {
 			for(String name : names) {
 				if(name.equalsIgnoreCase(Lang.removeColorFormatting(item.getItemMeta().getDisplayName()))) {
-					Log.debug(Main.plugin, "[DI-130] " + "Name blacklisted!");
+					Log.debug("[DI-130] " + "Name blacklisted!");
 					return !whitelist;
 				}
 			}
@@ -1220,7 +1041,7 @@ public class HavenBags {
 			for(Integer c : cmd) {
 				if(item.getItemMeta().hasCustomModelData()) {
 					if(c == item.getItemMeta().getCustomModelData()) {
-						Log.debug(Main.plugin, "[DI-208] " + "CustomModelData blacklisted!");
+						Log.debug("[DI-208] " + "CustomModelData blacklisted!");
 						return !whitelist;
 					}
 				}
@@ -1229,7 +1050,7 @@ public class HavenBags {
 
 		for(BlacklistNBT nk : nbt) {
 			if(PDC.has(item, nk.key)) {
-				Log.debug(Main.plugin, "[DI-131] " + "NBT blacklisted!");
+				Log.debug("[DI-131] " + "NBT blacklisted!");
 				return !whitelist;
 			}
 		}
@@ -1247,17 +1068,6 @@ public class HavenBags {
 
 		return invBags < max;
 	}
-
-	/*public static boolean IsPlayerTrusted(ItemStack item, String player) {
-		if(!PDC.Has(item, "bag-trust")) return false;
-		List<String> list = PDC.GetStringList(item, "bag-trust");
-		for(int i = 0; i < list.size(); i++) {
-			if(list.get(i).equalsIgnoreCase(player)) {
-				return true;
-			}
-		}
-		return false;
-	}*/
 
 	public static ItemStack createSkinToken(String value, TokenType type) {
 		String name = Main.config.getString("token.skin.displayname");
@@ -1348,108 +1158,11 @@ public class HavenBags {
 			if(Base64Validator.isValidBase64(skin)) {
 				HeadCreator.setTextureValue(item, skin);
 			}else {
-				Log.error(Main.plugin, "token.effect.texture is not a valid base64 skin.");
+				Log.error("token.effect.texture is not a valid base64 skin.");
 			}
 		}
 
 		return item;
-	}
-
-	public static boolean isBagFull(ItemStack bag) {
-		try {
-			int size = PDC.getInteger(bag, "size");
-			List<ItemStack> content = Database.getBag(HavenBags.getBagUUID(bag)).getContent();
-			content.removeIf(item -> item.getType() == Material.AIR);
-			content.removeIf(Objects::isNull);
-			return content.size() >= size;
-		}catch(Exception e) {
-			return false;
-		}
-	}
-
-	public static boolean isBagFull(UUID uuid) {
-		try {
-			Bag data = BagCache.get(uuid);
-			int size = data.getSize();
-			List<ItemStack> content = data.getContent();
-			content.removeIf(item -> item.getType() == Material.AIR);
-			content.removeIf(Objects::isNull);
-			return content.size() >= size;
-		}catch(Exception e) {
-			return false;
-		}
-	}
-
-	public static boolean isBagFull(String uuid) {
-		try {
-			Bag data = BagCache.get(UUID.fromString(uuid));
-			int size = data.getSize();
-			List<ItemStack> content = data.getContent();
-			content.removeIf(item -> item.getType() == Material.AIR);
-			content.removeIf(Objects::isNull);
-			return content.size() >= size;
-		}catch(Exception e) {
-			return false;
-		}
-	}
-
-	public static boolean isBagEmpty(ItemStack bag) {
-		try {
-			int size = PDC.getInteger(bag, "size");
-			List<ItemStack> content = Database.getBag(HavenBags.getBagUUID(bag)).getContent();
-			content.removeIf(item -> item.getType() == Material.AIR);
-			content.removeIf(Objects::isNull);
-			return size == 0 || content.isEmpty();
-		}catch(Exception e) {
-			return false;
-		}
-	}
-
-	public static boolean isBagEmpty(UUID uuid) {
-		try {
-			Bag data = BagCache.get(uuid);
-			int size = data.getSize();
-			List<ItemStack> content = data.getContent();
-			content.removeIf(item -> item.getType() == Material.AIR);
-			content.removeIf(Objects::isNull);
-			return size == 0 || content.isEmpty();
-		}catch(Exception e) {
-			return false;
-		}
-	}
-
-	public static boolean isBagEmpty(String uuid) {
-		try {
-			Bag data = BagCache.get(UUID.fromString(uuid));
-			int size = data.getSize();
-			List<ItemStack> content = data.getContent();
-			content.removeIf(item -> item.getType() == Material.AIR);
-			content.removeIf(Objects::isNull);
-			return size == 0 || content.isEmpty();
-		}catch(Exception e) {
-			return false;
-		}
-	}
-
-	public static int slotsEmpty(ItemStack bag) {
-		int size = PDC.getInteger(bag, "size");
-		List<ItemStack> content = Database.getBag(HavenBags.getBagUUID(bag)).getContent();
-		content.removeIf(Objects::isNull);
-		content.removeIf(item -> item.getType() == Material.AIR);
-		return size - content.size();
-	}
-
-	public static double usedCapacity(ItemStack bag, List<ItemStack> content) {
-		//Log.Error(Main.plugin, "content " + PDC.GetInt(bag, "bag-size"));
-		double size = Double.parseDouble(PDC.getInteger(bag, "size") + ".0");
-		//Log.Error(Main.plugin, "size " + size);
-		List<ItemStack> used = Database.getBag(HavenBags.getBagUUID(bag)).getContent();
-		used.removeIf(Objects::isNull);
-		used.removeIf(item -> item.getType() == Material.AIR);
-		//Log.Error(Main.plugin, "empty " + (size - used.size()));
-		//Double empty = size - Double.valueOf(used.size() + ".0");
-		//Log.Error(Main.plugin, "used " + used.size());
-		return (used.size()/size)*100;
 	}
 
 	public static List<BagSimple> getBagsDataInInventory(Player player) {

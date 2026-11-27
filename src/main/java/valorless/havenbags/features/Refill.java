@@ -13,14 +13,14 @@ import valorless.havenbags.Database;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Bag;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.havenbags.Database.BagSimple;
 
 public class Refill implements Listener {
 		
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-253] Registering Refill");
-		Bukkit.getServer().getPluginManager().registerEvents(new Refill(), Main.plugin);
+		Log.debug("[DI-253] Registering Refill");
+		Main.registerListener(new Refill());
 	}
 	
 	@EventHandler
@@ -28,21 +28,21 @@ public class Refill implements Listener {
 	    Player player = event.getPlayer();
 	    ItemStack item = event.getItemInHand();
 
-	    Log.debug(Main.plugin, "refill cancel? " + event.isCancelled());
+	    Log.debug("refill cancel? " + event.isCancelled());
 	    
 	    if (item.getAmount() == 1) {
 	        List<Database.BagSimple> bags = HavenBags.getBagsDataInInventory(player);
-	        Log.debug(Main.plugin, "Bags?");
+	        Log.debug("Bags?");
 	    	if(bags.isEmpty()) return;
-	    	Log.debug(Main.plugin, "Bags! " + bags.size());
+	    	Log.debug("Bags! " + bags.size());
 	    	for(BagSimple bag : bags) {
 	    		Bag data = Database.getBag(HavenBags.getBagUUID(bag.item));
 	    		if(!data.hasRefill()) continue;
 				ItemStack block = refill(item, bag, player);
-		        Log.debug(Main.plugin, "block?");
+		        Log.debug("block?");
 				if(block == null) continue;
-		        Log.debug(Main.plugin, "block!");
-				Bukkit.getScheduler().runTaskLater(Main.plugin, () -> {
+		        Log.debug("block!");
+				Main.runTaskLater(() -> {
 					// Hand empty? Give item directly.
 					if(player.getInventory().getItemInMainHand().getType() == Material.AIR) {
 						player.getInventory().setItemInMainHand(block);

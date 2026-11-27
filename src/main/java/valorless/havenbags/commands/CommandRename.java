@@ -22,13 +22,13 @@ public class CommandRename {
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 
-		List<Placeholder> placeholders = new ArrayList<Placeholder>();
+		List<Placeholder> placeholders = new ArrayList<>();
     	placeholders.add(new Placeholder("%bag-content-title%", null));
 		ItemStack hand = Bukkit.getPlayer(command.sender.getName()).getInventory().getItemInMainHand();
 		Bag data = null;
     	if(HavenBags.isBag(hand)){
     		if(Database.bagExists(HavenBags.getBagUUID(hand))) {
-    			data = Database.getBag(HavenBags.getBagUUID(hand), null);
+    			data = Database.getBag(HavenBags.getBagUUID(hand));
     		}
     	}
     		

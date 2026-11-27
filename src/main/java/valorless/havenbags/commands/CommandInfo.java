@@ -36,10 +36,10 @@ public class CommandInfo {
 				String uuid = data.getUuid();
 				String owner = data.getOwner();
 				String creator = data.getCreator();
-				Boolean canBind = (!owner.equalsIgnoreCase("ownerless")) ? true : false;
+				Boolean canBind = data.isBound();
 				Integer size = data.getSize();
 				String filter = data.getAutopickup();
-				List<String> trust = new ArrayList<String>();
+				List<String> trust = new ArrayList<>();
 				String trusted = "";
 				String weight = "";
 				if(uuid.equalsIgnoreCase("null")) {
@@ -71,7 +71,7 @@ public class CommandInfo {
 					texture.send(sender);
 				}
 
-				List<String> infoList = new ArrayList<String>();
+				List<String> infoList = new ArrayList<>();
 
 				String info = "";
 				if(!Utils.IsStringNullOrEmpty(owner)) { 
@@ -100,8 +100,8 @@ public class CommandInfo {
 				}else {
 					infoList.add("  §fCreator: §enull");
 				}
-				if(canBind != null) { infoList.add("  §fBinding: §e" + canBind.toString()); }
-				if(size != null) { infoList.add("  §fSize: §e" + size.toString()); }
+				infoList.add("  §fBinding: §e" + canBind);
+				infoList.add("  §fSize: §e" + size);
 				//if(filter != null) { infoList.add("  §fFilter: §e" + filter; }
 				if(!Utils.IsStringNullOrEmpty(filter) && !"null".equalsIgnoreCase(filter)) {
 					infoList.add("  §fFilter: §e" + filter);
@@ -146,7 +146,7 @@ public class CommandInfo {
 				sender.sendMessage(String.join("\n", infoList));
 				return true;
 			}
-			sender.sendMessage("Cannot yet show info of unopened bags.");
+			sender.sendMessage(Lang.get("prefix") + "Cannot yet show info of unopened bags.");
 		}
 		return true;
 	}

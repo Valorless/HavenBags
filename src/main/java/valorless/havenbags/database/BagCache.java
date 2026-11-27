@@ -20,7 +20,7 @@ import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.persistentdatacontainer.PDC;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.nbt.NBT;
 
 public class BagCache implements Listener {
@@ -95,14 +95,14 @@ public class BagCache implements Listener {
 
 	public static class Observer implements Listener {
 		public static void init() {
-			Log.debug(Main.plugin, "[DI-257] Registering BagCache.Observer");
-			Bukkit.getServer().getPluginManager().registerEvents(new Observer(), Main.plugin);
+			Log.debug("[DI-257] Registering BagCache.Observer");
+			Main.registerListener(new Observer());
 			reload();
 		}
 
 		@EventHandler
 		public void onPlayerJoin(PlayerJoinEvent e) {
-			Log.debug(Main.plugin, "[DI-258] [BagCache] Checking for bags on " + e.getPlayer().getName() + ".");
+			Log.debug("[DI-258] [BagCache] Checking for bags on " + e.getPlayer().getName() + ".");
 			checkInventory(e.getPlayer().getInventory().getContents());
 		}
 
@@ -122,7 +122,7 @@ public class BagCache implements Listener {
 				try {
 					if(NBT.Has(item, "bag-uuid") && !NBT.GetString(item, "bag-uuid").equalsIgnoreCase("yes")) {
 						Converter.convertBag(item);
-						cache.put(NBT.GetUUID(item, "bag-uuid"), Database.getBag(NBT.GetString(item, "bag-uuid"), null));
+						cache.put(NBT.GetUUID(item, "bag-uuid"), Database.getBag(NBT.GetString(item, "bag-uuid")));
 					}
 					if(NBT.Has(item, "bag-token-skin")) {
 						Converter.convertToken(item);
@@ -130,7 +130,7 @@ public class BagCache implements Listener {
 				}catch(Exception E) { continue; }
 				
 				if(PDC.has(item, "uuid")) {
-					cache.put(PDC.getUUID(item, "uuid"), Database.getBag(PDC.getString(item, "uuid"), null));
+					cache.put(PDC.getUUID(item, "uuid"), Database.getBag(PDC.getString(item, "uuid")));
 				}
 			}
 		}
@@ -140,7 +140,7 @@ public class BagCache implements Listener {
 			try {
 				if(NBT.Has(item, "bag-uuid") && !NBT.GetString(item, "bag-uuid").equalsIgnoreCase("yes")) {
 					Converter.convertBag(item);
-					cache.put(NBT.GetUUID(item, "bag-uuid"), Database.getBag(NBT.GetString(item, "bag-uuid"), null));
+					cache.put(NBT.GetUUID(item, "bag-uuid"), Database.getBag(NBT.GetString(item, "bag-uuid")));
 				}
 				if(NBT.Has(item, "bag-token-skin")) {
 					Converter.convertToken(item);
@@ -148,7 +148,7 @@ public class BagCache implements Listener {
 			}catch(Exception E) { return; }
 
 			if(PDC.has(item, "uuid")) {
-				cache.put(PDC.getUUID(item, "uuid"), Database.getBag(PDC.getString(item, "uuid"), null));
+				cache.put(PDC.getUUID(item, "uuid"), Database.getBag(PDC.getString(item, "uuid")));
 			}
 		}
 	}
@@ -157,7 +157,7 @@ public class BagCache implements Listener {
 
 	public static class Converter {
 		public static void convertBag(ItemStack bag) {
-			Log.debug(Main.plugin, String.format("[DI-260] [BagCache] Converting Bag NBT => PDC %s", NBT.GetString(bag, "bag-uuid")));
+			Log.debug(String.format("[DI-260] [BagCache] Converting Bag NBT => PDC %s", NBT.GetString(bag, "bag-uuid")));
 			if(NBT.Has(bag, "bag-uuid"))
 				PDC.setString(bag, "uuid", NBT.GetString(bag, "bag-uuid"));
 				NBT.Remove(bag, "bag-uuid");
@@ -214,7 +214,7 @@ public class BagCache implements Listener {
 		}
 
 		public static void convertToken(ItemStack bag) {
-			Log.debug(Main.plugin, String.format("[DI-261] [BagCache] Converting Token NBT => PDC %s", NBT.GetString(bag, "bag-token-type")));
+			Log.debug(String.format("[DI-261] [BagCache] Converting Token NBT => PDC %s", NBT.GetString(bag, "bag-token-type")));
 			if(NBT.Has(bag, "bag-token-skin"))
 				PDC.setString(bag, "token-skin", NBT.GetString(bag, "bag-token-skin"));
 				NBT.Remove(bag, "bag-token-skin");

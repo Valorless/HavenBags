@@ -11,12 +11,17 @@ import java.util.List;
 import java.util.UUID;
 
 import valorless.havenbags.Main;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.tags.Tags;
 import valorless.valorlessutils.utils.Utils;
 
 public class PDC {
 	
 	public static Boolean has(ItemStack item, String key) {
+		if(item == null){
+			Log.debug(String.format("PDC.has() -> Item is null. Key: %s", key));
+			return false;
+		}
 	    //if (!item.hasItemMeta()) return false;
 	    try {
 	    	return Tags.Has(Main.plugin, item, key);

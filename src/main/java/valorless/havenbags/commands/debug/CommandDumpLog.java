@@ -1,6 +1,7 @@
 package valorless.havenbags.commands.debug;
 
 import org.bukkit.Bukkit;
+import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.debug.MclogsClient;
@@ -14,9 +15,9 @@ public class CommandDumpLog {
 	private static final int MAX_LINES = 25_000;
 
 	public static boolean run(HBCommand command) {
-		command.sender.sendMessage("Uploading log...");
+		command.sender.sendMessage(Lang.get("prefix") + "Uploading log...");
 
-		Bukkit.getScheduler().runTaskAsynchronously(Main.plugin, () -> {
+		Main.runAsyncTask(() -> {
 			try {
 				File logFile = new File(Bukkit.getWorldContainer(), "logs/latest.log");
 				List<String> lines = Files.readAllLines(logFile.toPath(), StandardCharsets.UTF_8);
@@ -27,18 +28,17 @@ public class CommandDumpLog {
 				String content = String.join("\n", lines);
 
 				MclogsClient.upload(content, Main.plugin.getName()).whenComplete((json, err) ->
-						Bukkit.getScheduler().runTask(Main.plugin, () -> {
+						Main.runTask(() -> {
 							if (err != null) {
-								command.sender.sendMessage("Upload failed: " + err.getMessage());
+								command.sender.sendMessage(Lang.get("prefix") + "Upload failed: " + err.getMessage());
 							} else if (!json.get("success").getAsBoolean()) {
-								command.sender.sendMessage("mclo.gs error: " + json.get("error").getAsString());
+								command.sender.sendMessage(Lang.get("prefix") + "mclo.gs error: " + json.get("error").getAsString());
 							} else {
-								command.sender.sendMessage("Log uploaded: " + json.get("url").getAsString());
+								command.sender.sendMessage(Lang.get("prefix") + json.get("url").getAsString());
 							}
 						}));
 			} catch (Exception e) {
-				Bukkit.getScheduler().runTask(Main.plugin,
-						() -> command.sender.sendMessage("Could not read log: " + e.getMessage()));
+				Main.runTask(() -> command.sender.sendMessage(Lang.get("prefix") + "Could not read log: " + e.getMessage()));
 			}
 		});
 		return true;

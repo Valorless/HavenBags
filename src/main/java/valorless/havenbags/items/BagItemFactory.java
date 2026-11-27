@@ -25,7 +25,7 @@ import valorless.havenbags.Lang;
 import valorless.havenbags.annotations.NotNull;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.items.ItemUtils;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.utils.Utils;
 
 import static valorless.havenbags.gui.AdminGUI.modifyMaxStack;
@@ -130,7 +130,7 @@ public final class BagItemFactory {
             } else if (Main.config.getString("bag.type").equalsIgnoreCase("ITEM")) {
                 bagItem = new ItemStack(Main.config.getMaterial("bag.material"));
             } else {
-                Log.error(Main.plugin, "Invalid bag type in config: " + Main.config.getString("bag.type"));
+                Log.error("Invalid bag type in config: " + Main.config.getString("bag.type"));
                 bagItem = new ItemStack(Material.PLAYER_HEAD);
             }
         }

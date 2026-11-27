@@ -5,7 +5,7 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 import valorless.valorlessutils.config.Config;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -71,7 +71,7 @@ public final class ConfigValidation2 {
         Config config = new Config(plugin, conf);
         InputStream resource = plugin.getResource(conf);
         if (resource == null) {
-            Log.warning(plugin, "Default " + conf +" not found in JAR – skipping validation.");
+            Log.warning("Default " + conf +" not found in JAR – skipping validation.");
             config.validate();
             return config;
         }
@@ -81,7 +81,7 @@ public final class ConfigValidation2 {
             defaults.options().parseComments(true);
             defaults.load(new InputStreamReader(resource, StandardCharsets.UTF_8));
         } catch (IOException | InvalidConfigurationException e) {
-            Log.warning(plugin, "Failed to parse default \"" + conf + "\": " + e.getMessage());
+            Log.warning("Failed to parse default \"" + conf + "\": " + e.getMessage());
             config.validate();
             return config;
         }

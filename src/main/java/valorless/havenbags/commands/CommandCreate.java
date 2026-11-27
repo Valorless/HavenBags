@@ -14,11 +14,10 @@ import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Placeholder;
 import valorless.havenbags.items.BagItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 public class CommandCreate {
 	
-	final static String Name = "§7[§aHaven§bBags§7]§r";
 	static String bagTexture = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNGNiM2FjZGMxMWNhNzQ3YmY3MTBlNTlmNGM4ZTliM2Q5NDlmZGQzNjRjNjg2OTgzMWNhODc4ZjA3NjNkMTc4NyJ9fX0=";
 
 	public static boolean run(HBCommand command, String permission) {
@@ -38,7 +37,7 @@ public class CommandCreate {
 						PDC.setBoolean(bagItem, "upgrade", false);
 					}
 					Bukkit.getPlayer(command.sender.getName()).getInventory().addItem(bagItem);
-					Log.debug(Main.plugin, "[DI-138] " + String.format("Bag created: %s %s %s %s (ownerless)", "null", "null", size, "false"));
+					Log.debug("[DI-138] " + String.format("Bag created: %s %s %s %s (ownerless)", "null", "null", size, "false"));
 					//sender.sendMessage(JsonUtils.toJson(bagItem));
 				}else {
 					command.sender.sendMessage(Lang.get("prefix") + Lang.get("bag-ownerless-no-size"));
@@ -56,7 +55,7 @@ public class CommandCreate {
 					}
 					
 					Bukkit.getPlayer(command.sender.getName()).getInventory().addItem(bagItem);
-					Log.debug(Main.plugin, "[DI-139] " + String.format("Bag created: %s %s %s %s", "null", "null", size, "true"));
+					Log.debug("[DI-139] " + String.format("Bag created: %s %s %s %s", "null", "null", size, "true"));
 				}
 				catch (NumberFormatException ex){
 					ex.printStackTrace();
@@ -64,7 +63,7 @@ public class CommandCreate {
 				}
 			}
 		}else {
-			command.sender.sendMessage(Name + "§c /havenbags create <size>\n/havenbags create ownerless <size>");
+			command.sender.sendMessage(Lang.get("prefix") +  "§c /havenbags create <size>\n/havenbags create ownerless <size>");
 		}
 		return true;
 	}

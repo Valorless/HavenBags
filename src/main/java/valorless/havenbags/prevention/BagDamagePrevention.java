@@ -1,6 +1,5 @@
 package valorless.havenbags.prevention;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Item;
 import org.bukkit.event.EventHandler;
@@ -15,13 +14,13 @@ import valorless.havenbags.Main;
 import valorless.havenbags.enums.BagState;
 import valorless.havenbags.features.BagHealth;
 import valorless.havenbags.persistentdatacontainer.PDC;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 public class BagDamagePrevention implements Listener{
 
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-8] Registering BagDamagePrevention");
-		Bukkit.getServer().getPluginManager().registerEvents(new BagDamagePrevention(), Main.plugin);
+		Log.debug("[DI-8] Registering BagDamagePrevention");
+		Main.registerListener(new BagDamagePrevention());
 	}
 
 	@EventHandler

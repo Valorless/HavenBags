@@ -17,7 +17,7 @@ import valorless.havenbags.database.EtherealBags;
 import valorless.havenbags.datamodels.EtherealBagSettings;
 import valorless.havenbags.datamodels.Sound;
 import valorless.havenbags.features.AutoSorter;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 
 public class EtherealGUI implements Listener {
@@ -32,23 +32,23 @@ public class EtherealGUI implements Listener {
 	
     public EtherealGUI(Player player, String bagId, Player viewer) {
 		this.key = EtherealBags.formatBagId(player.getUniqueId(), bagId);
-		Bukkit.getServer().getPluginManager().registerEvents(this, Main.plugin);
+		Main.registerListener(this);
 		
 		//Log.Info(Main.plugin, player.getName());
 		//Log.Info(Main.plugin, bagId);
     	
-    	Log.debug(Main.plugin, "[EtherealGUI][DI-294] " + "Attempting to create and open ethereal bag " + this.key);
+    	Log.debug("[EtherealGUI][DI-294] " + "Attempting to create and open ethereal bag " + this.key);
     	this.bagId = bagId;
     	this.player = player;
     	this.content = EtherealBags.getBagContentsOrNull(player.getUniqueId(), bagId);
     	if(this.content == null) {
     		viewer.sendMessage(Lang.parse(Lang.get("bag-does-not-exist"), viewer));
-			HandlerList.unregisterAll(this);
+			Main.unregisterListener(this);
 			return;
 		}
     	this.size = this.content.size();
     	this.settings = EtherealBags.getBagSettings(player.getUniqueId(), bagId);
-    	Log.debug(Main.plugin, "[EtherealGUI][DI-302] " + "Ethereal bag settings: " + settings.toString());
+    	Log.debug("[EtherealGUI][DI-302] " + "Ethereal bag settings: " + settings.toString());
     	
     	EtherealBags.openGUIs.add(this);
     	
@@ -69,7 +69,7 @@ public class EtherealGUI implements Listener {
     }
     
 	public void initializeItems() {
-		Log.debug(Main.plugin, "[EtherealGUI][DI-295] " + "Attempting to initialize ethereal bag items");
+		Log.debug("[EtherealGUI][DI-295] " + "Attempting to initialize ethereal bag items");
 		for(int i = 0; i < content.size(); i++) {
 			inv.setItem(i, content.get(i));
 		}
@@ -120,8 +120,7 @@ public class EtherealGUI implements Listener {
             e.getWhoClicked().sendMessage(Lang.get("prefix") + Lang.get("bag-in-bag-error"));
             e.setCancelled(true);
         }
-    	
-    	if(clickedItem == null) return;
+
     }
     
     @EventHandler
@@ -132,7 +131,7 @@ public class EtherealGUI implements Listener {
     
     public void close(boolean forced) {
     	if(forced) {
-    		Log.warning(Main.plugin, String.format("[EtherealGUI][DI-296] %s forcefully closed!", key));
+    		Log.warning(String.format("[EtherealGUI][DI-296] %s forcefully closed!", key));
     		player.closeInventory();
     	}
 
@@ -145,23 +144,23 @@ public class EtherealGUI implements Listener {
     			Main.config.getDouble("sound.close.pitch"));
     	sound.play(player);
     	
-        Log.debug(Main.plugin, "[EtherealGUI][DI-297] " + "Bag closed, attempting to save ethereal bag. (" + key + ")");
+        Log.debug("[EtherealGUI][DI-297] " + "Bag closed, attempting to save ethereal bag. (" + key + ")");
         
         if(settings.autoSort) {
-			Log.debug(Main.plugin, "[EtherealGUI][DI-301] " + "Auto-sorting enabled, sorting bag contents. (" + key + ")");
+			Log.debug("[EtherealGUI][DI-301] " + "Auto-sorting enabled, sorting bag contents. (" + key + ")");
 			List<ItemStack> sorted = AutoSorter.sortInventory(Arrays.asList(inv.getContents()));
 			inv.setContents(sorted.toArray(new ItemStack[0]));
 		}
         
         if(!EtherealBags.updateBagContents(player.getUniqueId(), bagId, Arrays.asList(inv.getContents()))) {
-			Log.error(Main.plugin, "[EtherealGUI][DI-298] " + "Failed to save ethereal bag contents! (" + key + ")");
+			Log.error("[EtherealGUI][DI-298] " + "Failed to save ethereal bag contents! (" + key + ")");
 		} else {
-			Log.debug(Main.plugin, "[EtherealGUI][DI-299] " + "Successfully saved ethereal bag contents. (" + key + ")");
+			Log.debug("[EtherealGUI][DI-299] " + "Successfully saved ethereal bag contents. (" + key + ")");
 		}
 		
         //Unregister this GUI from listening to event.
-    	Log.debug(Main.plugin, "[EtherealGUI][DI-300] Unregistering listener for " + player.getName());
-		HandlerList.unregisterAll(this);
+    	Log.debug("[EtherealGUI][DI-300] Unregistering listener for " + player.getName());
+		Main.unregisterListener(this);
 		
 		EtherealBags.openGUIs.remove(this);
     }

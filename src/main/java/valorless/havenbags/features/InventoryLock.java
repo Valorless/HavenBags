@@ -1,6 +1,5 @@
 package valorless.havenbags.features;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -16,13 +15,13 @@ import valorless.havenbags.Main;
 import valorless.havenbags.enums.BagState;
 import valorless.havenbags.gui.UpgradeGUI;
 import valorless.havenbags.persistentdatacontainer.PDC;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 public class InventoryLock implements Listener {
 
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-248] Registering InventoryLock");
-		Bukkit.getServer().getPluginManager().registerEvents(new InventoryLock(), Main.plugin);
+		Log.debug("[DI-248] Registering InventoryLock");
+		Main.registerListener(new InventoryLock());
 	}
 	
 	@EventHandler
@@ -30,7 +29,7 @@ public class InventoryLock implements Listener {
 		//Log.Error(Main.plugin, e.getEventName());
 		if(!Main.config.getBool("inventory-lock.enabled")) return;
 		try {
-			Player player = (Player) e.getSource().getViewers().get(0);
+			Player player = (Player) e.getSource().getViewers().getFirst();
 			ItemStack item = e.getItem();
 			if(HavenBags.isBag(item) && e.getSource() == player.getInventory()) {
 				if(Main.config.getBool("inventory-lock.unbound") && BagState.getState(item) == BagState.NEW &&
@@ -72,13 +71,13 @@ public class InventoryLock implements Listener {
 	public void onInventoryClick(InventoryClickEvent e) { 
 		//Log.Error(Main.plugin, e.getEventName());
 		if(!Main.config.getBool("inventory-lock.enabled")) return;
-		Log.debug(Main.plugin, "[DI-290] " + "[InventoryLock] Inventory Click");
+		Log.debug("[DI-290] " + "[InventoryLock] Inventory Click");
 		
 		Inventory inv = e.getInventory();
 		
 		// Check if the inventory is the upgrade gui.
 		UpgradeGUI upgrade = UpgradeGUI.OpenGUIs.get((Player) e.getWhoClicked());
-		if(upgrade != null && upgrade.GetIn() == inv) return;
+		if(upgrade != null && upgrade.GetInv() == inv) return;
 		
 		ItemStack clickedItem = e.getCurrentItem();
 		ItemStack cursorItem = e.getCursor();

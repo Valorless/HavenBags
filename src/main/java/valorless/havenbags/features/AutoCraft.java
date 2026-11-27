@@ -3,12 +3,9 @@ package valorless.havenbags.features;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.*;
 import valorless.havenbags.HavenBags;
-import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Bag;
-import valorless.valorlessutils.logging.Log;
 
 import java.util.*;
 

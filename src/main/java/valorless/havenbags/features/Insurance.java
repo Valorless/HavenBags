@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 import valorless.havenbags.Main;
 import valorless.havenbags.hooks.Eco;
 import valorless.havenbags.hooks.VaultHook;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.config.Config;
 import valorless.valorlessutils.json.JsonUtils;
 
@@ -22,7 +22,7 @@ public class Insurance {
 					return type;
 				}
 			}
-			Log.error(Main.plugin, "Invalid insurance type in config: " + str + ". Valid types are: ADD, PERCENT"
+			Log.error("Invalid insurance type in config: " + str + ". Valid types are: ADD, PERCENT"
 					+ "\nDefaulting to ADD.");
 			return ADD; // or throw an exception if you prefer
 		}

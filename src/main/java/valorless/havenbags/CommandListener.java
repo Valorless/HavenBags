@@ -12,17 +12,17 @@ import valorless.havenbags.commands.*;
 import valorless.havenbags.commands.debug.CommandDumpLog;
 import valorless.havenbags.commands.debug.DebugHandler;
 import valorless.havenbags.commands.fun.CommandExplode;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 public class CommandListener implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-    	Log.debug(Main.plugin, "[DI-85] " + "Sender: " + sender.getName());
-    	Log.debug(Main.plugin, "[DI-86] " + "Command: " + command.toString());
-    	Log.debug(Main.plugin, "[DI-87] " + "Label: " + label);
+    	Log.debug("[DI-85] " + "Sender: " + sender.getName());
+    	Log.debug("[DI-86] " + "Command: " + command.toString());
+    	Log.debug("[DI-87] " + "Label: " + label);
     	for(int i = 0; i < args.length; i++) {
-			Log.debug(Main.plugin, "[DI-132] " + "Arg " + i + ": " + args[i]);
+			Log.debug("[DI-132] " + "Arg " + i + ": " + args[i]);
 		}
     	final HBCommand cmd = new HBCommand(sender, command, label, args);
     	
@@ -95,9 +95,7 @@ public class CommandListener implements CommandExecutor {
 
 		} catch(Exception e) {
 			sender.sendMessage(Lang.get("prefix") + Lang.get("malformed-command"));
-			Log.error(Main.plugin, e.getMessage());
-			//Log.Error(Main.plugin, e.printStackTrace());
-			e.printStackTrace();
+			Log.stackTrace(e.getMessage(), e);
 			return false;
 		}
     }

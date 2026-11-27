@@ -11,7 +11,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.BagArmorStand;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.tags.TagType;
 import valorless.valorlessutils.tags.Tags;
 
@@ -22,8 +22,8 @@ public class BackBag implements Listener {
 	
 	public static void init() {
 		if(!Main.config.getBool("back-bag.enabled")) return;
-		Log.debug(Main.plugin, "[DI-250] Registering BackBag");
-		Bukkit.getServer().getPluginManager().registerEvents(new BackBag(), Main.plugin);
+		Log.debug("[DI-250] Registering BackBag");
+		Main.registerListener(new BackBag());
 		
 		Restore();
 		CleanupTask();
@@ -62,7 +62,7 @@ public class BackBag implements Listener {
 
 	                    if (!tracked) {
 	                        stand.remove();
-	                        Log.debug(Main.plugin, "Removed rogue armor stand: " + stand.getUniqueId());
+	                        Log.debug("Removed rogue armor stand: " + stand.getUniqueId());
 	                    }
 	                }
 	            });

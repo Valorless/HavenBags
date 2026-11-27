@@ -63,7 +63,7 @@ public class SFX {
 	    		
 	    		player.playSound(player, Sound.valueOf(sound), SoundCategory.MASTER, volume, pitch);
 	    	} catch (Exception e) {
-	    		Log.error(ValorlessUtils.GetInstance(), e.getMessage());
+	    		Log.error(ValorlessUtils.getInstance(), e.getMessage());
 	    	}
 	    }
 	}
@@ -86,7 +86,7 @@ public class SFX {
 	    	try {
 	    		player.playSound(player, sound, SoundCategory.MASTER, volume, pitch);
 	    	} catch (Exception e) {
-	    		Log.error(ValorlessUtils.GetInstance(), e.getMessage());
+	    		Log.error(ValorlessUtils.getInstance(), e.getMessage());
 	    	}
 	    }
 	}
@@ -115,7 +115,7 @@ public class SFX {
 	    		
     			valorless.valorlessutils.sound.SFX.Play(sound, volume, pitch, location);
 	    	} catch (Exception e) {
-	    		Log.error(ValorlessUtils.GetInstance(), e.getMessage());
+	    		Log.error(ValorlessUtils.getInstance(), e.getMessage());
 	    	}
 	    }
 	}
@@ -138,7 +138,7 @@ public class SFX {
 	    	try {
 	    		location.getWorld().playSound(location, sound, SoundCategory.MASTER, volume, pitch);
 	    	} catch (Exception e) {
-	    		Log.error(ValorlessUtils.GetInstance(), e.getMessage());
+	    		Log.error(ValorlessUtils.getInstance(), e.getMessage());
 	    	}
 	    }
 	}

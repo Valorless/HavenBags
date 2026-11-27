@@ -44,28 +44,7 @@ public class HeadCreator {
      */
     public static ItemStack itemFromBase64(String base64) {
         ItemStack skull = createSkull();
-        /*SkullMeta skullMeta = (SkullMeta) skull.getItemMeta();
-
-        if (skullMeta == null) {
-        	//Log.Error(Main.plugin, "null");
-            return null;
-        }
-    	//Log.Error(Main.plugin, "skull");
-
-        skull.setItemMeta(skullMeta);
-
-        // Use NBTAPI to set the profile data
-        NBTItem nbtItem = new NBTItem(skull);
-        NBTCompound skullOwner = nbtItem.addCompound("SkullOwner");
-
-        skullOwner.setString("Id", UUID.randomUUID().toString());
-        NBTCompound properties = skullOwner.addCompound("Properties");
-        properties.getCompoundList("textures").addCompound().setString("Value", base64);*/
-
         setTextureValue(skull, base64);
-
-        //Log.Error(Main.plugin, skull.toString());
-        //Log.Error(Main.plugin, nbtItem.getItem().toString());
         return skull;
     }
 
@@ -109,7 +88,7 @@ public class HeadCreator {
             throw new IllegalArgumentException("ItemStack must be a Player Head");
         }
 
-        if(Server.VersionHigherOrEqualTo(Server.Version.v1_21_1)) {
+        if(Server.versionHigherOrEqualTo(Server.Version.v1_21_1)) {
             SkullMeta meta = (SkullMeta) head.getItemMeta();
             //if(meta.getOwnerProfile().getTextures().getSkin() == null){
             //	return getbag(HavenBags.GetBagUUID(head)).getTexture();
@@ -160,7 +139,7 @@ public class HeadCreator {
 
         UUID uuid = UUID.nameUUIDFromBytes(value.getBytes());
 
-        if(Server.VersionHigherOrEqualTo(Server.Version.v1_21_1) || Server.VersionEqualTo(Server.Version.NULL)) {
+        if(Server.versionHigherOrEqualTo(Server.Version.v1_21_1) || Server.versionEqualTo(Server.Version.NULL)) {
             try {
                 // Create a new GameProfile with a random UUID and apply the texture
                 PlayerProfile profile = Bukkit.getServer().createPlayerProfile(uuid, "bag");

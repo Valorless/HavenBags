@@ -1,9 +1,6 @@
 package valorless.havenbags.database;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -11,11 +8,6 @@ import valorless.havenbags.datamodels.Bag;
 import valorless.valorlessutils.utils.Utils;
 
 public class DatabaseUtils {
-
-	public static class Extra {
-		public boolean autoSort;
-		// Wtf was this even for?
-	}
 	
 	public static String extra(Bag data) {
 		String text = "extra{";
@@ -66,12 +58,13 @@ public class DatabaseUtils {
 	}
 	
 	public static List<String> parseList(String text){
-		if(text.equalsIgnoreCase("[]")) return new ArrayList<String>();
-		List<String> blacklist = new ArrayList<>();
-		for(String entry : text.split("=")) {
-			blacklist.add(entry);
-		}
-		return blacklist;
+		if(text.equalsIgnoreCase("[]")) return new ArrayList<>();
+		//List<String> blacklist = new ArrayList<>();
+		//for(String entry : text.split("=")) {
+		//	blacklist.add(entry);
+		//}
+		//return blacklist;
+		return new ArrayList<>(Arrays.asList(text.split("=")));
 	}
 
 	// I hate Regex, I just do not understand it..

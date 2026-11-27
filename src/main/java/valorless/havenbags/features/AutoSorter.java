@@ -24,7 +24,7 @@ public class AutoSorter {
 	public static void sortBag(ItemStack bag) {
 		if(!HavenBags.isBag(bag)) return;
 		String uuid = HavenBags.getBagUUID(bag);
-		Bag data = Database.getBag(uuid, null);
+		Bag data = Database.getBag(uuid);
 		
 		if(!data.hasAutoSort()) return;
 		
@@ -76,7 +76,7 @@ public class AutoSorter {
     }
 
     private static String getCustomItemName(ItemStack item) {
-    	if(Server.VersionHigherOrEqualTo(Version.v1_20_5)) {
+    	if(Server.versionHigherOrEqualTo(Version.v1_20_5)) {
     		if(ItemUtils.HasItemName(item)) {
     			return ItemUtils.GetItemName(item);
     		}

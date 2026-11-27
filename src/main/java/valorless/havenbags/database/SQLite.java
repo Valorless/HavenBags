@@ -20,7 +20,7 @@ import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.utils.FoodComponentFixer;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.json.JsonUtils;
 
 public class SQLite {
@@ -37,10 +37,10 @@ public class SQLite {
         database = this;
         try {
             connect();
-			Log.info(Main.plugin,"Connected to SQLite!");
+			Log.info("Connected to SQLite!");
             setupTables();
         } catch (SQLException e) {
-			Log.error(Main.plugin,"Could not connect to SQLite!");
+			Log.error("Could not connect to SQLite!");
             e.printStackTrace();
         }
     }
@@ -62,7 +62,7 @@ public class SQLite {
     public void close() throws SQLException {
         if (connection != null && !connection.isClosed()) {
             connection.close();
-            Log.info(Main.plugin, "Disconnected from SQLite!");
+            Log.info("Disconnected from SQLite!");
         }
     }
 
@@ -342,9 +342,9 @@ public class SQLite {
 							FoodComponentFixer.fixFoodJson(entry)
 							);
 				}catch(Exception E) {
-					Log.error(Main.plugin, uuid);
-					Log.error(Main.plugin, entry);
-					Log.info(Main.plugin, FoodComponentFixer.fixFoodJson(entry));
+					Log.error(uuid);
+					Log.error(entry);
+					Log.info(FoodComponentFixer.fixFoodJson(entry));
 					E.printStackTrace();
 				}
 			}else {

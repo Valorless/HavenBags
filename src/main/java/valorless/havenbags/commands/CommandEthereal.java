@@ -24,16 +24,16 @@ public class CommandEthereal {
 			type = command.args[2];
 			value = command.args[3];
 		}catch(Exception e) {
-			command.sender.sendMessage("§cUsage: /bag ethereal <id> <autosort|autopickup|magnet> <value>");
+			command.sender.sendMessage(Lang.get("prefix") + "§cUsage: /bag ethereal <id> <autosort|autopickup|magnet> <value>");
 			return true;
 		}
 		
 		if(type.equalsIgnoreCase("autosort") && player.hasPermission("havenbags.autosort")) {
 			if(command.args.length < 4) {
-				command.sender.sendMessage("§cUsage: /bag ethereal <id> autosort <on|off>");
+				command.sender.sendMessage(Lang.get("prefix") + "§cUsage: /bag ethereal <id> autosort <on|off>");
 				return true;
 			}
-			Boolean autoSort;
+			boolean autoSort;
 			if(value.equalsIgnoreCase("on")) {
 				autoSort = true;
 			}
@@ -41,7 +41,7 @@ public class CommandEthereal {
 				autoSort = false;
 			}
 			else {
-				command.sender.sendMessage("§cUsage: /bag ethereal <id> autosort <on|off>");
+				command.sender.sendMessage(Lang.get("prefix") + "§cUsage: /bag ethereal <id> autosort <on|off>");
 				return true;
 			}
 			EtherealBags.getBagSettings(player.getUniqueId(), bagId).autoSort = autoSort;
@@ -71,10 +71,10 @@ public class CommandEthereal {
 		}
 		else if(type.equalsIgnoreCase("magnet") && player.hasPermission("havenbags.magnet")) {
 			if(command.args.length < 4) {
-				command.sender.sendMessage("§cUsage: /bag ethereal <id> magnet <on|off>");
+				command.sender.sendMessage(Lang.get("prefix") + "§cUsage: /bag ethereal <id> magnet <on|off>");
 				return true;
 			}
-			Boolean magnet;
+			boolean magnet;
 			if(value.equalsIgnoreCase("on")) {
 				magnet = true;
 			}
@@ -82,14 +82,14 @@ public class CommandEthereal {
 				magnet = false;
 			}
 			else {
-				command.sender.sendMessage("§cUsage: /bag ethereal <id> magnet <on|off>");
+				command.sender.sendMessage(Lang.get("prefix") + "§cUsage: /bag ethereal <id> magnet <on|off>");
 				return true;
 			}
 			EtherealBags.getBagSettings(player.getUniqueId(), bagId).magnet = magnet;
 			player.sendMessage(Lang.get("prefix") + Lang.get("magnet-command").replace("%value%", value));
 		}
 		else {
-			command.sender.sendMessage("§cUsage: /bag ethereal <id> <autosort|autopickup|magnet> <value>");
+			command.sender.sendMessage(Lang.get("prefix") + "§cUsage: /bag ethereal <id> <autosort|autopickup|magnet> <value>");
 		}
 		return true;
 	}

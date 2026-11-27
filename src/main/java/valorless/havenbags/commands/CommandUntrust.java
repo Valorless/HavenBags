@@ -27,16 +27,10 @@ public class CommandUntrust {
 			if(HavenBags.isBag(item)) {
 				if(HavenBags.isOwner(item, player)) {
 					try {
-						//List<String> list = PDC.GetStringList(item, "bag-trust");
-						//for(int i = 0; i < list.size(); i++) {
-							//if(list.get(i).equalsIgnoreCase(args[1])) {
-								//list.remove(i);
-							//}
-						//}
 						Database.getBag(HavenBags.getBagUUID(item)).removeTrusted(command.args[1]);
 						HavenBags.updateBagItem(item, player);
 						
-						List<Placeholder> ph = new ArrayList<Placeholder>();
+						List<Placeholder> ph = new ArrayList<>();
 						ph.add(new Placeholder("%trusted%", command.args[1]));
 						player.sendMessage(Lang.get("prefix") + Lang.parse(Lang.get("player-untrusted"), ph));
 						return true;

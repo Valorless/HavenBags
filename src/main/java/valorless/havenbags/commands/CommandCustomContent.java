@@ -7,8 +7,6 @@ import valorless.havenbags.features.CustomContent;
 
 public class CommandCustomContent {
 
-	final static String Name = "§7[§aHaven§bBags§7]§r";
-
 	public static boolean run(HBCommand command) {
 
 		Player player = (Player)command.sender;

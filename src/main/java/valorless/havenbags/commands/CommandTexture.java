@@ -11,8 +11,6 @@ import valorless.havenbags.utils.HeadCreator;
 import valorless.valorlessutils.utils.Utils;
 
 public class CommandTexture {
-	
-	final static String Name = "§7[§aHaven§bBags§7]§r";
 
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
@@ -29,7 +27,7 @@ public class CommandTexture {
 						}catch(Exception e) {} // No data found, just change the texture of the item only.
 						HeadCreator.setTextureValue(item, command.args[1]);
 					}else {
-						String texture = Main.textures.GetString(String.format("textures.%s", command.args[1]));
+						String texture = Main.textures.getString(String.format("textures.%s", command.args[1]));
 				        if(Utils.IsStringNullOrEmpty(texture)) {
 				        	player.sendMessage(Lang.get("prefix") + Lang.get("bag-texture-not-found").replace("%texture%", command.args[1]));
 				        	return true;

@@ -23,7 +23,7 @@ import org.bukkit.scheduler.BukkitTask;
 import valorless.havenbags.datamodels.Bag;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.items.ItemUtils;
 import valorless.valorlessutils.utils.Utils;
 import valorless.havenbags.*;
@@ -50,11 +50,11 @@ public class PlayerGUI implements Listener {
 	private boolean unused = false;
 	private BukkitTask loading = null;
 	public PlayerGUI(Player player) {
-		Bukkit.getServer().getPluginManager().registerEvents(this, Main.plugin);
+		Main.registerListener(this);
 		this.plugin = Main.plugin;
 		this.player = player;
 		
-		Log.debug(Main.plugin, "[PlayerGUI][DI-287] " + player.getName());
+		Log.debug("[PlayerGUI][DI-287] " + player.getName());
 
 		try {
 			content = prepareMain();
@@ -84,7 +84,7 @@ public class PlayerGUI implements Listener {
 			}
 			}, (_content) -> {
 				if(loading == null) {
-					Log.debug(Main.plugin, "[PlayerGUI][DI-288] " + "Loading task was cancelled for " + player.getName());
+					Log.debug("[PlayerGUI][DI-288] " + "Loading task was cancelled for " + player.getName());
 					return;
 				}
 				loading = null;
@@ -166,8 +166,8 @@ public class PlayerGUI implements Listener {
 		}
 		
 		if (!view.getTopInventory().equals(inv)) {
-			Log.debug(Main.plugin, "[PlayerGUI][DI-289] Unregistering listener for " + player.getName());
-			HandlerList.unregisterAll(this);
+			Log.debug("[PlayerGUI][DI-289] Unregistering listener for " + player.getName());
+			Main.unregisterListener(this);
 			unused = true;
 		}
 	}

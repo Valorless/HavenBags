@@ -8,7 +8,7 @@ import org.bukkit.OfflinePlayer;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.database.EtherealBags;
-import valorless.valorlessutils.ValorlessUtils.Log;
+import valorless.havenbags.logging.Log;
 
 public class CommandRemoveEthereal {
 	
@@ -20,7 +20,7 @@ public class CommandRemoveEthereal {
 		
 		if(command.args[1].equalsIgnoreCase("remove") && command.sender.hasPermission("havenbags.ethereal.remove")) {
 			if(command.args.length < 4) {
-				command.sender.sendMessage("§cUsage: /bag ethereal remove <player> <id>");
+				command.sender.sendMessage(Lang.get("prefix") + "§cUsage: /bag ethereal remove <player> <id>");
 				return true;
 			}
 			
@@ -32,12 +32,12 @@ public class CommandRemoveEthereal {
 						.orElse(null);
 				bagId = command.args[3];
 			}catch(Exception e) {
-				command.sender.sendMessage("§cUsage: /bag ethereal remove <player> <id>");
+				command.sender.sendMessage(Lang.get("prefix") + "§cUsage: /bag ethereal remove <player> <id>");
 				return true;
 			}
 			
 			if(target == null) {
-				command.sender.sendMessage("§cPlayer not found.");
+				command.sender.sendMessage(Lang.get("prefix") + "§cPlayer not found.");
 				return true;
 			}
 			if(!EtherealBags.hasBag(target.getUniqueId(), bagId)) {
@@ -46,10 +46,10 @@ public class CommandRemoveEthereal {
 			}
 			if(EtherealBags.removeBag(target.getUniqueId(), bagId)){
 				command.sender.sendMessage(Lang.parse(Lang.get("prefix") + "Ethereal bag removed.", null));
-				Log.Info(Main.plugin, "[CommandEthereal][DI-305] " + command.sender.getName() + " removed ethereal bag " + bagId + " from " + target.getName());
+				Log.info("[CommandEthereal][DI-305] " + command.sender.getName() + " removed ethereal bag " + bagId + " from " + target.getName());
 			}else {
 				command.sender.sendMessage(Lang.parse(Lang.get("prefix") + "§cError removing ethereal bag.", null));
-				Log.Error(Main.plugin, "[CommandEthereal][DI-306] " + "Error removing ethereal bag " + bagId + " from " + target.getName());
+				Log.error("[CommandEthereal][DI-306] " + "Error removing ethereal bag " + bagId + " from " + target.getName());
 				
 			}
 			return true;

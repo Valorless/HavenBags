@@ -120,13 +120,9 @@ public class PlaceholderAPI extends PlaceholderExpansion{
 		if(identifier.contains("bags_slots_total")) {
 			if(player instanceof Player pl) {
 				try {
-					int count = 0;
-
-					for(BagSimple bag : HavenBags.getBagsDataInInventory(pl)) {
-						count += Database.getBag(HavenBags.getBagUUID(bag.item)).getSize();
-					}
-
-					return "" + count;
+					return "" + HavenBags.getBagsDataInInventory(pl).stream()
+							.mapToInt(bag -> Database.getBag(HavenBags.getBagUUID(bag.item)).getSize())
+							.sum();
 				}catch(Exception e) {
 					return "0";
 				}

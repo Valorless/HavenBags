@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 import valorless.havenbags.Main;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 public class ErrorLog {
 
@@ -25,9 +25,9 @@ public class ErrorLog {
         try {
             Files.createDirectories(dataFolder);
             Files.writeString(logFile, line, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-            Log.info(Main.plugin, "Logged 1 error.");
+            Log.info("Logged 1 error.");
         } catch (IOException e) {
-            Log.error(Main.plugin, "Failed to write to error.log: " + e.getMessage());
+            Log.stackTrace("Failed to write to error.log: " + e.getMessage(), e);
         }
     }
 }

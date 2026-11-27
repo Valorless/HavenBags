@@ -22,15 +22,15 @@ import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Placeholder;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.config.Config;
 import valorless.valorlessutils.utils.Utils;
 
 public class MinepacksBagRestore implements Listener{
 	
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-211] Registering MinepacksBagRestore");
-		Bukkit.getServer().getPluginManager().registerEvents(new MinepacksBagRestore(), Main.plugin);
+		Log.debug("[DI-211] Registering MinepacksBagRestore");
+		Main.registerListener(new MinepacksBagRestore());
 	}
 	
 	Boolean playersRemain = true;
@@ -40,7 +40,7 @@ public class MinepacksBagRestore implements Listener{
 		playersRemain = playersRemaining();
 		if(!playersRemain) return;
         Player player = event.getPlayer();
-        Log.debug(Main.plugin, "[DI-212] [MinepacksBagRestore] " + player.getName());
+        Log.debug("[DI-212] [MinepacksBagRestore] " + player.getName());
         Config config = new Config(Main.plugin, "minepacks/players.yml");
         ConfigurationSection playersSection = config.getConfigurationSection("players");
         
@@ -54,13 +54,13 @@ public class MinepacksBagRestore implements Listener{
         	return;
         }else {
         	for (String playerKey : playersSection.getKeys(false)) {
-        		Log.debug(Main.plugin, "[DI-213] [MinepacksBagRestore] " + playerKey);
+        		Log.debug("[DI-213] [MinepacksBagRestore] " + playerKey);
         		if(playerKey.equalsIgnoreCase(player.getUniqueId().toString())) {
         			String baguuid = config.getString(String.format("players.%s", playerKey));
-            		Log.debug(Main.plugin, "[DI-214] [MinepacksBagRestore] " + baguuid);
+            		Log.debug("[DI-214] [MinepacksBagRestore] " + baguuid);
         			ItemStack bag = getBag(baguuid, playerKey, player);
         			if(bag != null) {
-                		Log.debug(Main.plugin, "[DI-215] [MinepacksBagRestore] " + "BagData found, giving bag.");
+                		Log.debug("[DI-215] [MinepacksBagRestore] " + "BagData found, giving bag.");
         				giveItem(player, bag);
         				config.set(String.format("players.%s", playerKey), null);
         				config.saveConfig();
@@ -116,7 +116,7 @@ public class MinepacksBagRestore implements Listener{
     }
     
     ItemStack getBag(String baguuid, String playeruuid, Player target) {
-    	List<ItemStack> Content  = loadContent(playeruuid, baguuid);
+    	List<ItemStack> Content  = loadContent(baguuid);
 		if (Content == null) return null;
 		List<Placeholder> placeholders = new ArrayList<Placeholder>();
 		
@@ -188,7 +188,7 @@ public class MinepacksBagRestore implements Listener{
 						items.add(Lang.parse(Lang.get("bag-content-item"), itemph, target));
 					}
     			}else {
-	    			itemph.add(new Placeholder("%item%", Main.translator.Translate(Content.get(i).getType().getTranslationKey())));
+	    			itemph.add(new Placeholder("%item%", Main.translator.translate(Content.get(i).getType().getTranslationKey())));
 	    			itemph.add(new Placeholder("%amount%", Content.get(i).getAmount()));
 	    			if(Content.get(i).getAmount() != 1) {
     					items.add(Lang.parse(Lang.get("bag-content-item-amount"), itemph, target));
@@ -222,10 +222,10 @@ public class MinepacksBagRestore implements Listener{
 		return bagItem;
     }
     
-    List<ItemStack> loadContent(String owner, String uuid) {
+    List<ItemStack> loadContent(String uuid) {
 		String id = uuid.replace(".json", "");
 		id = id.replace(".yml", "");
-		return Database.getBag(id, null).getContent();
+		return Database.getBag(id).getContent();
 	}
     
     

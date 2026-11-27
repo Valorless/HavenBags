@@ -1,6 +1,5 @@
 package valorless.havenbags.prevention;
 
-import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.CraftItemEvent;
@@ -12,13 +11,13 @@ import org.bukkit.inventory.ItemStack;
 
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 public class CraftPrevention implements Listener {
 
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-13] Registering CraftPrevention");
-		Bukkit.getServer().getPluginManager().registerEvents(new CraftPrevention(), Main.plugin);
+		Log.debug("[DI-13] Registering CraftPrevention");
+		Main.registerListener(new CraftPrevention());
 	}
 	
 	@EventHandler
@@ -26,7 +25,7 @@ public class CraftPrevention implements Listener {
 		for(ItemStack item : e.getInventory().getContents()) {
 			if(item.isSimilar(e.getInventory().getResult())) return;
 			if(HavenBags.isBag(item)) {
-				Log.debug(Main.plugin, "[DI-209] [CraftPrevention] Trying to craft with bag.");
+				Log.debug("[DI-209] [CraftPrevention] Trying to craft with bag.");
 				e.getInventory().setResult(null);
 			}
 		}
@@ -37,7 +36,7 @@ public class CraftPrevention implements Listener {
 		for(ItemStack item : e.getInventory().getContents()) {
 			if(item.isSimilar(e.getInventory().getResult())) return;
 			if(HavenBags.isBag(item)) {
-				Log.debug(Main.plugin, "[DI-210] [CraftPrevention] Trying to craft with bag.");
+				Log.debug("[DI-210] [CraftPrevention] Trying to craft with bag.");
 				e.setCancelled(true);
 			}
 		}

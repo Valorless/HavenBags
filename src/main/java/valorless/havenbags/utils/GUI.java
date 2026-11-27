@@ -14,11 +14,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import valorless.havenbags.Lang;
-import valorless.havenbags.datamodels.Placeholder;
 import valorless.havenbags.enums.GUIAction;
 import valorless.havenbags.persistentdatacontainer.PDC;
-import valorless.valorlessutils.Server;
-import valorless.valorlessutils.items.ItemUtils;
 import valorless.valorlessutils.utils.Utils;
 
 public class GUI {

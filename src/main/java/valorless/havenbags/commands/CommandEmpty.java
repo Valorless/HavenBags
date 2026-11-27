@@ -7,7 +7,7 @@ import valorless.havenbags.Database;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 public class CommandEmpty {
 
@@ -18,7 +18,7 @@ public class CommandEmpty {
 		ItemStack item = player.getInventory().getItemInMainHand();
 		if(HavenBags.isBag(item)) {
 			if(Database.isBagOpen(item)) {
-				Log.warning(Main.plugin, "Due to a bug, this player may be attempting to exploit the empty command while the bag is open: " + player.getName());
+				Log.warning("Due to an old bug, this player may be attempting to exploit the empty command while the bag is open: " + player.getName());
 				return true;
 			}
 			if(HavenBags.isOwner(item, player)) {

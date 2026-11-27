@@ -31,7 +31,7 @@ public class EpicBackpacksBagRestore implements Listener{
 	
 	public static void init() {
 		Log.debug(Main.plugin, "[DI-220] Registering EpicBackpacksBagRestore");
-		Bukkit.getServer().getPluginManager().registerEvents(new EpicBackpacksBagRestore(), Main.plugin);
+		Main.registerListener(new EpicBackpacksBagRestore());
 	}
 	
 	Boolean playersRemain = true;
@@ -189,7 +189,7 @@ public class EpicBackpacksBagRestore implements Listener{
 						items.add(Lang.parse(Lang.get("bag-content-item"), itemph, target));
 					}
     			}else {
-	    			itemph.add(new Placeholder("%item%", Main.translator.Translate(Content.get(i).getType().getTranslationKey())));
+	    			itemph.add(new Placeholder("%item%", Main.translator.translate(Content.get(i).getType().getTranslationKey())));
 	    			itemph.add(new Placeholder("%amount%", Content.get(i).getAmount()));
 	    			if(Content.get(i).getAmount() != 1) {
     					items.add(Lang.parse(Lang.get("bag-content-item-amount"), itemph, target));
@@ -226,7 +226,7 @@ public class EpicBackpacksBagRestore implements Listener{
     List<ItemStack> loadContent(String owner, String uuid) {
 		String id = uuid.replace(".json", "");
 		id = id.replace(".yml", "");
-		return Database.getBag(id, null).getContent();
+		return Database.getBag(id).getContent();
 	}
     
     

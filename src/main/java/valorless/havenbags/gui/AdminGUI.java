@@ -30,7 +30,7 @@ import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.items.BagItemFactory;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.items.ItemUtils;
 import valorless.valorlessutils.utils.Utils;
 import valorless.havenbags.*;
@@ -68,14 +68,14 @@ public class AdminGUI implements Listener {
 	 * @param player The player who is opening the GUI.
 	 */
 	public AdminGUI(GUIType type, Player player) {
-		Bukkit.getServer().getPluginManager().registerEvents(this, Main.plugin);
+		Main.registerListener(this);
 		this.plugin = Main.plugin;
 		this.type = type;
 		this.player = player;
 		this.target = player.getUniqueId().toString();
 		this.targetPlayer = player;
 
-		Log.debug(plugin, "[DI-22] " + type.toString());
+		Log.debug("[DI-22] " + type.toString());
 
 		try {
 			content = prepareMain();
@@ -92,14 +92,14 @@ public class AdminGUI implements Listener {
 	 * @param target The OfflinePlayer whose bags are being managed.
 	 */
 	public AdminGUI(GUIType type, Player player, OfflinePlayer target) {
-		Bukkit.getServer().getPluginManager().registerEvents(this, Main.plugin);
+		Main.registerListener(this);
 		this.plugin = Main.plugin;
 		this.type = type;
 		this.player = player;
 		this.target = target.getUniqueId().toString();
 		this.targetPlayer = target;
 
-		Log.debug(plugin, "[DI-23] " + type.toString());
+		Log.debug("[DI-23] " + type.toString());
 
 		try {
 			content = prepareMain();
@@ -127,7 +127,7 @@ public class AdminGUI implements Listener {
 			TaskUtils.runAsyncThenSync(() -> {
 				if(player.getName().equalsIgnoreCase("Alynie")) {
 					player.sendMessage("§c[Debug] Requesting offline bags...");
-					Log.info(plugin, "[Debug] Requesting offline bags...");
+					Log.info("[Debug] Requesting offline bags...");
 				}
 				return prepareOfflineBags();
 			}, (offline) -> {
@@ -137,15 +137,13 @@ public class AdminGUI implements Listener {
 					if(type == GUIType.Restoration || type == GUIType.Preview || type == GUIType.Deletion) {
 						if(player.getName().equalsIgnoreCase("Alynie")) {
 							player.sendMessage("§e[Debug] Requested offline bags successfully, adding to GUI...");
-							Log.info(plugin, "[Debug] Requested offline bags successfully, adding to GUI...");
+							Log.info("[Debug] Requested offline bags successfully, adding to GUI...");
 						}
-						for(ItemStack off : offline) {
-							content.add(off);
-						}
+						offline.addAll(content);
 						if(player.getOpenInventory().getTopInventory() != inv) return;
 						if(player.getName().equalsIgnoreCase("Alynie")) {
 							player.sendMessage("§e[Debug] Updating GUI with offline bags...");
-							Log.info(plugin, "[Debug] Updating GUI with offline bags...");
+							Log.info("[Debug] Updating GUI with offline bags...");
 						}
 						open();
 						return;
@@ -153,7 +151,7 @@ public class AdminGUI implements Listener {
 				}else {
 					if(player.getName().equalsIgnoreCase("Alynie")) {
 						player.sendMessage("§c[Debug] Error, offline bags is null.");
-						Log.error(plugin, "[Debug] Error, offline bags is null.");
+						Log.error("[Debug] Error, offline bags is null.");
 					}
 				}
 			});
@@ -170,7 +168,7 @@ public class AdminGUI implements Listener {
 				}
 			}, (_content) -> {
 				if(loading == null) {
-					Log.debug(Main.plugin, "[AdminGUI][DI-265] " + "Loading task was cancelled for " + player.getName());
+					Log.debug("[AdminGUI][DI-265] " + "Loading task was cancelled for " + player.getName());
 					return;
 				}
 				loading = null;
@@ -183,7 +181,7 @@ public class AdminGUI implements Listener {
 		}else if(type == GUIType.Confirmation) {
 			content = prepareConfirmation();
 		}else if(type == GUIType.Content) {
-			Bag data = Database.getBag(HavenBags.getBagUUID(selectedBag), null);
+			Bag data = Database.getBag(HavenBags.getBagUUID(selectedBag));
 			content = data.getContent();
 		}
 		open();
@@ -327,9 +325,9 @@ public class AdminGUI implements Listener {
 		if (!e.getPlayer().equals(player)) return;
 
 		InventoryView view = player.getOpenInventory();
-		if (view == null || view.getTopInventory() == null || !view.getTopInventory().equals(inv)) {
-			Log.debug(Main.plugin, "[AdminGUI][DI-264] Unregistering listener for " + player.getName());
-			HandlerList.unregisterAll(this);
+		if (!view.getTopInventory().equals(inv)) {
+			Log.debug("[AdminGUI][DI-264] Unregistering listener for " + player.getName());
+			Main.unregisterListener(this);
 			unused = true;
 		}
 	}
@@ -438,7 +436,7 @@ public class AdminGUI implements Listener {
 			}
 
 			String owner = PDC.getString(clickedItem, "owner");
-			Log.debug(plugin, "[DI-24] " + "Changing Admin target to " + owner);
+			Log.debug("[DI-24] " + "Changing Admin target to " + owner);
 			if(owner == null) return;
 			if(owner.equalsIgnoreCase("ownerless")) {
 				target = "ownerless";
@@ -487,11 +485,10 @@ public class AdminGUI implements Listener {
 			}
 
 			String owner = PDC.getString(clickedItem, "owner");
-			Log.debug(plugin, "[DI-25] " + "Changing Admin target to " + owner);
+			Log.debug("[DI-25] " + "Changing Admin target to " + owner);
 			if(owner == null) return;
 			if(owner.equalsIgnoreCase("ownerless")) {
 				target = "ownerless";
-				//targetPlayer = player;
 			}else {
 				target = owner;
 				targetPlayer = Bukkit.getOfflinePlayer(UUID.fromString(target));
@@ -537,7 +534,7 @@ public class AdminGUI implements Listener {
 			}
 
 			String owner = PDC.getString(clickedItem, "owner");
-			Log.debug(plugin, "[DI-26] " + "Changing Admin target to " + owner);
+			Log.debug("[DI-26] " + "Changing Admin target to " + owner);
 			if(owner == null) return;
 			if(owner.equalsIgnoreCase("ownerless")) {
 				target = "ownerless";
@@ -733,8 +730,6 @@ public class AdminGUI implements Listener {
 
 			if(action != null && action.equalsIgnoreCase("confirm")){
 				String uuid = PDC.getString(selectedBag, "uuid");
-
-				Bag data = Database.getBag(uuid, null).clone();
 				Database.deleteBag(uuid);
 
 				type = GUIType.DeletionPlayer;
@@ -856,7 +851,7 @@ public class AdminGUI implements Listener {
 	}
 
 	public static void modifyMaxStack(ItemStack item, int amount) {
-		if(Server.VersionHigherOrEqualTo(Version.v1_20_5)){
+		if(Server.versionHigherOrEqualTo(Version.v1_20_5)){
 			ItemUtils.SetMaxStackSize(item, amount);
 		}
 	}
@@ -946,7 +941,7 @@ public class AdminGUI implements Listener {
 
 		if(player.getName().equalsIgnoreCase("Alynie")) {
 			player.sendMessage("§e[Debug] Preparing offline bags...");
-			Log.info(plugin, "[Debug] Preparing offline bags...");
+			Log.info("[Debug] Preparing offline bags...");
 		}
 
 		// OFFLINE PLAYERS (excluding those who are currently online)
@@ -958,7 +953,7 @@ public class AdminGUI implements Listener {
 
 		if(player.getName().equalsIgnoreCase("Alynie")) {
 			player.sendMessage("§e[Debug] Found " + offlinePlayers.size() + " offline players with bags.");
-			Log.info(plugin, "[Debug] Found " + offlinePlayers.size() + " offline players with bags.");
+			Log.info("[Debug] Found " + offlinePlayers.size() + " offline players with bags.");
 		}
 
 		for (OfflinePlayer p : offlinePlayers) {
@@ -966,7 +961,7 @@ public class AdminGUI implements Listener {
 
 			if(player.getName().equalsIgnoreCase("Alynie")) {
 				player.sendMessage("§e[Debug] Player: " + p.getName() + " UUID: " + uuid);
-				Log.info(plugin, "[Debug] Player: " + p.getName() + " UUID: " + uuid);
+				Log.info("[Debug] Player: " + p.getName() + " UUID: " + uuid);
 			}
 
 			//ItemStack entry = HeadCreator.itemFromUuid(p.getUniqueId()); <-- Causes HTTP 429.
@@ -1031,7 +1026,7 @@ public class AdminGUI implements Listener {
 
 			bagItem.setItemMeta(meta);
 
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_2)) {
+			if(Server.versionHigherOrEqualTo(Version.v1_21_2)) {
 				ItemUtils.SetItemName(bagItem, Lang.parse(Lang.lang.getString("bag-bound-name"), targetPlayer));
 			}
 

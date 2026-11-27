@@ -5,13 +5,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import valorless.havenbags.HavenBags;
+import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.enums.TokenType;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 public class CommandToken {
-
-	final static String Name = "§7[§aHaven§bBags§7]§r";
 
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
@@ -37,12 +36,12 @@ public class CommandToken {
 							} else {
 								target.getWorld().dropItem(player.getLocation(), token);
 							}
-							Log.info(Main.plugin, String.format("Gave token %s to %s.", command.args[2], command.args[3]));
+							Log.info(String.format("Gave token %s to %s.", command.args[2], command.args[3]));
 						}else {
 							player.getInventory().addItem(token);
 						}
 					}else {
-						player.sendMessage(Name + "§cInvalid texture value.");
+						player.sendMessage(Lang.parse(Lang.get("prefix") +  "&cInvalid texture value."));
 					}
 				}
 				else if(command.args[1].equalsIgnoreCase("custommodeldata")) {
@@ -53,7 +52,7 @@ public class CommandToken {
 						} else {
 							target.getWorld().dropItem(player.getLocation(), token);
 						}
-						Log.info(Main.plugin, String.format("Gave token %s to %s.", command.args[2], command.args[3]));
+						Log.info(String.format("Gave token %s to %s.", command.args[2], command.args[3]));
 					}else {
 						player.getInventory().addItem(token);
 					}
@@ -67,7 +66,7 @@ public class CommandToken {
 						} else {
 							target.getWorld().dropItem(player.getLocation(), token);
 						}
-						Log.info(Main.plugin, String.format("Gave token %s to %s.", command.args[2], command.args[3]));
+						Log.info(String.format("Gave token %s to %s.", command.args[2], command.args[3]));
 					}else {
 						player.getInventory().addItem(token);
 					}
@@ -81,7 +80,7 @@ public class CommandToken {
 						} else {
 							target.getWorld().dropItem(player.getLocation(), token);
 						}
-						Log.info(Main.plugin, String.format("Gave token %s to %s.", command.args[2], command.args[3]));
+						Log.info(String.format("Gave token %s to %s.", command.args[2], command.args[3]));
 					}else {
 						player.getInventory().addItem(token);
 					}

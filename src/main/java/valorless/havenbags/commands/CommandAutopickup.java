@@ -14,7 +14,7 @@ import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Placeholder;
 import valorless.havenbags.features.AutoPickup;
 import valorless.havenbags.persistentdatacontainer.PDC;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 public class CommandAutopickup {
 
@@ -44,18 +44,18 @@ public class CommandAutopickup {
 						if(filter.equalsIgnoreCase(command.args[1])) {
 							if(AutoPickup.filter.hasKey("filters." + filter + ".permission.node")) {
 								if(!player.hasPermission("havenbags.bypass")) {
-									Log.debug(Main.plugin, "[DI-133] " + "[AutoPickup] Has Permission");
+									Log.debug("[DI-133] " + "[AutoPickup] Has Permission");
 									if(!AutoPickup.filter.getString("filters." + filter + ".permission.node").equalsIgnoreCase("none")) {
-										Log.debug(Main.plugin, "[DI-134] " + "[AutoPickup] Permission " + filter);
+										Log.debug("[DI-134] " + "[AutoPickup] Permission " + filter);
 										if(AutoPickup.filter.getBool("filters." + filter + ".permission.apply")) {
 											if(!command.sender.hasPermission(AutoPickup.filter.getString("filters." + filter + ".permission.node"))) {
-												Log.debug(Main.plugin, "[DI-135] " + "[AutoPickup] Permission Apply true - Player false");
+												Log.debug("[DI-135] " + "[AutoPickup] Permission Apply true - Player false");
 												return true;
 											}else {
-												Log.debug(Main.plugin, "[DI-136] " + "[AutoPickup] Permission Apply true - Player true");
+												Log.debug("[DI-136] " + "[AutoPickup] Permission Apply true - Player true");
 											}
 										}else {
-											Log.debug(Main.plugin, "[DI-137] " + "[AutoPickup] Permission Apply false");
+											Log.debug("[DI-137] " + "[AutoPickup] Permission Apply false");
 											return true;
 										}
 									}

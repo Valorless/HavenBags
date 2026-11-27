@@ -3,21 +3,17 @@ package valorless.havenbags.hooks;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.RegisteredServiceProvider;
-import org.bukkit.plugin.java.JavaPlugin;
-import valorless.havenbags.Main;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 public class VaultHook {
 	private static Economy economy;
 	
 	public static void hook() {
-		JavaPlugin plugin = Main.plugin;
-		
-		Log.debug(plugin, "Attempting to hook Vault.");
+		Log.debug("Attempting to hook Vault.");
 		if (setupEconomy()) {
-    		Log.info(plugin, "Vault integrated!");
+    		Log.info("Vault integrated!");
 		}else {
-			Log.debug(plugin, "Vault not detected.");
+			Log.debug("Vault not detected.");
 		}
 	}
 

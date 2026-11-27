@@ -16,7 +16,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
-import valorless.havenbags.annotations.Experimental;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.Filter;
 import valorless.havenbags.enums.GUIAction;
@@ -25,14 +24,13 @@ import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.GUI;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-@Experimental("In testing")
 public class FeaturesGUI implements Listener {
 
 	public static class ToggleButton{
@@ -161,8 +159,8 @@ public class FeaturesGUI implements Listener {
 //
 		OpenGUIs.add(player, this);
 
-		Bukkit.getServer().getPluginManager().registerEvents(this, Main.plugin);
-		Log.debug(Main.plugin, "[FeaturesGUI] Opening FeaturesGUI for " + player.getName());
+		Main.registerListener(this);
+		Log.debug("[FeaturesGUI] Opening FeaturesGUI for " + player.getName());
 	}
 
 	private void setupPageCustomization() {
@@ -391,8 +389,8 @@ public class FeaturesGUI implements Listener {
 	}
 
 	public void close(){
-		Log.debug(Main.plugin, "[FeaturesGUI] Unregistering listener for " + player.getName());
-		HandlerList.unregisterAll(this);
+		Log.debug("[FeaturesGUI] Unregistering listener for " + player.getName());
+		Main.unregisterListener(this);
 		OpenGUIs.remove(this);
 	}
 
@@ -484,8 +482,7 @@ public class FeaturesGUI implements Listener {
 									, player)
 					);
 				}catch(Exception e) {
-					Log.error(Main.plugin, String.format("Failed to translate '%s'.", entry));
-					e.printStackTrace();
+					Log.stackTrace(String.format("Failed to translate '%s'.", entry), e);
 					lore.add(Lang.parse(String.format(lineFormat, entry), player));
 				}
 				i++;

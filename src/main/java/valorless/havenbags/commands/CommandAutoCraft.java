@@ -19,7 +19,7 @@ public class CommandAutoCraft {
 				String uuid = HavenBags.getBagUUID(item);
 				if(command.args.length >= 2) {
 					if(command.args[1].equalsIgnoreCase("on") || command.args[1].equalsIgnoreCase("off")) {
-						Boolean value = false;
+						boolean value = false;
 						if(command.args[1].equalsIgnoreCase("on")) value = true;
 						if(command.args[1].equalsIgnoreCase("off")) value = false;
 						Bag data = Database.getBag(uuid);

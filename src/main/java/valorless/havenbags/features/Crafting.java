@@ -18,7 +18,7 @@ import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.permissions.Permission;
 
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.config.Config;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
@@ -34,8 +34,8 @@ public class Crafting implements Listener {
 	public static List<NamespacedKey> Recipes = new ArrayList<NamespacedKey>();
 
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-15] Registering Crafting");
-		Bukkit.getServer().getPluginManager().registerEvents(new Crafting(), Main.plugin);
+		Log.debug("[DI-15] Registering Crafting");
+		Main.registerListener(new Crafting());
 		PrepareRecipes();
 	}
 	
@@ -63,7 +63,7 @@ public class Crafting implements Listener {
 				}
 				Recipes.add(key);
 				Bukkit.addRecipe(shapedRecipe);
-				Log.info(Main.plugin, String.format("Recipe '%s' added.", key.toString()));
+				Log.info(String.format("Recipe '%s' added.", key.toString()));
 			}
 		}
 	}
@@ -84,7 +84,7 @@ public class Crafting implements Listener {
 		} else if(Main.config.GetString("bag.type").equalsIgnoreCase("ITEM")) {
 			bagItem = new ItemStack(Main.config.GetMaterial("bag.material"));
 		} else {
-			Log.error(Main.plugin, Lang.get("prefix") + "&cbag-type must be either HEAD or ITEM.");
+			Log.error(Lang.get("prefix") + "&cbag-type must be either HEAD or ITEM.");
 			return null;
 		}
 		ItemMeta bagMeta = bagItem.getItemMeta();
@@ -166,7 +166,7 @@ public class Crafting implements Listener {
 			if(r == null) return;
 			String recipe = r.getKey().getKey();
 			if(!Recipes.contains(r.getKey())) return;
-			Log.debug(Main.plugin, "[DI-88] " + r.getKey().toString());
+			Log.debug("[DI-88] " + r.getKey().toString());
 			
 			for(HumanEntity player : event.getViewers()) {
 				//Log.Error(HavenBags.plugin, config.GetString("recipes." + recipe + ".permission"));
@@ -180,8 +180,8 @@ public class Crafting implements Listener {
 	@EventHandler
 	public void onCraftItem (CraftItemEvent event) {
 		if(config.getBool("enabled") == false) return;
-		Log.debug(Main.plugin, "[DI-89] " + event.getInventory().getType().toString());
-		Log.debug(Main.plugin, "[DI-90] " + event.getRecipe().toString());
+		Log.debug("[DI-89] " + event.getInventory().getType());
+		Log.debug("[DI-90] " + event.getRecipe());
 		try {
 			//if(event.getInventory().getType() != InventoryType.WORKBENCH) return;
 			ShapedRecipe r = (ShapedRecipe)event.getRecipe();

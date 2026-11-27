@@ -8,7 +8,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 import valorless.havenbags.Main;
 import valorless.valorlessutils.config.Config;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -48,7 +48,7 @@ public class OraxenHook implements Listener {
 	 */
 	@EventHandler
 	public void onItemsLoaded(OraxenItemsLoadedEvent event) {
-		Log.info(Main.plugin, "Oraxen Ready.");
+		Log.info("Oraxen Ready.");
 		ready = true;
 	}
 
@@ -62,14 +62,14 @@ public class OraxenHook implements Listener {
 	 * Check the {@link #ready} flag to ensure items are loaded.
 	 */
 	public OraxenHook() {
-		Log.debug(Main.plugin, "Attempting to hook Oraxen.");
+		Log.debug("Attempting to hook Oraxen.");
 		if (Bukkit.getPluginManager().getPlugin("Oraxen") != null) {
 			plugin = (JavaPlugin)Bukkit.getPluginManager().getPlugin("Oraxen");
-			Log.info(Main.plugin, "Oraxen integrated!");
+			Log.info("Oraxen integrated!");
 			hooked = true;
 			Main.plugin.getServer().getPluginManager().registerEvents(this, Main.plugin);
 		} else {
-			Log.debug(Main.plugin, "Oraxen not detected.");
+			Log.debug("Oraxen not detected.");
 		}
 
 	}

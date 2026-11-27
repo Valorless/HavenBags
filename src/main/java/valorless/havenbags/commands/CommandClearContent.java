@@ -5,19 +5,17 @@ import org.bukkit.entity.Player;
 import valorless.havenbags.Database;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Bag;
-import valorless.valorlessutils.ValorlessUtils.Log;
+import valorless.havenbags.logging.Log;
 
 public class CommandClearContent {
 	
 	// This command is only runnable from the console for safety reasons.
-	
-	final static String Name = "§7[§aHaven§bBags§7]§r";
 
 	public static boolean run(HBCommand command) {
 
 		if (command.args.length == 2){
 			String target = command.args[1];
-			Bag bag = Database.getBag(target, null);
+			Bag bag = Database.getBag(target);
 			if(bag != null) {
 				return Database.clearBagContent(target);
 			}
@@ -29,12 +27,12 @@ public class CommandClearContent {
 				return Database.clearBagContentPlayer(player.getUniqueId().toString());
 			}
 			else {
-				Log.Error(Main.plugin, "Unable to find the targetted bag(s) to clear.");
+				Log.error("Unable to find the targeted bag(s) to clear.");
 				return true;
 			}
 		}
 		else {
-			Log.Error(Main.plugin, "/havenbags clearcontent <all/player/bag-uuid>");
+			Log.error("/havenbags clearcontent <all/player/bag-uuid>");
 			return true;
 		}
 		

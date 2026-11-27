@@ -2,7 +2,6 @@ package valorless.havenbags.prevention;
 
 import java.util.UUID;
 
-import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
@@ -13,14 +12,14 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import valorless.havenbags.*;
 import valorless.havenbags.persistentdatacontainer.PDC;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 public class PickupPrevention implements Listener {
 	public static JavaPlugin plugin;
 
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-12] Registering PickupPrevention");
-		Bukkit.getServer().getPluginManager().registerEvents(new PickupPrevention(), Main.plugin);
+		Log.debug("[DI-12] Registering PickupPrevention");
+		Main.registerListener(new PickupPrevention());
 	}
 	
 	@EventHandler

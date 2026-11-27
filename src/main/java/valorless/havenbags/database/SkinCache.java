@@ -17,7 +17,7 @@ import org.bukkit.profile.PlayerProfile;
 
 import valorless.havenbags.Database;
 import valorless.havenbags.Main;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.config.Config;
 import valorless.valorlessutils.json.JsonUtils;
 
@@ -54,8 +54,8 @@ public class SkinCache implements Listener {
 	 * This method should be called when the plugin is enabled.
 	 */
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-291] Registering SkinCache");
-		Bukkit.getServer().getPluginManager().registerEvents(new SkinCache(), Main.plugin);
+		Log.debug("[DI-291] Registering SkinCache");
+		Main.registerListener(new SkinCache());
 		loadCache();
 		for(Player player : Bukkit.getOnlinePlayers()) {
 			cache.put(player.getName(), player.getPlayerProfile());
@@ -69,7 +69,7 @@ public class SkinCache implements Listener {
 	public static void shutdown() {
 		try {
 			long startTime = System.currentTimeMillis();
-			Log.info(Main.plugin, "Saving skin cache..");
+			Log.info("Saving skin cache..");
 			cleanup(); // Quick cleanup before saving..
 
 			if(config == null) {
@@ -98,7 +98,7 @@ public class SkinCache implements Listener {
 
 			long endTime = System.currentTimeMillis();
 			long duration = endTime - startTime;
-			Log.info(Main.plugin, String.format("Saved %s skins. %sms", cache.size(), duration));
+			Log.info(String.format("Saved %s skins. %sms", cache.size(), duration));
 		}catch(Exception e) { 
 			e.printStackTrace();
 		}
@@ -110,7 +110,7 @@ public class SkinCache implements Listener {
 	 * The cache is stored in a HashMap with player names as keys and PlayerProfile as values.
 	 */
 	static void loadCache() {
-		Log.info(Main.plugin, "Loading skin cache..");
+		Log.info("Loading skin cache..");
 		long startTime = System.currentTimeMillis();
 		cache.clear();
 		File root = new File(Main.plugin.getDataFolder() + "/cache");
@@ -127,12 +127,12 @@ public class SkinCache implements Listener {
 			config = new Config(Main.plugin, "/cache/skins.yml");
 		} else {
 			config = new Config(Main.plugin, "/cache/skins.yml");
-			cache = JsonUtils.fromJson(config.GetString("skins"));
+			cache = JsonUtils.fromJson(config.getString("skins"));
 			if(cache == null) cache = new HashMap<String, PlayerProfile>();
 		}
 		long endTime = System.currentTimeMillis();
 		long duration = endTime - startTime;
-		Log.info(Main.plugin, String.format("Loaded %s skins. %sms", cache.size(), duration));
+		Log.info(String.format("Loaded %s skins. %sms", cache.size(), duration));
 	}
 	
 	/**
@@ -145,7 +145,7 @@ public class SkinCache implements Listener {
 	        Entry<String, PlayerProfile> player = iterator.next();
 	        UUID uuid = player.getValue().getUniqueId();
 	        if (Database.getBags(uuid.toString()).isEmpty()) {
-	        	Log.debug(Main.plugin, "[DI-292] Removing player " + player.getKey() + " from skin cache, no bags found.");
+	        	Log.debug("[DI-292] Removing player " + player.getKey() + " from skin cache, no bags found.");
 	            iterator.remove();
 	        }
 	    }

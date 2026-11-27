@@ -3,7 +3,7 @@ package valorless.havenbags;
 import java.util.List;
 
 import valorless.havenbags.features.AutoPickup;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 public class ConfigValidation {
 
@@ -34,7 +34,7 @@ public class ConfigValidation {
 			));
 		}
 
-		Log.debug(Main.plugin, "[DI-6] Validating filters.yml");
+		Log.debug("[DI-6] Validating filters.yml");
 		AutoPickup.filter.validate();
 	}
 	

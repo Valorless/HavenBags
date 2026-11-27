@@ -33,9 +33,6 @@ public class TabCompletion implements TabCompleter {
 		if (args.length == 1) {
 			List<String> subCommands = new ArrayList<>();
 			subCommands.add("help");
-			/*if (sender.hasPermission("havenbags.open")) {
-				subCommands.add("open");
-			}*/
 			if (sender.hasPermission("havenbags.reload")) {
 				subCommands.add("reload");
 			}
@@ -115,7 +112,6 @@ public class TabCompletion implements TabCompleter {
 					subCommands.add("ethereal"); // Manage ethereal bag settings
 				}
 			}
-			
 
 			if (sender.isOp()) {
 				subCommands.add("customcontent");
@@ -145,18 +141,10 @@ public class TabCompletion implements TabCompleter {
 				StringUtil.copyPartialMatches(cmd, playerNames, completions);
 			}
 			if (args[0].equalsIgnoreCase("restore") && sender.hasPermission("havenbags.restore")) {
-				// /bags restore <player>
-				//List<String> playerNames = getOnlinePlayerNames();
-				//playerNames.add("ownerless");
-				List<String> playerNames = getBagOwners();
-				StringUtil.copyPartialMatches(cmd, playerNames, completions);
+				StringUtil.copyPartialMatches(cmd, getBagOwners(), completions);
 			}
 			if (args[0].equalsIgnoreCase("preview") && sender.hasPermission("havenbags.preview")) {
-				// /bags preview <player>
-				//List<String> playerNames = getOnlinePlayerNames();
-				//playerNames.add("ownerless");
-				List<String> playerNames = getBagOwners();
-				StringUtil.copyPartialMatches(cmd, playerNames, completions);
+				StringUtil.copyPartialMatches(cmd, getBagOwners(), completions);
 			}
 			if (args[0].equalsIgnoreCase("gui") && sender.hasPermission("havenbags.gui")) {
 				List<String> cmds = new ArrayList<String>();
@@ -175,13 +163,11 @@ public class TabCompletion implements TabCompleter {
 			if (args[0].equalsIgnoreCase("untrust") && sender.hasPermission("havenbags.trust")) {
 				Player player = (Player)sender;
 				ItemStack item = player.getInventory().getItemInMainHand();
-				if(item != null) {
-					if(HavenBags.isBag(item)) {
-						if(BagState.getState(item) == BagState.USED) {
-							Bag data = Database.getBag(HavenBags.getBagUUID(item), null);
-							List<String> list = data.getTrusted();
-							StringUtil.copyPartialMatches(cmd, list, completions);
-						}
+				if(HavenBags.isBag(item)) {
+					if(BagState.getState(item) == BagState.USED) {
+						Bag data = Database.getBag(HavenBags.getBagUUID(item));
+						List<String> list = data.getTrusted();
+						StringUtil.copyPartialMatches(cmd, list, completions);
 					}
 				}
 			}
@@ -256,14 +242,6 @@ public class TabCompletion implements TabCompleter {
 					StringUtil.copyPartialMatches(cmd, bags, completions);
 				}
 			}
-			/*
-			if (args[0].equalsIgnoreCase("open") && sender.hasPermission("havenbags.open")) {
-				Player player = (Player)sender;
-				String owner = player.getUniqueId().toString();
-				List<String> bags = GetBags(owner);
-				StringUtil.copyPartialMatches(cmd, bags, completions);
-			}
-			*/
 		}
 		else if(args.length == 3) {
 			String cmd = args[2];
@@ -294,13 +272,11 @@ public class TabCompletion implements TabCompleter {
 			}
 			if (args[0].equalsIgnoreCase("restore") && sender.hasPermission("havenbags.restore")) {
 				// /bags restore <player> <uuid>
-				List<String> bags = getBags(args[1]);
-				StringUtil.copyPartialMatches(cmd, bags, completions);
+				StringUtil.copyPartialMatches(cmd, getBags(args[1]), completions);
 			}
 			if (args[0].equalsIgnoreCase("preview") && sender.hasPermission("havenbags.preview")) {
 				// /bags restore <player> <uuid>
-				List<String> bags = getBags(args[1]);
-				StringUtil.copyPartialMatches(cmd, bags, completions);
+				StringUtil.copyPartialMatches(cmd, getBags(args[1]), completions);
 			}
 			if (args[0].equalsIgnoreCase("gui") && args[1].equalsIgnoreCase("restore") && sender.hasPermission("havenbags.gui")) {
 				List<String> playerNames = getOnlinePlayerNames();
@@ -426,11 +402,7 @@ public class TabCompletion implements TabCompleter {
 	}
 
 	private List<String> getOnlinePlayerNames() {
-		List<String> playerNames = new ArrayList<>();
-		for (Player player : Bukkit.getOnlinePlayers()) {
-			playerNames.add(player.getName());
-		}
-		return playerNames;
+		return Bukkit.getOnlinePlayers().stream().map(Player::getName).toList();
 	}
 	
 	private List<String> getTextures() {
@@ -453,7 +425,7 @@ public class TabCompletion implements TabCompleter {
 			}
 			return bags;
 		} catch (Exception e) {
-			return new ArrayList<String>();
+			return new ArrayList<>();
 		}
 	}
 	
@@ -465,7 +437,7 @@ public class TabCompletion implements TabCompleter {
 					.collect(Collectors.toList());
 			return bagOwners;
 		} catch (Exception e) {
-			return new ArrayList<String>();
+			return new ArrayList<>();
 		}
 	}
 	
@@ -481,7 +453,7 @@ public class TabCompletion implements TabCompleter {
 			}
 			return files;
 		} catch (Exception e) {
-			return new ArrayList<String>();
+			return new ArrayList<>();
 		}
 	}
 	

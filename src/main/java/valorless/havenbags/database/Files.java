@@ -2,7 +2,6 @@ package valorless.havenbags.database;
 
 import valorless.havenbags.Database;
 import valorless.havenbags.datamodels.Bag;
-import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.FoodComponentFixer;
 
 import java.io.File;
@@ -13,17 +12,15 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.gson.JsonObject;
 
 import valorless.havenbags.Main;
-import valorless.havenbags.utils.HeadCreator;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.config.Config;
 import valorless.valorlessutils.json.JsonUtils;
 
@@ -122,15 +119,15 @@ public class Files {
 				items.add(null); 
 				continue;
 			}
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_4)) {
+			if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
 				try {
 					item = JsonUtils.fromJson(
 							FoodComponentFixer.fixFoodJson(entry)
 							);
 				}catch(Exception E) {
-					Log.error(Main.plugin, uuid);
-					Log.error(Main.plugin, entry);
-					Log.info(Main.plugin, FoodComponentFixer.fixFoodJson(entry));
+					Log.error(uuid);
+					Log.error(entry);
+					Log.info(FoodComponentFixer.fixFoodJson(entry));
 					E.printStackTrace();
 				}
 			}else {
@@ -147,7 +144,7 @@ public class Files {
 	}
 
 	public static List<String> getBags(@NotNull String playerUUID){
-		Log.debug(Main.plugin, "[DI-32] " + playerUUID);
+		Log.debug("[DI-32] " + playerUUID);
 		try {
 			List<String> bags = Stream.of(new File(String.format("%s/bags/%s/", Main.plugin.getDataFolder(), playerUUID)).listFiles())
 					.filter(file -> !file.isDirectory())
@@ -161,7 +158,7 @@ public class Files {
 			return bags;
 		} catch (Exception e) {
 			e.printStackTrace();
-			return new ArrayList<String>();
+			return new ArrayList<>();
 		}
 	}
 	

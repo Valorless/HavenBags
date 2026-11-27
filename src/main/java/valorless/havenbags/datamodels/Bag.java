@@ -2,6 +2,7 @@ package valorless.havenbags.datamodels;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.bukkit.Material;
@@ -10,8 +11,11 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import valorless.havenbags.Database;
+import valorless.havenbags.HavenBags;
 import valorless.havenbags.annotations.DoNotCall;
+import valorless.havenbags.database.BagCache;
 import valorless.havenbags.gui.BagGUI;
+import valorless.havenbags.persistentdatacontainer.PDC;
 
 /**
  * Data model representing a HavenBag's persistent and runtime state.
@@ -652,5 +656,48 @@ public class Bag {
 	    copy.setChanged(false);
 
 	    return copy;
+	}
+
+
+
+
+	public boolean isFull() {
+		try {
+			int size = getSize();
+			List<ItemStack> content = getContent();
+			content.removeIf(item -> item.getType() == Material.AIR);
+			content.removeIf(Objects::isNull);
+			return content.size() >= size;
+		}catch(Exception e) {
+			return false;
+		}
+	}
+
+	public boolean isEmpty() {
+		try {
+			int size = getSize();
+			List<ItemStack> content = getContent();
+			content.removeIf(item -> item.getType() == Material.AIR);
+			content.removeIf(Objects::isNull);
+			return size == 0 || content.isEmpty();
+		}catch(Exception e) {
+			return false;
+		}
+	}
+
+	public int slotsEmpty() {
+		int size = getSize();
+		List<ItemStack> content = getContent();
+		content.removeIf(Objects::isNull);
+		content.removeIf(item -> item.getType() == Material.AIR);
+		return size - content.size();
+	}
+
+	public double usedCapacity() {
+		double size = Double.parseDouble(getSize() + ".0");
+		List<ItemStack> used = getContent();
+		used.removeIf(Objects::isNull);
+		used.removeIf(item -> item.getType() == Material.AIR);
+		return (used.size()/size)*100;
 	}
 }

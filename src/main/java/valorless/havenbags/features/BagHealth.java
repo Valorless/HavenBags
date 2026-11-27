@@ -9,7 +9,7 @@ import org.bukkit.inventory.ItemStack;
 
 import valorless.havenbags.Main;
 import valorless.havenbags.persistentdatacontainer.PDC;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 // Called from BagDamagePrevetion.
 
@@ -89,7 +89,7 @@ public class BagHealth {
 					int health = Main.config.getInt("protect-bags.bag-health.health." + key);
 					healthBySize.put(size, health);
 				} catch (NumberFormatException e) {
-					Log.warning(Main.plugin, "Invalid bag size in config for bag health: " + key + ". Skipping.");
+					Log.warning("Invalid bag size in config for bag health: " + key + ". Skipping.");
 					//Main.plugin.getLogger().warning("Invalid bag size in config for bag health: " + key + ". Skipping.");
 				}
 			}

@@ -21,20 +21,20 @@ import valorless.havenbags.enums.BagState;
 import valorless.havenbags.gui.FeaturesGUI;
 import valorless.havenbags.gui.UpgradeGUI;
 import valorless.havenbags.utils.NoteBlockUtils;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 public class EventListener implements Listener {
 
 	public static Material upgradeBlock = Material.FLETCHING_TABLE; // The block that opens the upgrade GUI
 
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-266] Registering EventListener");
-		Bukkit.getServer().getPluginManager().registerEvents(new EventListener(), Main.plugin);
+		Log.debug("[DI-266] Registering EventListener");
+		Main.registerListener(new EventListener());
 
 		try {
 			upgradeBlock = Main.config.getMaterial("upgrade-gui.block");
 		} catch (Exception e) {
-			Log.error(Main.plugin, "[DI-286] Failed to get upgrade block from config, using default: " + upgradeBlock);
+			Log.error("[DI-286] Failed to get upgrade block from config, using default: " + upgradeBlock);
 		}
 	}
 
@@ -76,7 +76,6 @@ public class EventListener implements Listener {
 				}
 			}
 		}
-
 	}
 
 	/**

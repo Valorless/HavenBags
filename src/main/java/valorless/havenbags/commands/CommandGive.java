@@ -14,11 +14,10 @@ import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Placeholder;
 import valorless.havenbags.features.CustomBags;
 import valorless.havenbags.items.BagItemFactory;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 public class CommandGive {
 
-	final static String Name = "§7[§aHaven§bBags§7]§r";
 	static String bagTexture = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNGNiM2FjZGMxMWNhNzQ3YmY3MTBlNTlmNGM4ZTliM2Q5NDlmZGQzNjRjNjg2OTgzMWNhODc4ZjA3NjNkMTc4NyJ9fX0=";
 
 	public static boolean run(HBCommand command, String permission) {
@@ -51,8 +50,7 @@ public class CommandGive {
 
         List<Placeholder> placeholders = new ArrayList<Placeholder>();
         if(command.args[2].equalsIgnoreCase("ownerless")) {
-            if (command.args.length >= 3){
-                //size = Utils.Clamp(Integer.parseInt(command.args[3]), 1, 6);
+            if (command.args.length > 3){
                 size = Integer.parseInt(command.args[3]);
                 int slots = HavenBags.findClosestNine(size);
 
@@ -60,8 +58,7 @@ public class CommandGive {
                 receiver.getInventory().addItem(bagItem);
                 placeholders.add(new Placeholder("%name%", Lang.get("bag-ownerless-unused")));
                 receiver.sendMessage(Lang.get("prefix") + Lang.parse(Lang.get("bag-given"), placeholders));
-                Log.debug(Main.plugin, "[DI-140] " + String.format("Bag created: %s %s %s %s (ownerless)", "null", "null", size, "false"));
-                //sender.sendMessage(JsonUtils.toJson(bagItem));
+                Log.debug("[DI-140] " + String.format("Bag created: %s %s %s %s (ownerless)", "null", "null", size, "false"));
             }else {
                 command.sender.sendMessage(Lang.get("prefix") + Lang.get("bag-ownerless-no-size"));
             }
@@ -77,9 +74,7 @@ public class CommandGive {
                 receiver.getInventory().addItem(bagItem);
                 placeholders.add(new Placeholder("%name%", Lang.get("bag-unbound-name")));
                 receiver.sendMessage(Lang.get("prefix") + Lang.parse(Lang.get("bag-given"), placeholders));
-                //receiver.sendMessage(Lang.Get("prefix") + Lang.Get("bag-given", Lang.Get("bag-unbound-name")));
-                //sender.sendMessage(JsonUtils.toJson(bagItem));
-                Log.debug(Main.plugin, "[DI-141] " + String.format("Bag created: %s %s %s %s", "null", "null", size, "true"));
+                Log.debug("[DI-141] " + String.format("Bag created: %s %s %s %s", "null", "null", size, "true"));
             }
             catch (NumberFormatException ex){
                 ex.printStackTrace();

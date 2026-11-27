@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -21,7 +22,7 @@ import org.jetbrains.annotations.NotNull;
 import valorless.havenbags.Database;
 import valorless.havenbags.Main;
 import valorless.havenbags.annotations.DoNotCall;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.config.Config;
 import valorless.valorlessutils.json.JsonUtils;
 
@@ -75,9 +76,9 @@ public class CV4_DataConversion {
 	@DoNotCall("Internal Use Only")
 	public static void check(@NotNull Config config) throws InvalidConfigurationException {
 		if(config.getInt("config-version") < 4) {
-    		Log.warning(Main.plugin, "Old data storage found, updating bag data!");
+    		Log.warning("Old data storage found, updating bag data!");
     		//Log.Error(plugin, "Debugging. Old data files are not removed.");
-    		Log.error(Main.plugin, "Old data files are not removed, in case of failure.");
+    		Log.error("Old data files are not removed, in case of failure.");
     		config.set("config-version", 4);
     		config.saveConfig();
     		int converted = 0;
@@ -93,7 +94,7 @@ public class CV4_DataConversion {
     				try {
     					List<ItemStack> cont = JsonUtils.fromJson(Files.readString(Paths.get(path)));
     	    			@SuppressWarnings("unused")
-						List<String> lines = Arrays.asList(JsonUtils.toPrettyJson(cont));
+						List<String> lines = Collections.singletonList(JsonUtils.toPrettyJson(cont));
 
     	    			try {
     	    				//Files.write(conf, lines, StandardCharsets.UTF_8);
@@ -128,15 +129,12 @@ public class CV4_DataConversion {
     	    			}
     				} catch(Exception e) {
     					failed++;
-    		    		//config.Set("config-version", 3);
-    		    		//config.SaveConfig();
-    					e.printStackTrace();
-    					Log.error(Main.plugin, String.format("Failed to convert %s, may require manual update.", String.format("/bags/%s/%s.json", owner, bag)));
+						Log.stackTrace(String.format("Failed to convert %s, may require manual update.", String.format("/bags/%s/%s.json", owner, bag)), e);
     				}
     			}
     		}
-    		Log.info(Main.plugin, String.format("Converted %s Data Files!", converted));
-    		Log.info(Main.plugin, String.format("Failed: %s.", failed));
+    		Log.info(String.format("Converted %s Data Files!", converted));
+    		Log.info(String.format("Failed: %s.", failed));
     	}
 	}
     
@@ -151,7 +149,7 @@ public class CV4_DataConversion {
      *         (an empty list is returned on error)
      */
     static List<String> GetBags(@NotNull String player){
-		Log.debug(Main.plugin, "[DI-21] " + player);
+		Log.debug("[DI-21] " + player);
 		try {
 			List<String> bags = Stream.of(new File(String.format("%s/bags/%s/", Main.plugin.getDataFolder(), player)).listFiles())
 					.filter(file -> !file.isDirectory())

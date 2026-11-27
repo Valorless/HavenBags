@@ -21,7 +21,7 @@ import valorless.havenbags.datamodels.Placeholder;
 import valorless.havenbags.gui.BagGUI;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.utils.Utils;
 
 /**
@@ -31,14 +31,13 @@ import valorless.valorlessutils.utils.Utils;
 @Deprecated
 public class CommandPreview {
 	
-	final static String Name = "§7[§aHaven§bBags§7]§r";
 	static String bagTexture = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNGNiM2FjZGMxMWNhNzQ3YmY3MTBlNTlmNGM4ZTliM2Q5NDlmZGQzNjRjNjg2OTgzMWNhODc4ZjA3NjNkMTc4NyJ9fX0=";
 
 	public static boolean Run(HBCommand command) {
 		
 		ItemStack bagItem = new ItemStack(Material.DIRT);
 		bagTexture = Main.config.GetString("bag.texture");
-		
+
 		if (command.args.length >= 2){ // Player Name
 			List<Placeholder> placeholders = new ArrayList<Placeholder>();
 			String owner = command.args[1];
@@ -186,8 +185,8 @@ public class CommandPreview {
 				gui.openInventory(Bukkit.getPlayer(command.sender.getName()));
 				//HavenBags.activeBags.remove(gui);
 				
-				Log.debug(Main.plugin, "[DI-142] " + "Attempting to preview bag");
-				Log.debug(Main.plugin, "[DI-143] " + String.format("%s previwing bag: %s/%s size: %s", command.sender.getName(), owner, uuid, contSize.size()));
+				Log.debug("[DI-142] " + "Attempting to preview bag");
+				Log.debug("[DI-143] " + String.format("%s previwing bag: %s/%s size: %s", command.sender.getName(), owner, uuid, contSize.size()));
 				//content = 
 			}else {
 				// No uuid
@@ -204,7 +203,7 @@ public class CommandPreview {
 				command.sender.sendMessage(fileString);
 			}
 		}else {
-			command.sender.sendMessage(Name + "§c /havenbags restore <player> <bag-uuid>");
+			command.sender.sendMessage(Lang.get("prefix") + "§c /havenbags restore <player> <bag-uuid>");
 		}
 		return true;
 	}

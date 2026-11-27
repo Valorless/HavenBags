@@ -20,17 +20,17 @@ public class CommandAutoSort {
 				String uuid = HavenBags.getBagUUID(item);
 				if(command.args.length >= 2) {
 					if(command.args[1].equalsIgnoreCase("on") || command.args[1].equalsIgnoreCase("off")) {
-						Boolean value = false;
+						boolean value = false;
 						if(command.args[1].equalsIgnoreCase("on")) value = true;
 						if(command.args[1].equalsIgnoreCase("off")) value = false;
-						Bag data = Database.getBag(uuid, null);
+						Bag data = Database.getBag(uuid);
 						data.setAutoSort(value);
 						HavenBags.updateBagItem(item, player);
 						player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("auto-sort-command").replace("%value%", command.args[1]), player));
 						return true;
 					}
 				}else {
-					Bag data = Database.getBag(uuid, null);
+					Bag data = Database.getBag(uuid);
 					data.setAutoSort(false);
 					HavenBags.updateBagItem(item, player);
 					player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("auto-sort-command").replace("%value%", "off"), player));

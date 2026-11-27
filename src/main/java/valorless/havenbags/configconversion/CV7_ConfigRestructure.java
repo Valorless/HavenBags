@@ -3,7 +3,7 @@ package valorless.havenbags.configconversion;
 import valorless.havenbags.Main;
 import valorless.havenbags.annotations.DoNotCall;
 import valorless.havenbags.annotations.NotNull;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.config.Config;
 
 import java.io.File;
@@ -64,7 +64,7 @@ public class CV7_ConfigRestructure {
 	public static void check(@NotNull Config config) {
 		int current = config.getInt("config-version");
 		if(current < 7) {
-    		Log.warning(Main.plugin, String.format("Old configuration found, updating configs! %s -> 7", current));
+    		Log.warning(String.format("Old configuration found, updating configs! %s -> 7", current));
     		
     		String ver = Main.plugin.getDescription().getVersion();
     		//Log.Debug(plugin, ver);
@@ -89,9 +89,9 @@ public class CV7_ConfigRestructure {
                 String backupName = base + ".backup-" + build + ext;
                 File backup = new File(parent, backupName);
                 Files.copy(original.toPath(), backup.toPath(), StandardCopyOption.REPLACE_EXISTING);
-                Log.info(Main.plugin, "Backed up config to: " + backup.getName());
+                Log.info("Backed up config to: " + backup.getName());
             } catch (IOException ex) {
-                Log.error(Main.plugin, "Failed to backup config before restructure: " + ex.getMessage());
+                Log.error("Failed to backup config before restructure: " + ex.getMessage());
                 return; // Abort restructure if backup fails
             }
     		
@@ -114,7 +114,7 @@ public class CV7_ConfigRestructure {
 			config.set("protect-bags.used", true);
     		
 			config.saveConfig();
-			Log.info(Main.plugin, "Configuration update complete!");
+			Log.info("Configuration update complete!");
     	}
 	}
 }

@@ -19,7 +19,7 @@ import java.lang.reflect.Type;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.EtherealBagSettings;
 import valorless.havenbags.gui.EtherealGUI;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.config.Config;
 import valorless.valorlessutils.json.JsonUtils;
 
@@ -154,7 +154,7 @@ public class EtherealBags {
 	 * the YAML config into in-memory maps, clears any tracked open GUIs, and logs load duration.
 	 */
 	public static void init() {
-		Log.info(Main.plugin, "Loading skin cache..");
+		Log.info("Loading skin cache..");
 		long startTime = System.currentTimeMillis();
 		bags.clear();
 		bagData.clear();
@@ -184,7 +184,7 @@ public class EtherealBags {
 		}
 		long endTime = System.currentTimeMillis();
 		long duration = endTime - startTime;
-		Log.info(Main.plugin, String.format("Loaded %s ethereal bags. %sms", bagData.size(), duration));
+		Log.info(String.format("Loaded %s ethereal bags. %sms", bagData.size(), duration));
 		
 	}
 	
@@ -197,7 +197,7 @@ public class EtherealBags {
 	public static void shutdown() {
 		try {
 			long startTime = System.currentTimeMillis();
-			Log.info(Main.plugin, "Saving ethereal bags..");
+			Log.info("Saving ethereal bags..");
 			
 			// close any open Ethereal GUIs to prevent issues on reload
 			for (EtherealGUI gui : new ArrayList<>(openGUIs)) {
@@ -234,7 +234,7 @@ public class EtherealBags {
 
 			long endTime = System.currentTimeMillis();
 			long duration = endTime - startTime;
-			Log.info(Main.plugin, String.format("Saved %s ethereal bags. %sms", bagData.size(), duration));
+			Log.info(String.format("Saved %s ethereal bags. %sms", bagData.size(), duration));
 		}catch(Exception e) { 
 			e.printStackTrace();
 		}
@@ -284,7 +284,7 @@ public class EtherealBags {
 		
 		// If the bag data already exists, don't overwrite — treat as "already added".
 	    if (bagData.containsKey(id)) {
-	    	Log.debug(Main.plugin, "[EtherealBags][DI-303] Bag data for id " + bagId + " for player " + Bukkit.getOfflinePlayer(uuid).getName() + " already exists.");
+	    	Log.debug("[EtherealBags][DI-303] Bag data for id " + bagId + " for player " + Bukkit.getOfflinePlayer(uuid).getName() + " already exists.");
 	        return false;
 	    }
 		
@@ -331,7 +331,7 @@ public class EtherealBags {
 
 	    // If the bag data already exists, don't overwrite — treat as "already added".
 	    if (bagData.containsKey(id)) {
-	    	Log.debug(Main.plugin, "[EtherealBags][DI-303] Bag data for id " + bagId + " for player " + Bukkit.getOfflinePlayer(uuid).getName() + " already exists.");
+	    	Log.debug("[EtherealBags][DI-303] Bag data for id " + bagId + " for player " + Bukkit.getOfflinePlayer(uuid).getName() + " already exists.");
 	        return false;
 	    }
 
@@ -489,7 +489,7 @@ public class EtherealBags {
 	public static EtherealBagSettings getBagSettings(UUID uuid, String bagId) {
 		String id = uuid.toString() + "-" + bagId;
 		if(!bagSettings.containsKey(id)) {
-			Log.debug(Main.plugin, "[EtherealBags][DI-304] Bag settings for id " + bagId + " for player "
+			Log.debug("[EtherealBags][DI-304] Bag settings for id " + bagId + " for player "
 					+ Bukkit.getOfflinePlayer(uuid).getName() + " do not exist. Creating default settings.");
 			bagSettings.put(id, new EtherealBagSettings());
 		}

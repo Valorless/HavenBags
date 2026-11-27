@@ -1,9 +1,8 @@
 package valorless.havenbags.configconversion;
 
-import valorless.havenbags.Main;
 import valorless.havenbags.annotations.DoNotCall;
 import valorless.havenbags.annotations.NotNull;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.config.Config;
 
 /**
@@ -42,7 +41,7 @@ public class CV5_TokenConfigConversion {
 	@DoNotCall("Internal Use Only")
 	public static void check(@NotNull Config config) {
 		if(config.getInt("config-version") < 5) {
-    		Log.warning(Main.plugin, "Old configuration found, updating configs!");
+    		Log.warning("Old configuration found, updating configs!");
     		config.set("config-version", 5);
     		config.saveConfig();
     		
@@ -60,7 +59,7 @@ public class CV5_TokenConfigConversion {
 				
 				config.saveConfig();
 			}
-			Log.info(Main.plugin, "Configuration update complete!");
+			Log.info("Configuration update complete!");
     	}
 	}
 }

@@ -19,7 +19,7 @@ import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Placeholder;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.config.Config;
 import valorless.valorlessutils.utils.Utils;
 
@@ -34,8 +34,6 @@ import valorless.valorlessutils.utils.Utils;
  * @since 1.27.0
  */
 public class CommandConvertEpicBackpacks {
-	
-	static String prefix = "§7[§aHaven§bBags§7]§r ";
 
 	/**
 	 * Execute the EpicBackpacks -> HavenBags conversion routine.
@@ -47,8 +45,8 @@ public class CommandConvertEpicBackpacks {
 	public static boolean run(HBCommand command) {
 		Config config = new Config(Main.plugin, "epicbackpacks/players.yml");
 		try {
-			Log.info(Main.plugin, "Attempting to convert EpicBackpacks data to HavenBags.");
-			command.sender.sendMessage(prefix + "Attempting to convert EpicBackpacks data to HavenBags.");
+			Log.info("Attempting to convert EpicBackpacks data to HavenBags.");
+			command.sender.sendMessage(Lang.get("prefix") +  "Attempting to convert EpicBackpacks data to HavenBags.");
 			
 			/*
 			Get the data directly from the EpicBackpack's Datafolder/backpacks.
@@ -87,14 +85,13 @@ public class CommandConvertEpicBackpacks {
 			
 			config.saveConfig();
 
-			Log.info(Main.plugin, "Successfully converted EpicBackpacks data to HavenBags.");
-			command.sender.sendMessage(prefix + "§aSuccessfully converted EpicBackpacks data to HavenBags.");
+			Log.info("Successfully converted EpicBackpacks data to HavenBags.");
+			command.sender.sendMessage(Lang.get("prefix") + "§aSuccessfully converted EpicBackpacks data to HavenBags.");
 			command.sender.sendMessage("Players will get their new bag, the next time they log on.");
 			return true;
 		}catch(Exception e) {
-			Log.error(Main.plugin, "Something failed during convertion:");
-			command.sender.sendMessage(prefix + "§cSomething failed during convertion, please check the console.");
-			e.printStackTrace();
+			Log.stackTrace("Something failed during convertion:", e);
+			command.sender.sendMessage(Lang.get("prefix") + "§cSomething failed during convertion, please check the console.");
 			return true;
 		}
 	}

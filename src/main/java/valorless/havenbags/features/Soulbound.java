@@ -18,14 +18,14 @@ import org.bukkit.inventory.ItemStack;
 
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 public class Soulbound implements Listener {
     private final Map<UUID, List<ItemStack>> savedItems = new HashMap<>();
 	
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-230] Registering Soulbound");
-		Bukkit.getServer().getPluginManager().registerEvents(new Soulbound(), Main.plugin);
+		Log.debug("[DI-230] Registering Soulbound");
+        Main.registerListener(new Soulbound());
 	}
 
     @EventHandler

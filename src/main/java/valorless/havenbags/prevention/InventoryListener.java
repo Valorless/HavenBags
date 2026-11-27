@@ -15,19 +15,19 @@ import org.bukkit.inventory.ItemStack;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 public class InventoryListener implements Listener {
 	
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-11] Registering InventoryListener");
-		Bukkit.getServer().getPluginManager().registerEvents(new InventoryListener(), Main.plugin);
+		Log.debug("[DI-11] Registering InventoryListener");
+		Main.registerListener(new InventoryListener());
 	}
 		
 	final private List<InventoryType> allowedContainers = prepareAllowedContainers();
 		
 	List<InventoryType> prepareAllowedContainers() {
-		Log.debug(Main.plugin, "[DI-198] " + "[InventoryListener] Preparing Allowed Containers");
+		Log.debug("[DI-198] " + "[InventoryListener] Preparing Allowed Containers");
 		List<InventoryType> cont = new ArrayList<InventoryType>();
 		cont.add(InventoryType.CRAFTING);
 		cont.add(InventoryType.HOPPER);
@@ -37,27 +37,22 @@ public class InventoryListener implements Listener {
 		for(String container : Main.config.getStringList("allowed-containers")) {
 			cont.add(getInventoryType(container));
 		}
-		Log.debug(Main.plugin, "[DI-199] " + "[InventoryListener] Allowed Containers:");
+		Log.debug("[DI-199] " + "[InventoryListener] Allowed Containers:");
 		for(InventoryType type : cont) {
-			Log.debug(Main.plugin, "- " + type.toString());
+			Log.debug("- " + type.toString());
 		}
-		Log.debug(Main.plugin, "[DI-200] " + "[InventoryListener] To update this list, you have to restart or reload the server, not /bags reload.");
+		Log.debug("[DI-200] " + "[InventoryListener] To update this list, you have to restart or reload the server, not /bags reload.");
 		return cont;
 	}
 
 	@EventHandler
     public void onInventoryClick(final InventoryClickEvent e) {
 		if(e.getRawSlot() == -1 || e.getRawSlot() == 999) return;
-		Log.debug(Main.plugin, "[DI-223] " + "[InventoryListener] Inventory Click");
+		Log.debug("[DI-223] " + "[InventoryListener] Inventory Click");
 		if (e.getHotbarButton() != -1) {
             ItemStack swapItem = e.getWhoClicked().getInventory().getItem(e.getHotbarButton());
             if (swapItem != null && HavenBags.isBag(swapItem)) e.setCancelled(true);
         }
-        /*if(e.getHotbarButton() != -1) {
-        	//Log.Debug(plugin, "" + e.getHotbarButton());
-        	e.setCancelled(true);
-        	return;
-        }*/
 		
 		skulkers(e);
 		containers(e);
@@ -65,7 +60,7 @@ public class InventoryListener implements Listener {
 	
 	void containers(final InventoryClickEvent e) {
         if(e.getInventory().getType() == InventoryType.SHULKER_BOX) return;
-		Log.debug(Main.plugin, "[DI-224] " + "[InventoryListener] Container");
+		Log.debug("[DI-224] " + "[InventoryListener] Container");
 		boolean holdingBag = HavenBags.isBag(e.getCursor());
 		if(e.getClickedInventory() == null) return;
         
@@ -85,21 +80,11 @@ public class InventoryListener implements Listener {
         		return;
         	}
         }
-		/*
-		ItemStack clickedItem = e.getCurrentItem();
-        if(clickedItem == null) return;
-        
-        if(HavenBags.IsBag(clickedItem)) {
-        	// Cancel click event if the inventory type isn't allowed.
-        	if(allowedContainers.contains(e.getInventory().getType()) == false) {
-        		e.setCancelled(true);
-        	}
-        }*/
 	}
 	
 	void skulkers(final InventoryClickEvent e) {
         if(e.getInventory().getType() != InventoryType.SHULKER_BOX) return;
-		Log.debug(Main.plugin, "[DI-225] " + "[InventoryListener] Shulker");
+		Log.debug("[DI-225] " + "[InventoryListener] Shulker");
         if (Main.config.getBool("bags-in-shulkers") == true) return;
 
         boolean holdingBag = HavenBags.isBag(e.getCursor());
@@ -118,14 +103,6 @@ public class InventoryListener implements Listener {
         	e.setCancelled(true);
         	e.getWhoClicked().sendMessage(Lang.get("prefix") + Lang.get("bag-in-shulker-error"));
         }
-        /*
-        ItemStack clickedItem = e.getCurrentItem();
-        if(clickedItem == null) return;
-        
-        if(HavenBags.IsBag(clickedItem)) {
-        	e.getWhoClicked().sendMessage(Lang.Get("prefix") + Lang.Get("bag-in-shulker-error"));
-        	e.setCancelled(true);
-        }*/
 	}
 	
 	@EventHandler
@@ -145,23 +122,6 @@ public class InventoryListener implements Listener {
             	}
         	}
         }
-        /*
-        if (event.getInventory().getType() == InventoryType.CHEST) {
-    		if (Main.config.GetBool("bags-in-bags") == true) return;
-        
-    		// Is this Inventory on the list of bags? If so, return.
-    		if(!HavenBags.BagHashes.Contains(event.getInventory().hashCode())) return;
-    		
-    		if(event.getInventory().getContents().length == 0) return;
-    		
-        	for (ItemStack item : event.getInventory().getContents()) {
-        		if(HavenBags.IsBag(item)) {
-        			ItemStack Return = item.clone();
-        			event.getInventory().remove(item);
-        			HavenBags.ReturnBag(Return, (Player)event.getPlayer());
-            	}
-        	}
-        }*/
     }
 	
 	public InventoryType getInventoryType(String string) {
@@ -170,7 +130,7 @@ public class InventoryListener implements Listener {
 				return type;
 			}
 		}
-		Log.error(Main.plugin, String.format("InventoryType does not contain '%s'.", string));
+		Log.error(String.format("InventoryType does not contain '%s'.", string));
 		return null;
 	}
 	

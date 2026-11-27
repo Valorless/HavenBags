@@ -1,6 +1,5 @@
 package valorless.havenbags.features;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -16,13 +15,13 @@ import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.persistentdatacontainer.PDC;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 public class BagCarryLimit implements Listener {
 	
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-222] Registering BagCarryLimit");
-		Bukkit.getServer().getPluginManager().registerEvents(new BagCarryLimit(), Main.plugin);
+		Log.debug("[DI-222] Registering BagCarryLimit");
+		Main.registerListener(new BagCarryLimit());
 	}
 
 	@EventHandler

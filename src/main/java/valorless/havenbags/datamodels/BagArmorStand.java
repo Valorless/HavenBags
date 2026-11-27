@@ -51,7 +51,7 @@ public class BagArmorStand {
         armorStand.setInvulnerable(true);
         armorStand.setCollidable(false);
 
-        if(Server.VersionHigherOrEqualTo(Version.v1_19)) {
+        if(Server.versionHigherOrEqualTo(Version.v1_19)) {
         	Attribute scaleAttribute = Attribute.valueOf("GENERIC_SCALE");
         	if (scaleAttribute == null) {
         		scaleAttribute = Attribute.valueOf("SCALE");
@@ -130,7 +130,7 @@ public class BagArmorStand {
     private void updateScale() {
         if (armorStand == null || armorStand.isDead()) return;
 
-        if(Server.VersionHigherOrEqualTo(Version.v1_19)) {
+        if(Server.versionHigherOrEqualTo(Version.v1_19)) {
         	Attribute scaleAttribute = Attribute.valueOf("GENERIC_SCALE");
         	if (scaleAttribute == null) {
         		scaleAttribute = Attribute.valueOf("SCALE");
@@ -187,7 +187,7 @@ public class BagArmorStand {
     
     public boolean isHoldingBag() {
     	String back = HavenBags.getBagUUID((!HavenBags.getBagsDataInInventory(trackedPlayer).isEmpty()) ?
-                HavenBags.getBagsDataInInventory(trackedPlayer).get(0).item.clone() : new ItemStack(Material.AIR));
+                HavenBags.getBagsDataInInventory(trackedPlayer).getFirst().item.clone() : new ItemStack(Material.AIR));
     	String hand = HavenBags.getBagUUID(trackedPlayer.getInventory().getItemInMainHand());
     	if (back == null || hand == null) return false;
     	return back.equalsIgnoreCase(hand);

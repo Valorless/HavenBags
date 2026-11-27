@@ -20,17 +20,17 @@ public class CommandRefill {
 				String uuid = HavenBags.getBagUUID(item);
 				if(command.args.length >= 2) {
 					if(command.args[1].equalsIgnoreCase("on") || command.args[1].equalsIgnoreCase("off")) {
-						Boolean value = false;
+						boolean value = false;
 						if(command.args[1].equalsIgnoreCase("on")) value = true;
 						if(command.args[1].equalsIgnoreCase("off")) value = false;
-						Bag data = Database.getBag(uuid, null);
+						Bag data = Database.getBag(uuid);
 						data.setRefill(value);
 						HavenBags.updateBagItem(item, player);
 						player.sendMessage(Lang.get("prefix") + Lang.get("refill-command").replace("%value%", command.args[1]));
 						return true;
 					}
 				}else {
-					Bag data = Database.getBag(uuid, null);
+					Bag data = Database.getBag(uuid);
 					data.setRefill(false);
 					HavenBags.updateBagItem(item, player);
 					player.sendMessage(Lang.get("prefix") + Lang.get("refill-command").replace("%value%", "off"));

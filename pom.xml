@@ -413,10 +413,10 @@
     <scope>provided</scope>
 </dependency>
 <dependency>
-    <groupId>dev.lone</groupId>
-    <artifactId>api-itemsadder</artifactId>
+    <groupId>beer.devs</groupId>
+    <artifactId>itemsadder-api</artifactId>
     <!-- Replace {version} with the latest version -->
-    <version>4.0.10</version>
+    <version>4.0.18-beta-10</version>
     <scope>provided</scope>
 </dependency>
 		<dependency>

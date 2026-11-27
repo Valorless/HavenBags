@@ -6,10 +6,9 @@ import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 
-import valorless.havenbags.Main;
+import valorless.havenbags.Lang;
 import valorless.havenbags.database.EtherealBags;
 import valorless.havenbags.events.BagEtherealCreateEvent;
-import valorless.valorlessutils.logging.Log;
 
 public class CommandGiveEthereal {
 	
@@ -27,19 +26,18 @@ public class CommandGiveEthereal {
 		String id = command.args[4];
 
 		if(target == null) {
-			command.sender.sendMessage("Player not found!");
-			Log.error(Main.plugin, "Player not found!");
+			command.sender.sendMessage(Lang.get("prefix") + "Player not found!");
 			return true;
 		}
 		
 		if(EtherealBags.addBag(target.getUniqueId(), id, size)){
-			command.sender.sendMessage("Gave " + target.getName() + " an ethereal bag with ID " + id);
+			command.sender.sendMessage(Lang.get("prefix") + "Gave " + target.getName() + " an ethereal bag with ID " + id);
 			Bukkit.getPluginManager().callEvent(
 		    		new BagEtherealCreateEvent(target, command.sender, id,
 		    				EtherealBags.formatBagId(target.getUniqueId(), id), EtherealBags.getBagSettings(target.getUniqueId(), id))
 			);
 		}else {
-			command.sender.sendMessage("An ethereal bag with ID " + id + " already exists for " + target.getName());
+			command.sender.sendMessage(Lang.get("prefix") + "An ethereal bag with ID " + id + " already exists for " + target.getName());
 		}
 
 		return true;

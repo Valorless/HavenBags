@@ -23,7 +23,7 @@ import valorless.havenbags.Database;
 import valorless.havenbags.Main;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.json.JsonUtils;
 
 public class MySQL {
@@ -57,10 +57,10 @@ public class MySQL {
 
 		try {
 			connect();
-			Log.info(Main.plugin,"Connected to MySQL!");
+			Log.info("Connected to MySQL!");
 			createTables();
 		} catch (SQLException e) {
-			Log.error(Main.plugin,"Could not connect to MySQL!");
+			Log.error("Could not connect to MySQL!");
 			e.printStackTrace();
 			Bukkit.getPluginManager().disablePlugin(Main.plugin);
 		}
@@ -78,7 +78,7 @@ public class MySQL {
 	public void disconnect() throws SQLException {
 		if (connection != null && !connection.isClosed()) {
 			connection.close();
-			Log.info(Main.plugin,"Disconnected from MySQL!");
+			Log.info("Disconnected from MySQL!");
 		}
 	}
 
@@ -205,7 +205,7 @@ public class MySQL {
     }
 
 	public void saveBag(Bag data) {
-		Log.debug(Main.plugin, "[DI-233] [MYSQL] " + "Attempting to write bag " + data.getOwner() + "/" + data.getUuid() + " onto database");
+		Log.debug("[DI-233] [MYSQL] " + "Attempting to write bag " + data.getOwner() + "/" + data.getUuid() + " onto database");
 		String sql = "INSERT INTO bags (uuid, owner, creator, size, texture, custommodeldata, " +
 				"itemmodel, trusted, auto_pickup, weight, weight_max, content, open, extra) " +
 				"VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
@@ -313,7 +313,7 @@ public class MySQL {
 	        }
 	        stmt.executeUpdate();
 	    } catch (PacketTooBigException e) {
-	    	Log.error(Main.plugin, "Failed to save bags: PacketTooBigException. Too much data is being sent at once, consider lowering the 'mysql.max_chunk_size' in config.yml.");
+	    	Log.error("Failed to save bags: PacketTooBigException. Too much data is being sent at once, consider lowering the 'mysql.max_chunk_size' in config.yml.");
 	    	e.printStackTrace();
 	    } catch (SQLException e) {
 	        e.printStackTrace();
@@ -321,7 +321,7 @@ public class MySQL {
 	}
 
 	public Bag loadBag(String uuid) {
-		Log.debug(Main.plugin, "[DI-234] " + "Attempting to load bag "  + uuid + ".");
+		Log.debug("[DI-234] " + "Attempting to load bag "  + uuid + ".");
 		String sql = "SELECT * FROM bags WHERE uuid = ?";
 
 		try {
@@ -444,15 +444,15 @@ public class MySQL {
 				items.add(null); 
 				continue;
 			}
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_4)) {
+			if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
 				try {
 					item = JsonUtils.fromJson(
 							FoodComponentFixer.fixFoodJson(entry)
 							);
 				}catch(Exception E) {
-					Log.error(Main.plugin, uuid);
-					Log.error(Main.plugin, entry);
-					Log.info(Main.plugin, FoodComponentFixer.fixFoodJson(entry));
+					Log.error(uuid);
+					Log.error(entry);
+					Log.info(FoodComponentFixer.fixFoodJson(entry));
 					E.printStackTrace();
 				}
 			}else {

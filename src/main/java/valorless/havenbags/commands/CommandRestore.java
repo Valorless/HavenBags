@@ -20,17 +20,16 @@ import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.Database;
 import valorless.havenbags.CommandListener;
 import valorless.havenbags.utils.HeadCreator;
-import valorless.valorlessutils.ValorlessUtils.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.utils.Utils;
 
 /**
- * @Deprecated To be removed due to the addition of {@link valorless.havenbags.gui.AdminGUI valorless.havenbags.AdminGUI},
+ * @deprecated To be removed due to the addition of {@link valorless.havenbags.gui.AdminGUI valorless.havenbags.AdminGUI},
  * and the additional of multiple database types.
  */
 @Deprecated
 public class CommandRestore {
 	
-	final static String Name = "§7[§aHaven§bBags§7]§r";
 	static String bagTexture = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNGNiM2FjZGMxMWNhNzQ3YmY3MTBlNTlmNGM4ZTliM2Q5NDlmZGQzNjRjNjg2OTgzMWNhODc4ZjA3NjNkMTc4NyJ9fX0=";
 
 	public static boolean Run(HBCommand command) {
@@ -60,7 +59,7 @@ public class CommandRestore {
 				String uuid = command.args[2];
 				String path = String.format("%s/bags/%s/%s.yml", Main.plugin.getDataFolder(), owner, uuid);
 				File bagData;
-				Bag bag = Database.getBag(uuid, null);
+				Bag bag = Database.getBag(uuid);
 				try {
 					bagData = new File(path);
 				} catch(Exception e) {
@@ -72,9 +71,7 @@ public class CommandRestore {
 					command.sender.sendMessage(Lang.get("prefix") + Lang.get("bag-not-found"));
 					return true;
 				}
-				List<ItemStack> contSize = new ArrayList<ItemStack>();
-				//contSize = JsonUtils.fromJson(content);
-				contSize = bag.getContent();
+				List<ItemStack> contSize = bag.getContent();
 				if(Main.config.GetString("bag-type").equalsIgnoreCase("HEAD")){
 					if(Main.config.GetBool("bag-textures.enabled")) {
 						for(int s = 9; s <= 54; s += 9) {
@@ -129,7 +126,7 @@ public class CommandRestore {
 
 				int a = 0;
 					List<String> items = new ArrayList<String>();
-					List<ItemStack> Content = new ArrayList<ItemStack>();
+					List<ItemStack> Content = new ArrayList<>();
 					for(int i = 0; i < Content.size(); i++) {
 			    		if(Content.get(i) != null) {
 			    			List<Placeholder> itemph = new ArrayList<Placeholder>();
@@ -142,7 +139,7 @@ public class CommandRestore {
 		    						items.add(Lang.parse(Lang.get("bag-content-item"), itemph, player));
 		    					}
 			    			}else {
-		    	    			itemph.add(new Placeholder("%item%", Main.translator.Translate(Content.get(i).getType().getTranslationKey())));
+		    	    			itemph.add(new Placeholder("%item%", Main.translator.translate(Content.get(i).getType().getTranslationKey())));
 		    	    			itemph.add(new Placeholder("%amount%", Content.get(i).getAmount()));
 		    	    			if(Content.get(i).getAmount() != 1) {
 		        					items.add(Lang.parse(Lang.get("bag-content-item-amount"), itemph, player));
@@ -192,7 +189,7 @@ public class CommandRestore {
 
 				bagItem.setItemMeta(bagMeta);
 				Bukkit.getPlayer(command.sender.getName()).getInventory().addItem(bagItem);
-				Log.Debug(Main.plugin, "[DI-144] " + String.format("%s restored bag: %s/%s size: %s", command.sender.getName(), owner, uuid, contSize.size()));
+				Log.debug("[DI-144] " + String.format("%s restored bag: %s/%s size: %s", command.sender.getName(), owner, uuid, contSize.size()));
 				//content = 
 			}else {
 				// No uuid
@@ -209,7 +206,7 @@ public class CommandRestore {
 				command.sender.sendMessage(fileString);
 			}
 		}else {
-			command.sender.sendMessage(Name + "§c /havenbags restore <player> <bag-uuid>");
+			command.sender.sendMessage(Lang.get("prefix") + "§c /havenbags restore <player> <bag-uuid>");
 		}
 		return true;
 	}
