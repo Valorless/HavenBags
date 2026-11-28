@@ -11,7 +11,7 @@
         <url>http://127.0.0.1/dummy</url> 
     </scm>
     <build>
-        <finalName>${project.artifactId}-${project.version}.${buildNumber}</finalName>
+        <finalName>${project.artifactId}-${project.version}.${buildNumber}-depend</finalName>
         <plugins>
             <plugin>
                 <version>3.11.0</version>
@@ -146,7 +146,7 @@
                     <configuration>
                         <shadedArtifactAttached>true</shadedArtifactAttached>
                         <createDependencyReducedPom>false</createDependencyReducedPom>
-                        <outputFile>${project.build.directory}/${project.build.finalName}-standalone.jar</outputFile>
+                        <outputFile>${project.build.directory}/${project.artifactId}-${project.version}.${buildNumber}.jar</outputFile>
                         <!-- Replace plugin.yml with the standalone variant (no depend: ValorlessUtils) -->
                         <filters>
                             <filter>
