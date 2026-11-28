@@ -82,7 +82,7 @@ public final class Main extends JavaPlugin implements Listener {
 	public void onLoad() {
 		plugin = this;
 
-		if(!getDescription().getVersion().contains("-standalone")) {
+		if(getDescription().getVersion().contains("-depend")) {
 			// Check if a correct version of ValorlessUtils is in use, otherwise don't run the rest of the code.
 			if (!valorlessUtils()) return;
 		}else{
@@ -138,7 +138,7 @@ public final class Main extends JavaPlugin implements Listener {
 	@SuppressWarnings("removal")
 	@Override
     public void onEnable() {
-		if(getDescription().getVersion().contains("-standalone")) {
+		if(!getDescription().getVersion().contains("-depend")) {
 			standalone = true;
 			Standalone.onEnable(this);
 		}
@@ -203,7 +203,7 @@ public final class Main extends JavaPlugin implements Listener {
 				newVersion = version;
 				String update = version.replace(".", "");
 				newupdate = Integer.parseInt(update);
-				String current = getDescription().getVersion().replace(".", "").replace("-standalone", "");
+				String current = getDescription().getVersion().replace(".", "").replace("-depend", "");
 				int v = Integer.parseInt(current);
 				
 				if (v < newupdate) {

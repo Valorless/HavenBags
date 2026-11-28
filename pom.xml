@@ -63,7 +63,7 @@
                     <replacements>
                         <replacement>
                             <token>version-number</token>
-                            <value>${project.version}.${buildNumber}</value>
+                            <value>${project.version}.${buildNumber}-depend</value>
                         </replacement>
                     </replacements>
                 </configuration>

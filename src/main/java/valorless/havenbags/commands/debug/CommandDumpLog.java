@@ -1,10 +1,12 @@
 package valorless.havenbags.commands.debug;
 
 import org.bukkit.Bukkit;
+import org.bukkit.command.ConsoleCommandSender;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.debug.MclogsClient;
+import valorless.havenbags.logging.Log;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -15,7 +17,10 @@ public class CommandDumpLog {
 	private static final int MAX_LINES = 25_000;
 
 	public static boolean run(HBCommand command) {
-		command.sender.sendMessage(Lang.get("prefix") + "Uploading log...");
+		if(command.sender instanceof ConsoleCommandSender) {
+			Log.info(Lang.get("prefix") + "Uploading log...");
+		}
+		else command.sender.sendMessage(Lang.get("prefix") + "Uploading log...");
 
 		Main.runAsyncTask(() -> {
 			try {
@@ -30,15 +35,29 @@ public class CommandDumpLog {
 				MclogsClient.upload(content, Main.plugin.getName()).whenComplete((json, err) ->
 						Main.runTask(() -> {
 							if (err != null) {
-								command.sender.sendMessage(Lang.get("prefix") + "Upload failed: " + err.getMessage());
+								if(command.sender instanceof ConsoleCommandSender) {
+									Log.info(Lang.get("prefix") + "Upload failed: " + err.getMessage());
+								}
+								else command.sender.sendMessage(Lang.get("prefix") + "Upload failed: " + err.getMessage());
 							} else if (!json.get("success").getAsBoolean()) {
-								command.sender.sendMessage(Lang.get("prefix") + "mclo.gs error: " + json.get("error").getAsString());
+								if(command.sender instanceof ConsoleCommandSender) {
+									Log.info(Lang.get("prefix") + "mclo.gs error: " + json.get("error").getAsString());
+								}
+								else command.sender.sendMessage(Lang.get("prefix") + "mclo.gs error: " + json.get("error").getAsString());
 							} else {
-								command.sender.sendMessage(Lang.get("prefix") + json.get("url").getAsString());
+								if(command.sender instanceof ConsoleCommandSender) {
+									Log.info(Lang.get("prefix") + json.get("url").getAsString());
+								}
+								else command.sender.sendMessage(Lang.get("prefix") + json.get("url").getAsString());
 							}
 						}));
 			} catch (Exception e) {
-				Main.runTask(() -> command.sender.sendMessage(Lang.get("prefix") + "Could not read log: " + e.getMessage()));
+				Main.runTask(() -> {
+					if(command.sender instanceof ConsoleCommandSender) {
+						Log.info(Lang.get("prefix") + "Could not read log: " + e.getMessage());
+					}
+					else command.sender.sendMessage(Lang.get("prefix") + "Could not read log: " + e.getMessage());
+				});
 			}
 		});
 		return true;
