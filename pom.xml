@@ -316,7 +316,7 @@
             <groupId>com.github.Valorless</groupId>
             <artifactId>ValorlessUtils</artifactId>
             <!--<version>84d5a61370</version>-->
-            <version>b215d7d60e</version>
+            <version>4da6a142d4</version>
             <scope>compile</scope>
         </dependency>
         <dependency>
