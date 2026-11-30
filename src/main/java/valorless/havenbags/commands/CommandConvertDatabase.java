@@ -21,11 +21,7 @@ public class CommandConvertDatabase {
 			}
 			
 			Database.changeDatabase(type);
-			Bukkit.getScheduler().scheduleSyncDelayedTask(Main.plugin, new Runnable() {
-        		public void run() {
-        			Database.saveData(false, true);
-        		}
-    		}, 1);
+			Main.scheduleSyncDelayedTask(() -> Database.saveData(false, true), 1);
 			
 			Main.config.set("save-type", type.toString().toLowerCase());
 			Main.config.saveConfig();

@@ -32,12 +32,7 @@ public class AutoSorter {
 		List<ItemStack> sorted = sortInventory(data.getContent());
 		OfflinePlayer owner = Bukkit.getOfflinePlayer(UUID.fromString(data.getOwner()));
 		
-		Bukkit.getServer().getScheduler().scheduleSyncDelayedTask(Main.plugin, new Runnable(){
-            @Override
-            public void run(){
-            	HavenBags.updateBagItem(bag, owner);
-            }
-        }, 1L);
+		Main.scheduleSyncDelayedTask(() -> HavenBags.updateBagItem(bag, owner), 1L);
 	}
 
 	public static List<ItemStack> sortInventory(List<ItemStack> content) {

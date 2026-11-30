@@ -9,13 +9,13 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import org.bukkit.scheduler.BukkitTask;
 import valorless.annotations.Internal;
 import valorless.havenbags.annotations.DoNotCall;
 import valorless.havenbags.annotations.NotNull;
@@ -28,6 +28,7 @@ import valorless.havenbags.enums.BagState;
 import valorless.havenbags.enums.DatabaseType;
 import valorless.havenbags.events.BagCreateEvent;
 import valorless.havenbags.events.BagDeleteEvent;
+import valorless.havenbags.events.HavenEvents;
 import valorless.havenbags.gui.BagGUI;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
@@ -83,9 +84,9 @@ public class Database {
 
 	private static DatabaseType databaseType = DatabaseType.SQLITE;
 	private static MySQL mysql;
-	static SQLite sqlite;
+	private static SQLite sqlite;
 
-	static BukkitRunnable autosave;
+	static BukkitTask autosave;
 
 	/**
 	 * Determines how a bag retrieval or update should be treated at the call site.
@@ -97,6 +98,13 @@ public class Database {
 	 */
 	public enum UpdateSource { NULL, PLAYER }
 
+	/**
+	 * In-memory map of all loaded bags, keyed by UUID.
+	 *
+	 * <p>Populated by {@link #loadData()} on plugin enable and by the various
+	 * bag creation methods. Marked {@link Internal} — external code should not
+	 * manipulate this map directly; use the provided API methods instead.</p>
+	 */
 	private static HashMap<UUID, Bag> data = new HashMap<>();
 
 	/**
@@ -157,21 +165,12 @@ public class Database {
 		else if(getDatabaseType() == DatabaseType.SQLITE) {
 			sqlite = new SQLite();
 		}
-
-		interval = Main.config.getInt("auto-save.interval")*20;
 		loadData();
 
 		if(getDatabaseType() == DatabaseType.MYSQLPLUS) return;
 
-		autosave = new BukkitRunnable() {
-			@Override
-			public void run() {
-				saveData(false);
-			}
-		};
-
-		autosave.runTaskTimer(Main.plugin, interval, interval);
-		//Log.info(Main.plugin, "Loaded bags: " + data.size());
+		interval = Main.config.getInt("auto-save.interval")*20;
+		autosave = Main.runTaskTimer(() -> saveData(false), interval, interval);
 	}
 
 	/**
@@ -231,14 +230,7 @@ public class Database {
 
 		setDatabaseType(type);
 		autosave.cancel();
-		autosave = new BukkitRunnable() {
-			@Override
-			public void run() {
-				saveData(false);
-			}
-		};
-
-		autosave.runTaskTimer(Main.plugin, interval, interval);
+		autosave = Main.runTaskTimer(() -> saveData(false), interval, interval);
 
 		if(type == DatabaseType.MYSQL || type == DatabaseType.MYSQLPLUS) {
 			setMysql(new MySQL());
@@ -304,7 +296,6 @@ public class Database {
 		if("null".equalsIgnoreCase(uuid)) {
 			return false;
 		}
-
 		try {
 			UUID.fromString(uuid);
 		}catch(IllegalArgumentException e) {
@@ -454,12 +445,7 @@ public class Database {
 
 			if(Main.config.getBool("capacity-based-textures.enabled")) {
 				bag.setTexture(HavenBags.capacityTexture(bagItem, content));
-				Bukkit.getServer().getScheduler().scheduleSyncDelayedTask(Main.plugin, new Runnable(){
-					@Override
-					public void run(){
-						HavenBags.updateBagItem(bagItem, bag.getViewer());
-					}
-				}, 1L);
+				Main.scheduleSyncDelayedTask(() -> HavenBags.updateBagItem(bagItem, bag.getViewer()), 1L);
 
 			}
 		}catch(Exception e) {
@@ -543,7 +529,7 @@ public class Database {
 			});
 		}
 		Log.debug("[DI-30] " + "New bag data created: " + owner + "/" + uuid);
-		Bukkit.getPluginManager().callEvent(new BagCreateEvent(creator, bag, dat));
+		HavenEvents.callEvent(new BagCreateEvent(creator, bag, dat));
 		return dat;
 	}
 
@@ -564,7 +550,7 @@ public class Database {
 		}
 		Log.debug("[Database] " + "New bag data created: " + dat.getOwner() + "/" + dat.getUuid());
 		Player creator = Bukkit.getPlayer(UUID.fromString(dat.getCreator()));
-		Bukkit.getPluginManager().callEvent(new BagCreateEvent(creator, null, dat));
+		HavenEvents.callEvent(new BagCreateEvent(creator, null, dat));
 		return dat;
 	}
 
@@ -588,7 +574,6 @@ public class Database {
 					List<String> bags = Files.getBags(owner);
 					for(String bag : bags) {
 						String path = String.format("%s/bags/%s/%s.yml", Main.plugin.getDataFolder(), owner, bag);
-
 						File bagData;
 						try {
 							bagData = new File(path);
@@ -596,9 +581,7 @@ public class Database {
 							e.printStackTrace();
 							continue;
 						}
-						if(!bagData.exists()) {
-							continue;
-						}
+						if(!bagData.exists()) continue;
 						try {
 							Bag dat = Files.loadBag(owner, bag);
 							data.put(UUID.fromString(dat.getUuid()), dat);
@@ -668,9 +651,8 @@ public class Database {
 			changedBags.remove(uuid); // Double remove to be sure
 		}
 
-		if(toSave.isEmpty()) {
-			return;
-		}
+		if(toSave.isEmpty()) return;
+
 		if(Main.config.getBool("auto-save.message") || shutdown) Log.info("Saving bags..");
 		for(Bag bag : toSave) {
 			String uuid = bag.getUuid();
@@ -697,39 +679,33 @@ public class Database {
 			}
 		}
 
-		if(getDatabaseType() == DatabaseType.MYSQL) {
-			Log.debug("[Database][MYSQL] " + "Attempting to write bags onto database");
-			if(shutdown || conversion != null) {
-				for(List<Bag> chunk : mysql.chunkify(toSave, mysql.getMaxChunkSize())) {
-					getMysql().saveBags(chunk);
+		switch (getDatabaseType()) {
+			case MYSQL -> {
+				Log.debug("[Database][MYSQL] " + "Attempting to write bags onto database");
+				if(shutdown || conversion != null) {
+					mysql.chunkify(toSave, mysql.getMaxChunkSize())
+							.forEach(chunk -> getMysql().saveBags(chunk));
+				}else {
+					Main.runAsyncTask(() -> mysql.chunkify(toSave, mysql.getMaxChunkSize())
+							.forEach(chunk -> getMysql().saveBags(chunk)));
 				}
-			}else {
-				Main.runAsyncTask(() -> {
-					for(List<Bag> chunk : mysql.chunkify(toSave, mysql.getMaxChunkSize())) {
-						getMysql().saveBags(chunk);
-					}
-				});
+			}
+			case MYSQLPLUS -> {
+				Log.debug("[Database][MYSQLPLUS] " + "Attempting to write bags onto database");
+				if(shutdown || conversion != null) {
+					mysql.chunkify(toSave, mysql.getMaxChunkSize())
+							.forEach(chunk -> getMysql().saveBags(chunk));
+				}else {
+					Main.runAsyncTask(() -> mysql.chunkify(toSave, mysql.getMaxChunkSize())
+							.forEach(chunk -> getMysql().saveBags(chunk)));
+				}
 			}
 		}
-		else if(getDatabaseType() == DatabaseType.MYSQLPLUS) {
-			Log.debug("[Database][MYSQLPLUS] " + "Attempting to write bags onto database");
-			if(shutdown || conversion != null) {
-				for(List<Bag> chunk : mysql.chunkify(toSave, mysql.getMaxChunkSize())) {
-					getMysql().saveBags(chunk);
-				}
-			}else {
-				Main.runAsyncTask(() -> {
-					for(List<Bag> chunk : mysql.chunkify(toSave, mysql.getMaxChunkSize())) {
-						getMysql().saveBags(chunk);
-					}
-				});
-			}
-		}
-
 
 		long endTime = System.currentTimeMillis();
 		long duration = endTime - startTime;
-		if(Main.config.getBool("auto-save.message") || shutdown) Log.info(String.format("Saved %s bags. %sms", toSave.size(), duration));
+		if(Main.config.getBool("auto-save.message") || shutdown)
+			Log.info(String.format("Saved %s bags. %sms", toSave.size(), duration));
 	}
 
 	/**
@@ -778,11 +754,8 @@ public class Database {
 				case MYSQL ,MYSQLPLUS -> getMysql().deleteBag(uuid);
 			}
 
-			if(player != null && player.length > 0) {
-				Bukkit.getPluginManager().callEvent(new BagDeleteEvent(player[0], bag.clone()));
-			}else {
-				Bukkit.getPluginManager().callEvent(new BagDeleteEvent(null, bag.clone()));
-			}
+			HavenEvents.callEvent(new BagDeleteEvent(player != null && player.length > 0 ?
+					player[0] : null, bag.clone()));
 			removeBag(uuid);
 			changedBags.remove(UUID.fromString(uuid));
 			Log.info(String.format("Deleted data for %s.", uuid));
@@ -855,9 +828,7 @@ public class Database {
 	 */
 	public static boolean isBagOpen(@NotNull String uuid, ItemStack bagItem) {
 		Bag bag = getbag(uuid);
-		if(bag != null) {
-			return bag.isOpen();
-		}
+		if(bag != null) return bag.isOpen();
 		Log.error(String.format("Failed to check if bag '%s' is open, this bag was not found.", uuid));
 		if(bagItem != null) bagItem.setAmount(0);
 		return false;
@@ -874,9 +845,7 @@ public class Database {
 	public static boolean isBagOpen(ItemStack bagItem) {
 		if(BagState.getState(bagItem) != BagState.USED) return false;
 		String uuid = HavenBags.getBagUUID(bagItem);
-		if("null".equalsIgnoreCase(uuid)) {
-			return false;
-		}
+		if("null".equalsIgnoreCase(uuid)) return false;
 
 		try {
 			UUID.fromString(uuid);
@@ -884,9 +853,7 @@ public class Database {
 			return false;
 		}
 		Bag bag = getbag(uuid);
-		if(bag != null) {
-			return bag.isOpen();
-		}
+		if(bag != null) return bag.isOpen();
 		return false;
 	}
 
@@ -901,9 +868,8 @@ public class Database {
 	public static Player bagOpenBy(@NotNull String uuid, ItemStack bagItem) {
 		Bag bag = getbag(uuid);
 		if(bag != null) {
-			if(isBagOpen(uuid, bagItem)) {
-				return bag.getViewer();
-			}else return null;
+			if(isBagOpen(uuid, bagItem)) return bag.getViewer();
+			else return null;
 		}
 		Log.error(String.format("Failed to check if bag '%s' is open, this bag was not found.", uuid));
 		if(bagItem != null) bagItem.setAmount(0);
@@ -1134,13 +1100,7 @@ public class Database {
 	 */
 	@DoNotCall("This method is used internally to reset the tooltip-styles of all bags to the value in config.yml. It should not be called outside of HavenBags.")
 	public static void resetTooltipStyles() {
-		data.values().forEach(bag -> {
-			if(Server.versionHigherOrEqualTo(Version.v1_21_3)) {
-				bag.setTooltipStyle(Main.config.getString("bag.tooltip-style"));
-			}else {
-				bag.setTooltipStyle(null);
-			}
-		});
+		data.values().forEach(bag -> bag.setTooltipStyle(Main.config.getString("bag.tooltip-style")));
 		// Forcefully save all changes
 		saveData(true);
 	}

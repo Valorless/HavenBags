@@ -126,7 +126,7 @@ public final class Main extends JavaPlugin implements Listener {
 		int build = Integer.parseInt(split[3]);
 		
 		if(build < requiresBuild) {
-			Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, () -> {
+			scheduleSyncDelayedTask(() -> {
 				Log.error(String.format("HavenBags requires ValorlessUtils build %s or newer, found %s. (%s)", requiresBuild, build, ver));
 				Log.error("https://www.spigotmc.org/resources/valorlessutils.109586/");
 				Bukkit.getPluginManager().disablePlugin(plugin);
@@ -136,7 +136,6 @@ public final class Main extends JavaPlugin implements Listener {
 		else return true;
 	}
 	
-	@SuppressWarnings("removal")
 	@Override
     public void onEnable() {
 		if(standalone) {
@@ -156,11 +155,10 @@ public final class Main extends JavaPlugin implements Listener {
 		}
 		new NexoHook();
 		new OraxenHook();
-		ChestSortHook.hook();
 		PvPManagerHook.hook();
-		if(ProtocolLibHook.hook()) {
-			//WeightTooltipProtocollib.registerTooltipListener(this);
-		}
+		//if(ProtocolLibHook.hook()) {
+		//	WeightTooltipProtocollib.registerTooltipListener(this);
+		//}
 
 		EssentialsHook.hook();
 		try {
@@ -197,26 +195,7 @@ public final class Main extends JavaPlugin implements Listener {
 		registerListeners();
 		registerCommands(commands, new CommandListener(), new TabCompletion());
 
-		if(config.getBool("check-updates") == true) {
-			Log.info("Checking for updates..");
-			new UpdateChecker(this, 110420).getVersion(version -> {
-				newVersion = version;
-				String update = version.replace(".", "");
-				newupdate = Integer.parseInt(update);
-				String current = getDescription().getVersion().replace(".", "").replace("-depend", "");
-				int v = Integer.parseInt(current);
-				
-				if (v < newupdate) {
-						Log.warning(String.format("An update has been found! (v%s, you are on v%s) \n", version, getDescription().getVersion()) +
-							"This could be bug fixes or additional features.\n" + 
-							"Please update HavenBags at https://www.spigotmc.org/resources/110420/");
-					
-					uptodate = false;
-				}else {
-					Log.info("Up to date.");
-				}
-			});
-		}
+		checkUpdates();
 		
 		// All you have to do is adding the following two lines in your onEnable method.
         // You can find the plugin ids of your plugins on the page https://bstats.org/what-is-my-plugin-id
@@ -283,6 +262,29 @@ public final class Main extends JavaPlugin implements Listener {
     		}
     	}
     }
+
+	void checkUpdates(){
+		if(config.getBool("check-updates") == true) {
+			Log.info("Checking for updates..");
+			new UpdateChecker(this, 110420).getVersion(version -> {
+				newVersion = version;
+				String update = version.replace(".", "");
+				newupdate = Integer.parseInt(update);
+				String current = getDescription().getVersion().replace(".", "").replace("-depend", "");
+				int v = Integer.parseInt(current);
+
+				if (v < newupdate) {
+					Log.warning(String.format("An update has been found! (v%s, you are on v%s) \n", version, getDescription().getVersion()) +
+							"This could be bug fixes or additional features.\n" +
+							"Please update HavenBags at https://www.spigotmc.org/resources/110420/");
+
+					uptodate = false;
+				}else {
+					Log.info("Up to date.");
+				}
+			});
+		}
+	}
     
 	void registerListeners() {
 		EventListener.init();
@@ -320,7 +322,7 @@ public final class Main extends JavaPlugin implements Listener {
 
 	@EventHandler
 	public void updateNotification(PlayerJoinEvent e) {
-		Bukkit.getScheduler().scheduleSyncDelayedTask(this, () -> {
+		scheduleSyncDelayedTask(() -> {
 			if (config.getBool("check-updates") && e.getPlayer().isOp() && !uptodate) {
 				e.getPlayer().sendMessage(Lang.parse(
 						String.format("&7[&aHaven&bBags&7] &fAn update has been found.\n" +
@@ -607,6 +609,22 @@ public final class Main extends JavaPlugin implements Listener {
 		} catch (Exception e) {
 			Log.error( "Failed to run async task later: " + e.getMessage());
 			return null;
+		}
+	}
+
+	/**
+	 * Schedules a synchronous delayed task to run after a specified delay.
+	 *
+	 * @param task  the task to run
+	 * @param delay the delay in ticks before the task is executed
+	 * @return the task ID of the scheduled task, or -1 if scheduling failed
+	 */
+	public static int scheduleSyncDelayedTask(Runnable task, long delay) {
+		try {
+			return Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, task, delay);
+		} catch (Exception e) {
+			Log.error( "Failed to schedule sync delayed task: " + e.getMessage());
+			return -1;
 		}
 	}
 

@@ -32,6 +32,7 @@ import valorless.havenbags.datamodels.Sound;
 import valorless.havenbags.enums.DatabaseType;
 import valorless.havenbags.events.BagCloseEvent;
 import valorless.havenbags.events.BagOpenEvent;
+import valorless.havenbags.events.HavenEvents;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.utils.Utils;
@@ -43,13 +44,11 @@ import valorless.valorlessutils.utils.Utils;
  */
 public class BagGUI implements Listener {
 	public JavaPlugin plugin;
-	String Name = "§7[§aHaven§bBags§7]§r";
 	private Inventory inv;
 	public ItemStack bagItem;
 	public final String uuid;
 	public ItemMeta bagMeta;
 	public List<ItemStack> content;
-	//public static Config config;
 	public Player player;
 	public String bagOwner;
 	String bag = "";
@@ -153,23 +152,22 @@ public class BagGUI implements Listener {
 		    			this.cancel();
 		    			return;
 		    		}
-		    		
-		    		initializeItems();
+
+					if(!initializeItems()){
+						this.cancel();
+						return;
+					}
 		    	
 					openInventory(player);
-					Bukkit.getPluginManager().callEvent(new BagOpenEvent(inv, player, bagItem, Database.getBag(uuid)));
+					HavenEvents.callEvent(new BagOpenEvent(inv, player, bagItem, Database.getBag(uuid)));
 					this.cancel();
 		    	}
 		    }
 		};
 
 		task.runTaskTimer(Main.plugin, 1, 1);
-		
-    	
         
         //LoadContent();
-        
-        //if(!this.preview) HavenBags.BagHashes.add(inv.hashCode());
     }
     
     void checkInstances() {
@@ -180,29 +178,22 @@ public class BagGUI implements Listener {
     			thisUUID.add(openBag.getGui());
     		}
     	}
-    	//Log.Debug(plugin, "" + thisUUID.size());
     	if(thisUUID.size() > 1) {
     		Log.warning("Multiple instances of the same bag is opened by: " + thisUUID.get(0).player.getName() + " & " + thisUUID.get(1).player.getName());
     		Log.warning("They might be trying to dupe items. Forcing their bags to close.");
     		for (BagGUI openBag : thisUUID) {
-    			//openBag.player.closeInventory();
     			openBag.close(true);
         	}
     		close(true);
-    		//player.closeInventory();
     	}
     }
     
-	public void initializeItems() {
+	public boolean initializeItems() {
 		try {
 			Log.debug("[BagGUI] " + "Attempting to initialize bag items");
     		for(int i = 0; i < content.size(); i++) {
     			inv.setItem(i, content.get(i));
     		}
-    		//if(Main.weight.GetBool("enabled")) {
-    		//	inv.setContents(HavenBags.ShowWeight(inv.getContents()));
-    		//	player.getInventory().setContents(HavenBags.ShowWeight(player.getInventory().getContents()));
-    		//}
 		} catch (Exception e) {
 			if(e.toString().contains("because \"this.content\" is null")) {
 				ConsoleCommandSender console = Bukkit.getServer().getConsoleSender();
@@ -226,21 +217,17 @@ public class BagGUI implements Listener {
 				throw(new NullPointerException(""));
 			} else {
 				e.printStackTrace();
+				return false;
 			}
 		}
+		return true;
     }
 	
 	List<ItemStack> loadContent() {
 		Log.debug("[BagGUI] " + "Attempting to load bag content");
 
     	String uuid = PDC.getString(this.bagItem, "uuid");
-    	String owner = PDC.getString(this.bagItem, "owner");
-		if(!Objects.equals(owner, "ownerless")) {
-			owner = bagOwner;
-    	}
-				
-		//return HavenBags.LoadBagContentFromServer(uuid, owner, player);
-		
+
 		if(Database.getDatabaseType() == DatabaseType.MYSQLPLUS) {
 			Bag data = Database.getMysql().loadBag(uuid);
 			if(data.isOpen()) return null;
@@ -285,7 +272,7 @@ public class BagGUI implements Listener {
         //Log.Debug(plugin, "clicked: " + e.getCurrentItem());
         //Log.Debug(plugin, "cursor: " + e.getCursor());
         
-      //Check Weight When cursor isnt air, clicked item is null. Therefore we run this before the null check.
+        //Check Weight When cursor isnt air, clicked item is null. Therefore we run this before the null check.
         if(cursorItem != null) {        	
         	if(e.getRawSlot() < inv.getSize() && !cursorItem.getType().equals(Material.AIR)) {
         		Log.debug("[BagGUI] " + "within");
@@ -423,7 +410,7 @@ public class BagGUI implements Listener {
         	PDC.setDouble(bagItem, "weight", HavenBags.getWeight(cont));
         }
         
-        Bukkit.getServer().getScheduler().scheduleSyncDelayedTask(Main.plugin, () -> HavenBags.updateBagItem(bagItem, player), 1L);
+        Main.scheduleSyncDelayedTask(() -> HavenBags.updateBagItem(bagItem, player), 1L);
 
 		try {
 			Database.updateBag(bagItem, cont);
@@ -434,11 +421,11 @@ public class BagGUI implements Listener {
 
 		Database.markBagClosed(uuid);
 		Log.debug("[BagGUI] " + "Remaining Open Bags: " + Database.getOpenBags().size());
-        //Unregister this GUI from listening to event.
     	Log.debug("[BagGUI] Unregistering listener for " + player.getName());
+		//Unregister this GUI from listening to events.
 		Main.unregisterListener(this);
 		
-		Bukkit.getPluginManager().callEvent(new BagCloseEvent(inv, player, bagItem, Database.getBag(uuid), forced));
+		HavenEvents.callEvent(new BagCloseEvent(inv, player, bagItem, Database.getBag(uuid), forced));
 		
 		//UpdateTimestamp();
 		return true;
@@ -470,45 +457,4 @@ public class BagGUI implements Listener {
         	}
         }
     }
-
-    /*
-    void WriteToServer() {
-    	String uuid = PDC.GetString(bagItem, "bag-uuid");
-    	String owner = PDC.GetString(bagItem, "bag-owner");
-    	Log.Debug(plugin, "Attempting to write bag " + bag + " onto server");
-    	
-		if(owner != "ownerless") {
-    		//player = Bukkit.getPlayer(UUID.fromString(owner));
-			//player = bagOwner;
-    	}
-    	File bagData;
-    	List<ItemStack> cont = new ArrayList<ItemStack>();
-        for(int i = 0; i < inv.getSize(); i++) {
-    		cont.add(inv.getItem(i));
-    	}
-    	if(owner != "ownerless") {
-    		bagData = new File(plugin.getDataFolder() + "/bags/", bagOwner + "/" + uuid + ".json");
-    		if(!bagData.exists()) {
-            	bagData.getParentFile().mkdirs();
-                Log.Debug(plugin, String.format("Bag data for (%s) %s does not exist, creating new.", bagOwner, uuid));
-            }
-    	}else {
-    		bagData = new File(plugin.getDataFolder() + "/bags/", bagOwner + "/" + uuid + ".json");
-    		if(!bagData.exists()) {
-            	bagData.getParentFile().mkdirs();
-                Log.Debug(plugin, String.format("Bag data for (%s) %s does not exist, creating new.", bagOwner, uuid));
-            }
-    	}
-    	
-    	Path path = Paths.get(plugin.getDataFolder() + "/bags/", bagOwner + "/" + uuid + ".json");
-    	List<String> lines = Arrays.asList(JsonUtils.toPrettyJson(cont));
-    	try {
-    		Files.write(path, lines, StandardCharsets.UTF_8);
-    	}catch(IOException e){
-			player.sendMessage(Name + "§c Something went wrong! \n§fPlayer tell the owner this: '§eHavenBags:BagGUI:WriteToServer()§f'. \nThank you! §4❤§r");
-			e.printStackTrace();
-    	}
-    	
-    }
-    */
 }

@@ -27,6 +27,7 @@ import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.Sound;
 import valorless.havenbags.enums.BagState;
 import valorless.havenbags.enums.TokenType;
+import valorless.havenbags.events.HavenEvents;
 import valorless.havenbags.events.gui.PrepareUpgradeEvent;
 import valorless.havenbags.features.BagEffects;
 import valorless.havenbags.persistentdatacontainer.PDC;
@@ -464,7 +465,7 @@ public class UpgradeGUI implements Listener {
 				slot1 != null ? slot1.clone() : new ItemStack(Material.AIR),
 				slot2 != null ? slot2.clone() : new ItemStack(Material.AIR));
 
-		Bukkit.getPluginManager().callEvent(new PrepareUpgradeEvent(inv, player, slot1, slot2, result));
+		HavenEvents.callEvent(new PrepareUpgradeEvent(inv, player, slot1, slot2, result));
 	}
 
 	private ItemStack prepareResult(Player player, ItemStack slot1, ItemStack slot2) {

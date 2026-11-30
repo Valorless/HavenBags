@@ -304,13 +304,9 @@ public class AdminGUI implements Listener {
 	public void onInventoryClose(final InventoryCloseEvent e) {
 		if (!e.getInventory().equals(inv)) return;
 		if (type == GUIType.Content) {
-			Bukkit.getServer().getScheduler().scheduleSyncDelayedTask(plugin, new Runnable(){
-				@Override
-				public void run(){
-					type = GUIType.PreviewPlayer;
-					reload();
-					return;
-				}
+			Main.scheduleSyncDelayedTask(() ->{
+				type = GUIType.PreviewPlayer;
+				reload();
 			}, 2L);
 
 		}

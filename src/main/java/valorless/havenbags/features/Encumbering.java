@@ -136,11 +136,7 @@ public class Encumbering implements Listener {
 			if(e.getItem().getOwner() != player.getUniqueId()) return;
 		}
 		if(HavenBags.isBag(e.getItem().getItemStack())) {
-			Bukkit.getScheduler().scheduleSyncDelayedTask(Main.plugin, new Runnable() {
-			    public void run() {
-					updateWeight(player);
-			    }
-			}, 5L);
+			Main.scheduleSyncDelayedTask(() -> updateWeight(player), 5L);
 		}
 	}
 	

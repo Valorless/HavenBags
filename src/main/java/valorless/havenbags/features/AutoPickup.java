@@ -231,11 +231,7 @@ public class AutoPickup implements Listener {
 	public void onBlockBreak(BlockBreakEvent event) {
 		if(Main.config.getBool("auto-pickup.inventory.enabled")) {
 			if(Main.config.getBool("auto-pickup.inventory.events.onBlockBreak")) {
-				Bukkit.getScheduler().scheduleSyncDelayedTask(Main.plugin, new Runnable() {
-					public void run() {
-						fromInventory(event.getPlayer());
-					}
-				}, 5L);
+				Main.scheduleSyncDelayedTask(() -> fromInventory(event.getPlayer()), 5L);
 			}
 		}
 	}
@@ -279,11 +275,7 @@ public class AutoPickup implements Listener {
 
 		if(Main.config.getBool("auto-pickup.inventory.enabled")) {
 			if(Main.config.getBool("auto-pickup.inventory.events.onItemPickup")) {
-				Bukkit.getScheduler().scheduleSyncDelayedTask(Main.plugin, new Runnable() {
-					public void run() {
-						fromInventory(player);
-					}
-				}, 5L);
+				Main.scheduleSyncDelayedTask(() -> fromInventory(player), 5L);
 			}
 		}
 	}
@@ -311,11 +303,7 @@ public class AutoPickup implements Listener {
 
 		if(Main.config.getBool("auto-pickup.inventory.enabled")) {
 			if(Main.config.getBool("auto-pickup.inventory.events.onItemPickup")) {
-				Bukkit.getScheduler().scheduleSyncDelayedTask(Main.plugin, new Runnable() {
-					public void run() {
-						fromInventory(player);
-					}
-				}, 5L);
+				Main.scheduleSyncDelayedTask(() -> fromInventory(player), 5L);
 			}
 		}
 	}

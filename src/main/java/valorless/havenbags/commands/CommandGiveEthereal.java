@@ -9,6 +9,7 @@ import org.bukkit.OfflinePlayer;
 import valorless.havenbags.Lang;
 import valorless.havenbags.database.EtherealBags;
 import valorless.havenbags.events.BagEtherealCreateEvent;
+import valorless.havenbags.events.HavenEvents;
 
 public class CommandGiveEthereal {
 	
@@ -32,7 +33,7 @@ public class CommandGiveEthereal {
 		
 		if(EtherealBags.addBag(target.getUniqueId(), id, size)){
 			command.sender.sendMessage(Lang.get("prefix") + "Gave " + target.getName() + " an ethereal bag with ID " + id);
-			Bukkit.getPluginManager().callEvent(
+			HavenEvents.callEvent(
 		    		new BagEtherealCreateEvent(target, command.sender, id,
 		    				EtherealBags.formatBagId(target.getUniqueId(), id), EtherealBags.getBagSettings(target.getUniqueId(), id))
 			);
