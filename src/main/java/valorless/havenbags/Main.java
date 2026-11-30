@@ -55,7 +55,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import javax.annotation.Nullable;
 import java.util.*;
 
-@SuppressWarnings({"deprecated", "unused"})
 public final class Main extends JavaPlugin implements Listener {
 	private static boolean shutdown = false;
 	private static Boolean standalone = false;
@@ -81,14 +80,16 @@ public final class Main extends JavaPlugin implements Listener {
 	
 	public void onLoad() {
 		plugin = this;
+		standalone = PluginConfig.isStandalone();
 
-		if(getDescription().getVersion().contains("-depend")) {
-			// Check if a correct version of ValorlessUtils is in use, otherwise don't run the rest of the code.
-			if (!valorlessUtils()) return;
-		}else{
+		if(standalone){
 			standalone = true;
 			Standalone.onLoad(this);
+		}else {
+			// Check if a correct version of ValorlessUtils is in use, otherwise don't run the rest of the code.
+			if (!valorlessUtils()) return;
 		}
+
 		Server.resolveVersion();
 
 		validateConfigs();
@@ -115,7 +116,7 @@ public final class Main extends JavaPlugin implements Listener {
 	
 	boolean valorlessUtils() {
 		Log.debug("Checking ValorlessUtils");
-		int requiresBuild = 374; // The build number of ValorlessUtils that is required for HavenBags to run.
+		int requiresBuild = 393; // The build number of ValorlessUtils that is required for HavenBags to run.
 		
 		String ver = Bukkit.getPluginManager().getPlugin("ValorlessUtils").getDescription().getVersion();
 		String[] split = ver.split("[.]");
@@ -138,8 +139,7 @@ public final class Main extends JavaPlugin implements Listener {
 	@SuppressWarnings("removal")
 	@Override
     public void onEnable() {
-		if(!getDescription().getVersion().contains("-depend")) {
-			standalone = true;
+		if(standalone) {
 			Standalone.onEnable(this);
 		}
 

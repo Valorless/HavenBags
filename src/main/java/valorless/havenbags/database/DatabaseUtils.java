@@ -22,8 +22,22 @@ import valorless.valorlessutils.Server;
 import valorless.valorlessutils.json.JsonUtils;
 import valorless.valorlessutils.utils.Utils;
 
+/**
+ * Utility methods for serializing/deserializing bag data and parsing extra bag metadata.
+ * <p>
+ * This class also sanitizes incompatible item JSON components (such as unknown enchantments
+ * and jukebox songs) to avoid hard failures while loading persisted bag content.
+ * </p>
+ */
 public class DatabaseUtils {
 
+	/**
+	 * Deserializes bag item content from JSON while attempting to recover from invalid components.
+	 *
+	 * @param jsonString serialized bag content JSON array
+	 * @param uuid bag UUID used for error reporting
+	 * @return deserialized item list; invalid elements are skipped and logged
+	 */
 	public static List<ItemStack> loadContent(String jsonString, String uuid) {
 		List<JsonObject> json = Database.deserializeItemStackList(jsonString);
 		boolean error = false;
@@ -74,6 +88,13 @@ public class DatabaseUtils {
 		return items;
 	}
 
+	/**
+	 * Removes enchantments that are not present in the current enchantment registry.
+	 *
+	 * @param entry serialized item JSON
+	 * @param uuid bag UUID used for error reporting
+	 * @return pair containing the sanitized JSON and whether any invalid enchantment was removed
+	 */
 	public static Pair<String, Boolean> stripInvalidEnchantments(String entry, String uuid) {
 		String fixedEntry = entry;
 		boolean error = false;
@@ -94,6 +115,13 @@ public class DatabaseUtils {
 		return new Pair<>(fixedEntry, error);
 	}
 
+	/**
+	 * Removes jukebox song references that are not present in the current jukebox song registry.
+	 *
+	 * @param entry serialized item JSON
+	 * @param uuid bag UUID used for error reporting
+	 * @return pair containing the sanitized JSON and whether invalid music was removed
+	 */
 	public static Pair<String, Boolean> stripInvalidMusic(String entry, String uuid) {
 		String fixedEntry = entry;
 		boolean error = false;
@@ -112,6 +140,12 @@ public class DatabaseUtils {
 		return new Pair<>(fixedEntry, error);
 	}
 
+	/**
+	 * Serializes optional bag metadata into the compact {@code extra{...}} format.
+	 *
+	 * @param data source bag data
+	 * @return serialized extra metadata string
+	 */
 	public static String extra(Bag data) {
 		String text = "extra{";
 		
@@ -140,6 +174,12 @@ public class DatabaseUtils {
 		return text;
 	}
 	
+	/**
+	 * Applies serialized {@code extra{...}} metadata values to a bag instance.
+	 *
+	 * @param data target bag to mutate
+	 * @param datastring serialized extra metadata
+	 */
 	public static void applyExtra(Bag data, String datastring) {
 		Map<String, Object> extra = DatabaseUtils.ParseExtra(datastring);
         if(extra.containsKey("autosort")) data.setAutoSort((Boolean) extra.get("autosort"));
@@ -155,11 +195,23 @@ public class DatabaseUtils {
 		if(extra.containsKey("autocraft")) data.setAutoCraft((Boolean) extra.get("autocraft"));
 	}
 	
+	/**
+	 * Formats a string list for the legacy extra-data format.
+	 *
+	 * @param list values to format
+	 * @return {@code []} for an empty list, otherwise a {@code =}-joined string
+	 */
 	public static Object formatList(List<String> list) {
 		if(list.isEmpty()) return "[]";
 		return String.join("=", list);
 	}
 	
+	/**
+	 * Parses a list formatted by {@link #formatList(List)}.
+	 *
+	 * @param text serialized list text
+	 * @return parsed list; empty list when input is {@code []}
+	 */
 	public static List<String> parseList(String text){
 		if(text.equalsIgnoreCase("[]")) return new ArrayList<>();
 		//List<String> blacklist = new ArrayList<>();
@@ -173,6 +225,12 @@ public class DatabaseUtils {
 	// I hate Regex, I just do not understand it..
 	// So I had AI do some grunt work, and I did some touch-ups to make sure it works.
 	
+	/**
+	 * Parses the custom {@code extra{...}} payload into key/value entries.
+	 *
+	 * @param input serialized extra payload
+	 * @return map of parsed values; empty map if payload is missing or invalid
+	 */
 	public static Map<String, Object> ParseExtra(String input) {
         Map<String, Object> extraData = new HashMap<>();
 
@@ -203,6 +261,12 @@ public class DatabaseUtils {
         return extraData;
     }
 
+	/**
+	 * Splits comma-separated key/value pairs while respecting quoted segments.
+	 *
+	 * @param content text inside the {@code extra{...}} block
+	 * @return list of raw key/value pair tokens
+	 */
 	private static List<String> splitPairs(String content) {
 		List<String> pairs = new ArrayList<>();
 		StringBuilder current = new StringBuilder();
@@ -246,6 +310,12 @@ public class DatabaseUtils {
 		return pairs;
 	}
 
+	/**
+	 * Parses a scalar value from string form into boolean/number/string.
+	 *
+	 * @param value raw value text
+	 * @return typed value when recognized; otherwise the original string
+	 */
     private static Object parseValue(String value) {
         if ("true".equalsIgnoreCase(value)) return true;
         if ("false".equalsIgnoreCase(value)) return false;
@@ -255,11 +325,23 @@ public class DatabaseUtils {
         return value; // Default to String
     }
 
+	/**
+	 * Converts a namespaced key from {@code namespace:key} to {@code namespace=key}.
+	 *
+	 * @param key namespaced key text
+	 * @return transformed key, or {@code null} marker when input is null
+	 */
 	private static String formatNamespacedKey(String key) {
 		if(key == null) return "null";
 		return key.replace(":", "=");
 	}
 
+	/**
+	 * Converts a namespaced key from {@code namespace=key} back to {@code namespace:key}.
+	 *
+	 * @param key encoded namespaced key text
+	 * @return decoded namespaced key, or {@code null} if input represents null
+	 */
 	private static String parseNamespacedKey(String key) {
 		if(key == null || key.equalsIgnoreCase("null")) return null;
 		return key.replace("=", ":");

@@ -1,6 +1,7 @@
 name: HavenBags
 main: valorless.havenbags.Main
 version: version-number
+standalone: false
 author: Valorless
 api-version: 1.21.4
 website: https://www.spigotmc.org/resources/110420/
