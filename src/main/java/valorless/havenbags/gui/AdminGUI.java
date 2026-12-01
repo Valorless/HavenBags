@@ -75,7 +75,7 @@ public class AdminGUI implements Listener {
 		this.target = player.getUniqueId().toString();
 		this.targetPlayer = player;
 
-		Log.debug("[DI-22] " + type.toString());
+		Log.debug("[AdminGUI] " + type.toString());
 
 		try {
 			content = prepareMain();
@@ -114,75 +114,71 @@ public class AdminGUI implements Listener {
 	 * It prepares the content based on the current GUI type and opens the inventory.
 	 */
 	void prepareContent() {
-		if(type == GUIType.Main) {
-			content = prepareMain();
-		}
-		else if(type == GUIType.Creation) {
-			content = prepareTemplates();
-		}
-		else if(type == GUIType.Restoration || type == GUIType.Preview || type == GUIType.Deletion) {
-			content = prepareBags();
+		switch(type){
+			case Main -> content = prepareMain();
+			case Creation -> content = prepareTemplates();
+			case Restoration, Preview, Deletion -> {
+				content = prepareBags();
 
-			// Prepare offline bags asynchronously to avoid blocking the main thread.
-			TaskUtils.runAsyncThenSync(() -> {
-				if(player.getName().equalsIgnoreCase("Alynie")) {
-					player.sendMessage("§c[Debug] Requesting offline bags...");
-					Log.info("[Debug] Requesting offline bags...");
-				}
-				return prepareOfflineBags();
-			}, (offline) -> {
-				if(unused) return;
-				// After preparing all offline players async, add them to the GUI's content and reload the inventory if applicable.
-				if(offline != null) {
-					if(type == GUIType.Restoration || type == GUIType.Preview || type == GUIType.Deletion) {
-						if(player.getName().equalsIgnoreCase("Alynie")) {
-							player.sendMessage("§e[Debug] Requested offline bags successfully, adding to GUI...");
-							Log.info("[Debug] Requested offline bags successfully, adding to GUI...");
-						}
-						offline.addAll(content);
-						if(player.getOpenInventory().getTopInventory() != inv) return;
-						if(player.getName().equalsIgnoreCase("Alynie")) {
-							player.sendMessage("§e[Debug] Updating GUI with offline bags...");
-							Log.info("[Debug] Updating GUI with offline bags...");
-						}
-						open();
-						return;
-					}
-				}else {
+				// Prepare offline bags asynchronously to avoid blocking the main thread.
+				TaskUtils.runAsyncThenSync(() -> {
 					if(player.getName().equalsIgnoreCase("Alynie")) {
-						player.sendMessage("§c[Debug] Error, offline bags is null.");
-						Log.error("[Debug] Error, offline bags is null.");
+						player.sendMessage("§c[Debug] Requesting offline bags...");
+						Log.info("[Debug] Requesting offline bags...");
 					}
-				}
-			});
-		}
-		else if(type == GUIType.Player || type == GUIType.PreviewPlayer || type == GUIType.DeletionPlayer) {
-			loading = TaskUtils.runAsyncThenSync(() -> {
-				try {
-					content = preparePlayerBags(target);
-					return content;
-				} catch (Exception e) {
-					player.closeInventory();
-					e.printStackTrace();
-					return null;
-				}
-			}, (_content) -> {
-				if(loading == null) {
-					Log.debug("[AdminGUI] Loading task was cancelled for " + player.getName());
-					return;
-				}
-				loading = null;
-				if(unused) return;
-				if(_content != null) {
-					open();
-					return;
-				}
-			});
-		}else if(type == GUIType.Confirmation) {
-			content = prepareConfirmation();
-		}else if(type == GUIType.Content) {
-			Bag data = Database.getBag(HavenBags.getBagUUID(selectedBag));
-			content = data.getContent();
+					return prepareOfflineBags();
+				}, (offline) -> {
+					if(unused) return;
+					// After preparing all offline players async, add them to the GUI's content and reload the inventory if applicable.
+					if(offline != null) {
+						if(type == GUIType.Restoration || type == GUIType.Preview || type == GUIType.Deletion) {
+							if(player.getName().equalsIgnoreCase("Alynie")) {
+								player.sendMessage("§e[Debug] Requested offline bags successfully, adding to GUI...");
+								Log.info("[Debug] Requested offline bags successfully, adding to GUI...");
+							}
+							offline.addAll(content);
+							if(player.getOpenInventory().getTopInventory() != inv) return;
+							if(player.getName().equalsIgnoreCase("Alynie")) {
+								player.sendMessage("§e[Debug] Updating GUI with offline bags...");
+								Log.info("[Debug] Updating GUI with offline bags...");
+							}
+							open();
+							return;
+						}
+					}else {
+						if(player.getName().equalsIgnoreCase("Alynie")) {
+							player.sendMessage("§c[Debug] Error, offline bags is null.");
+							Log.error("[Debug] Error, offline bags is null.");
+						}
+					}
+				});
+			}
+			case Player, PreviewPlayer, DeletionPlayer -> loading = TaskUtils.runAsyncThenSync(() -> {
+                try {
+                    content = preparePlayerBags(target);
+                    return content;
+                } catch (Exception e) {
+                    player.closeInventory();
+                    e.printStackTrace();
+                    return null;
+                }
+            }, (_content) -> {
+                if(loading == null) {
+                    Log.debug("[AdminGUI] Loading task was cancelled for " + player.getName());
+                    return;
+                }
+                loading = null;
+                if(unused) return;
+                if(_content != null) {
+                    open();
+                    return;
+                }
+            });
+			case Confirmation -> content = prepareConfirmation();
+			case Content -> {
+				Bag data = Database.getBag(HavenBags.getBagUUID(selectedBag));
+				content = data.getContent();
+			}
 		}
 		open();
 	}
@@ -191,104 +187,67 @@ public class AdminGUI implements Listener {
 	 * This method creates the inventory and sets the items based on the content prepared for the current GUI type.
 	 */
 	void open() {
-		//Log.debug(plugin, type.toString());
-
-		if(type == GUIType.Main) {
-			inv = Bukkit.createInventory(player, 9, Lang.get("gui-main"));
-			for(int i = 0; i < content.size(); i++) {
-				inv.setItem(i, content.get(i));
+		switch(type){
+			case Main -> {
+				inv = Bukkit.createInventory(player, 9, Lang.get("gui-main"));
+				for(int i = 0; i < content.size(); i++) inv.setItem(i, content.get(i));
 			}
-			player.openInventory(inv);
-		}
-		else if(type == GUIType.Creation) {
-			inv = Bukkit.createInventory(player, 18, Lang.get("gui-create"));
-			for(int i = 0; i < content.size(); i++) {
-				inv.setItem(i, content.get(i));
+			case Creation -> {
+				inv = Bukkit.createInventory(player, 18, Lang.get("gui-create"));
+				for(int i = 0; i < content.size(); i++) inv.setItem(i, content.get(i));
 			}
-			player.openInventory(inv);
-		}
-		else if(type == GUIType.Restoration) {
-			page = 1;
-			inv = GUI.createPage(player, Lang.get("gui-restore"),
-					page, content, 6);
-			player.openInventory(inv);
-			/*inv = Bukkit.createInventory(player, 54, Lang.Get("gui-restore"));
-			for(int i = 0; i < content.size(); i++) {
-    			inv.setItem(i, content.get(i));
-    		}
-			player.openInventory(inv);*/
-		}
-		else if(type == GUIType.Preview) {
-			page = 1;
-			inv = GUI.createPage(player, Lang.get("gui-preview"),
-					page, content, 6);
-			player.openInventory(inv);
-			/*inv = Bukkit.createInventory(player, 54, Lang.Get("gui-preview"));
-			for(int i = 0; i < content.size(); i++) {
-    			inv.setItem(i, content.get(i));
-    		}
-			player.openInventory(inv);*/
-		}
-		else if(type == GUIType.Deletion) {
-			page = 1;
-			inv = GUI.createPage(player, Lang.get("gui-delete"),
-					page, content, 6);
-			player.openInventory(inv);
-			/*inv = Bukkit.createInventory(player, 54, Lang.Get("gui-delete"));
-			for(int i = 0; i < content.size(); i++) {
-    			inv.setItem(i, content.get(i));
-    		}
-			player.openInventory(inv);*/
-		}
-		else if(type == GUIType.Player || type == GUIType.PreviewPlayer || type == GUIType.DeletionPlayer) {
-			page = 1;
-			if(type == GUIType.Player) {
-				if(target.equalsIgnoreCase("ownerless")) {
-					inv = GUI.createPage(player, Lang.get("gui-restore"),
-							page, content, 6);
-				}else {
-					inv = GUI.createPage(player, Lang.parse(Lang.get("bags-of", targetPlayer), targetPlayer.getPlayer()),
-							page, content, 6);
-				}
-			}else if(type == GUIType.PreviewPlayer) {
-				if(target.equalsIgnoreCase("ownerless")) {
-					inv = GUI.createPage(player, Lang.get("gui-preview"),
-							page, content, 6);
-				}else {
-					inv = GUI.createPage(player, Lang.parse(Lang.get("bags-of", targetPlayer), targetPlayer.getPlayer()),
-							page, content, 6);
-				}
-			}else if(type == GUIType.DeletionPlayer) {
-				if(target.equalsIgnoreCase("ownerless")) {
-					inv = GUI.createPage(player, Lang.get("gui-delete", targetPlayer),
-							page, content, 6);
-				}else {
-					inv = GUI.createPage(player, Lang.parse(Lang.get("bags-of", targetPlayer), targetPlayer.getPlayer()),
-							page, content, 6);
+			case Restoration -> {
+				page = 1;
+				inv = GUI.createPage(player, Lang.get("gui-restore"), page, content, 6);
+			}
+			case Preview -> {
+				page = 1;
+				inv = GUI.createPage(player, Lang.get("gui-preview"),
+						page, content, 6);
+			}
+			case Deletion -> {
+				page = 1;
+				inv = GUI.createPage(player, Lang.get("gui-delete"),
+						page, content, 6);
+			}
+			case Player, PreviewPlayer, DeletionPlayer -> {
+				page = 1;
+				if(type == GUIType.Player) {
+					if(target.equalsIgnoreCase("ownerless")) {
+						inv = GUI.createPage(player, Lang.get("gui-restore"),
+								page, content, 6);
+					}else {
+						inv = GUI.createPage(player, Lang.parse(Lang.get("bags-of", targetPlayer), targetPlayer.getPlayer()),
+								page, content, 6);
+					}
+				}else if(type == GUIType.PreviewPlayer) {
+					if(target.equalsIgnoreCase("ownerless")) {
+						inv = GUI.createPage(player, Lang.get("gui-preview"),
+								page, content, 6);
+					}else {
+						inv = GUI.createPage(player, Lang.parse(Lang.get("bags-of", targetPlayer), targetPlayer.getPlayer()),
+								page, content, 6);
+					}
+				}else if(type == GUIType.DeletionPlayer) {
+					if(target.equalsIgnoreCase("ownerless")) {
+						inv = GUI.createPage(player, Lang.get("gui-delete", targetPlayer),
+								page, content, 6);
+					}else {
+						inv = GUI.createPage(player, Lang.parse(Lang.get("bags-of", targetPlayer), targetPlayer.getPlayer()),
+								page, content, 6);
+					}
 				}
 			}
-			/*inv = GUI.CreatePage(player, Lang.Parse(Lang.Get("bags-of"), placeholders, targetPlayer.getPlayer()),
-					page, content, 6);*/
-			player.openInventory(inv);
-			//inv = Bukkit.createInventory(player, 54, Lang.Parse(Lang.Get("bags-of"), placeholders, targetPlayer.getPlayer()));
-			//for(int i = 0; i < content.size(); i++) {
-			//	inv.setItem(i, content.get(i));
-			//}
-		}
-		else if(type == GUIType.Confirmation) {
-			inv = Bukkit.createInventory(player, 9, Lang.get("gui-confirm"));
-			for(int i = 0; i < content.size(); i++) {
-				inv.setItem(i, content.get(i));
+			case Confirmation -> {
+				inv = Bukkit.createInventory(player, 9, Lang.get("gui-confirm"));
+				for(int i = 0; i < content.size(); i++) inv.setItem(i, content.get(i));
 			}
-			player.openInventory(inv);
-		}
-		else if(type == GUIType.Content) {
-			inv = Bukkit.createInventory(player, content.size(), "");
-			for(int i = 0; i < content.size(); i++) {
-				inv.setItem(i, content.get(i));
+			case Content -> {
+				inv = Bukkit.createInventory(player, content.size(), "");
+				for(int i = 0; i < content.size(); i++) inv.setItem(i, content.get(i));
 			}
-			player.openInventory(inv);
 		}
+		player.openInventory(inv);
 	}
 
 	public void openInventory(final HumanEntity ent) {
@@ -354,6 +313,7 @@ public class AdminGUI implements Listener {
 			}
 			return;
 		}
+
 
 
 		if (type == GUIType.Main) {

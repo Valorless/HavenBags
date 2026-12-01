@@ -43,7 +43,7 @@ public class PlayerGUI implements Listener {
 	private Inventory inv;
 	private Player player;
 	private GUIType type = GUIType.Main;
-	private List<ItemStack> content = new ArrayList<ItemStack>();
+	private List<ItemStack> content = new ArrayList<>();
 	private ItemStack selectedBag;
 	private int page = 1;
 	
@@ -119,7 +119,7 @@ public class PlayerGUI implements Listener {
 		}
 		else if(type == GUIType.Restoration || type == GUIType.Deletion) {
 			page = 1;
-			List<Placeholder> placeholders = new ArrayList<Placeholder>();
+			List<Placeholder> placeholders = new ArrayList<>();
 			if(type == GUIType.Restoration) {
 				placeholders.add(new Placeholder("%player%", player.getName()));
 				inv = GUI.createPage(player, Lang.parse(Lang.get("playergui-bags-of"), placeholders, player),
@@ -228,7 +228,7 @@ public class PlayerGUI implements Listener {
 				}
 
 				if(action.equals(GUIAction.PREV_PAGE)){
-					List<Placeholder> placeholders = new ArrayList<Placeholder>();
+					List<Placeholder> placeholders = new ArrayList<>();
 					page--;
 					placeholders.add(new Placeholder("%player%", player.getName()));
 					inv = GUI.createPage(player, Lang.parse(Lang.get("playergui-bags-of"), placeholders, player),
@@ -240,7 +240,7 @@ public class PlayerGUI implements Listener {
 				}
 
 				if(action.equals(GUIAction.NEXT_PAGE)){
-					List<Placeholder> placeholders = new ArrayList<Placeholder>();
+					List<Placeholder> placeholders = new ArrayList<>();
 					page++;
 					placeholders.add(new Placeholder("%player%", player.getName()));
 					inv = GUI.createPage(player, Lang.parse(Lang.get("playergui-bags-of"), placeholders, player),
@@ -299,7 +299,7 @@ public class PlayerGUI implements Listener {
 				}
 
 				if(action.equals(GUIAction.PREV_PAGE)){
-					List<Placeholder> placeholders = new ArrayList<Placeholder>();
+					List<Placeholder> placeholders = new ArrayList<>();
 					page--;
 
 					placeholders.add(new Placeholder("%player%", player.getName()));
@@ -394,7 +394,7 @@ public class PlayerGUI implements Listener {
 	// Utils
 
 	ArrayList<ItemStack> prepareMain() {
-		ArrayList<ItemStack> buttons = new ArrayList<ItemStack>();
+		ArrayList<ItemStack> buttons = new ArrayList<>();
 
 		buttons.add(new ItemStack(Material.AIR));
 		buttons.add(new ItemStack(Material.AIR));
@@ -445,7 +445,7 @@ public class PlayerGUI implements Listener {
 	}
 
 	List<ItemStack> preparePlayerBags(String playeruuid) {
-		List<ItemStack> bags = new ArrayList<ItemStack>();
+		List<ItemStack> bags = new ArrayList<>();
 		List<Bag> bagdata = Database.getBagsData(playeruuid);
 
 		for(Bag data : bagdata){
@@ -515,7 +515,7 @@ public class PlayerGUI implements Listener {
 				String line = Main.config.getString("insurance.lore").replace("%cost%", Extra.formatDouble(cost));
 				ItemMeta m = bagItem.getItemMeta();
 				List<String> lore = m.getLore();
-				if(lore == null) lore = new ArrayList<String>();
+				if(lore == null) lore = new ArrayList<>();
 				lore.add(Lang.parse(line, player));
 				m.setLore(lore);
 				bagItem.setItemMeta(m);
@@ -528,14 +528,14 @@ public class PlayerGUI implements Listener {
 	}
 
 	ArrayList<ItemStack> prepareConfirmation() {
-		ArrayList<ItemStack> buttons = new ArrayList<ItemStack>();
+		ArrayList<ItemStack> buttons = new ArrayList<>();
 
 		//Cancel
 		String cancelTexture = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjc1NDgzNjJhMjRjMGZhODQ1M2U0ZDkzZTY4YzU5NjlkZGJkZTU3YmY2NjY2YzAzMTljMWVkMWU4NGQ4OTA2NSJ9fX0=";
 		ItemStack cancelItem = HeadCreator.itemFromBase64(cancelTexture);
 		ItemMeta cancelMeta = cancelItem.getItemMeta();
 		cancelMeta.setDisplayName(Lang.get("playergui-cancel"));
-		List<String> c_lore = new ArrayList<String>();
+		List<String> c_lore = new ArrayList<>();
 		for(String line : Lang.lang.getStringList("cancel-lore")) {
 			c_lore.add(Lang.parse(line, player));
 		}
@@ -559,7 +559,7 @@ public class PlayerGUI implements Listener {
 		ItemStack confirmItem = HeadCreator.itemFromBase64(comfirmTexture);
 		ItemMeta confirmMeta = confirmItem.getItemMeta();
 		confirmMeta.setDisplayName(Lang.get("playergui-confirm"));
-		List<String> co_lore = new ArrayList<String>();
+		List<String> co_lore = new ArrayList<>();
 		for(String line : Lang.lang.getStringList("confirm-lore")) {
 			co_lore.add(Lang.parse(line, player));
 		}

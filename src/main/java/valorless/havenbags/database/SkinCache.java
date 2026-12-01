@@ -57,9 +57,8 @@ public class SkinCache implements Listener {
 		Log.debug("Registering SkinCache");
 		Main.registerListener(new SkinCache());
 		loadCache();
-		for(Player player : Bukkit.getOnlinePlayers()) {
-			cache.put(player.getName(), player.getPlayerProfile());
-		}
+		Bukkit.getOnlinePlayers().forEach(player
+				-> cache.put(player.getName(), player.getPlayerProfile()));
 	}
 	
 	/**

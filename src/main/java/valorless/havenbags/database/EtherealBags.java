@@ -438,7 +438,7 @@ public class EtherealBags {
 	 */
 	public static List<ItemStack> getBagContentsOrEmpty(UUID uuid, String bagId) {
 		String id = uuid.toString() + "-" + bagId;
-		return new ArrayList<>(bagData.getOrDefault(id, new ArrayList<ItemStack>()));
+		return new ArrayList<>(bagData.getOrDefault(id, new ArrayList<>()));
 	}
 	
 	/**
@@ -449,10 +449,10 @@ public class EtherealBags {
 	public static List<String> getPlayerBags(UUID uuid) {
 		for(String key : bags.keySet()) {
 			if(key.equalsIgnoreCase(uuid.toString())){
-				return bags.getOrDefault(key, new ArrayList<String>());
+				return bags.getOrDefault(key, new ArrayList<>());
 			}
 		}
-		return new ArrayList<String>();
+		return new ArrayList<>();
 	}
 	
 	/**

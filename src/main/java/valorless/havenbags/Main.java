@@ -4,32 +4,9 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.event.HandlerList;
 import org.bukkit.scheduler.BukkitTask;
-import valorless.havenbags.configconversion.CV2_BagConversion;
-import valorless.havenbags.configconversion.CV6_ConfigRestructure;
-import valorless.havenbags.configconversion.CV7_ConfigRestructure;
-import valorless.havenbags.configconversion.CV4_DataConversion;
-import valorless.havenbags.configconversion.CV5_TokenConfigConversion;
-import valorless.havenbags.database.BagCache;
-import valorless.havenbags.database.EtherealBags;
-import valorless.havenbags.database.SkinCache;
-import valorless.havenbags.datamodels.Bag;
-import valorless.havenbags.features.AutoPickup;
-import valorless.havenbags.features.BagCarryLimit;
-import valorless.havenbags.features.BagEffects;
-import valorless.havenbags.features.BagHealth;
-import valorless.havenbags.features.BagSkin;
-import valorless.havenbags.features.BagUpgrade;
-import valorless.havenbags.features.Crafting;
-import valorless.havenbags.features.CustomBags;
-import valorless.havenbags.features.CustomData;
-import valorless.havenbags.features.Encumbering;
-import valorless.havenbags.features.Insurance;
-import valorless.havenbags.features.InventoryLock;
-import valorless.havenbags.features.Magnet;
-import valorless.havenbags.features.Quiver;
-import valorless.havenbags.features.Refill;
-import valorless.havenbags.features.Soulbound;
-import valorless.havenbags.features.BackBag;
+import valorless.havenbags.configconversion.*;
+import valorless.havenbags.database.*;
+import valorless.havenbags.features.*;
 import valorless.havenbags.gui.FeaturesGUI;
 import valorless.havenbags.gui.UpgradeGUI;
 import valorless.havenbags.hooks.*;
@@ -46,7 +23,6 @@ import valorless.valorlessutils.translate.Translator;
 import valorless.valorlessutils.utils.Utils;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -74,9 +50,7 @@ public final class Main extends JavaPlugin implements Listener {
 	String newVersion = null;
 	public static Translator translator;
 	
-	public String[] commands = {
-    		"havenbags", "bags", "bag",
-    };
+	public String[] commands = { "havenbags", "bags", "bag" };
 	
 	public void onLoad() {
 		plugin = this;
@@ -117,6 +91,15 @@ public final class Main extends JavaPlugin implements Listener {
 	boolean valorlessUtils() {
 		Log.debug("Checking ValorlessUtils");
 		int requiresBuild = 393; // The build number of ValorlessUtils that is required for HavenBags to run.
+		if(Bukkit.getPluginManager().getPlugin("ValorlessUtils") == null){
+			scheduleSyncDelayedTask(() -> {
+				Log.error("HavenBags requires ValorlessUtils but couldnt find it.");
+				Log.error("https://www.spigotmc.org/resources/valorlessutils.109586/");
+				Bukkit.getPluginManager().disablePlugin(plugin);
+			}, 10);
+			return false;
+
+		}
 		
 		String ver = Bukkit.getPluginManager().getPlugin("ValorlessUtils").getDescription().getVersion();
 		String[] split = ver.split("[.]");
@@ -212,12 +195,12 @@ public final class Main extends JavaPlugin implements Listener {
     public void onDisable() {
     	shutdown = true;
     	closeBags(); // Close all open bags to prevent duping and other issues.
-    	if(!BackBag.tracking.isEmpty()) {
-    		for(Player player : BackBag.tracking.keySet()) {
-    			BackBag.tracking.get(player).despawn();
-    		}
-    	}
-    	if(BackBag.cleantask != null) BackBag.cleantask.cancel();
+
+		//Unused but kept for the future.
+		BackBag.tracking.forEach((player, backBag) -> backBag.despawn());
+		cancelTask(BackBag.cleantask);
+		//
+
     	Database.saveData(true); // Save all bag data on shutdown. The "true" parameter marks this as a shutdown save.
     	Database.shutdown(); // Close all database connections.
     	Crafting.removeRecipes();
@@ -235,12 +218,12 @@ public final class Main extends JavaPlugin implements Listener {
 	public void onCrashDisable() {
     	shutdown = true;
     	closeBags();
-    	if(!BackBag.tracking.isEmpty()) {
-    		for(Player player : BackBag.tracking.keySet()) {
-    			BackBag.tracking.get(player).despawn();
-    		}
-    	}
-    	if(BackBag.cleantask != null) BackBag.cleantask.cancel();
+
+		//Unused but kept for the future.
+		BackBag.tracking.forEach((player, backBag) -> backBag.despawn());
+		cancelTask(BackBag.cleantask);
+		//
+
     	Database.saveData(true);
     	Crafting.removeRecipes();
     	BagEffects.shutdown();
@@ -251,16 +234,8 @@ public final class Main extends JavaPlugin implements Listener {
 	}
     
     public static void closeBags() {
-    	if(!Database.getOpenBags().isEmpty()) {
-    		Log.info("Closing all open bags.");
-    		try {
-    			for(Bag bag : Database.getOpenBags()) {
-    				bag.getGui().close(true);
-    			}
-    		} catch (Exception e) {
-    			e.printStackTrace();
-    		}
-    	}
+		Log.info("Closing all open bags.");
+		Database.getOpenBags().forEach(bag -> bag.getGui().close(true));
     }
 
 	void checkUpdates(){
@@ -279,9 +254,8 @@ public final class Main extends JavaPlugin implements Listener {
 							"Please update HavenBags at https://www.spigotmc.org/resources/110420/");
 
 					uptodate = false;
-				}else {
-					Log.info("Up to date.");
 				}
+				else Log.info("Up to date.");
 			});
 		}
 	}
@@ -670,6 +644,24 @@ public final class Main extends JavaPlugin implements Listener {
 			}
 		}
 		return 0;
+	}
+
+	/**
+	 * Cancels a scheduled BukkitTask.
+	 *
+	 * @param task the BukkitTask instance to cancel
+	 * @return true if the task was successfully cancelled, false if the task was null or an error occurred
+	 */
+	public static boolean cancelTask(BukkitTask task){
+		if(task != null){
+			try {
+				task.cancel();
+			} catch (Exception e) {
+				Log.error( "Failed to cancel task: " + e.getMessage());
+				return false;
+			}
+			return true;
+		}else return false;
 	}
 
 	/**

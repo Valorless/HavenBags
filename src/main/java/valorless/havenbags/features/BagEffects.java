@@ -49,15 +49,11 @@ public class BagEffects implements Listener {
 	
 	public static void reload() {
 		tasks.clear();
-		for(Player player : Bukkit.getOnlinePlayers()) {
-		    createTask(player);
-		}
+		Bukkit.getOnlinePlayers().forEach(BagEffects::createTask);
 	}
 	
 	public static void shutdown() {
-		for(BukkitTask task : tasks.values()) {
-			task.cancel();
-		}
+		tasks.forEach((uuid, task) -> task.cancel());
 	}
 	
 	public static void loadEffects() {
@@ -100,11 +96,7 @@ public class BagEffects implements Listener {
 	}
 	
 	public static List<String> getEffectNames(){
-		List<String> effectnames = new ArrayList<>();
-		for(Entry<String, BagEffect> effect : effects.entrySet()) {
-			effectnames.add(effect.getKey());
-		}
-		return effectnames;
+		return effects.keySet().stream().toList();
 	}
 	
 	public static PotionEffectType getPotionType(String key) throws Exception {
@@ -172,19 +164,17 @@ public class BagEffects implements Listener {
 
         //int duration = 105;
         int duration = Main.config.getInt("effects.refresh-rate") + 5;
-	    BukkitTask task = Bukkit.getScheduler().runTaskTimer(Main.plugin, () -> {
-	        
+	    BukkitTask task = Main.runTaskTimer(() -> {
 	        for(BagSimple bag : HavenBags.getBagsDataInInventory(player)) {
 	        	Bag data = Database.getBag(HavenBags.getBagUUID(bag.item));
 	        	if(data.getEffect() == null) continue;
 	        	if(data.getEffect().equalsIgnoreCase("null")) continue;
 	        	
 	        	BagEffect effect = getEffect(data.getEffect());
-        		for(Entry<PotionEffectType, Integer> ent : effect.potions.entrySet()) {
-	        	    player.addPotionEffect(new PotionEffect(ent.getKey(), duration, ent.getValue()-1, false, false));
-        		}
+				effect.potions.forEach((key, value) -> player.addPotionEffect(
+						new PotionEffect(key, duration, value - 1, false, false))
+				);
 	        }
-	        
 	    }, 0L, duration-5); // 5 extra ticks to be sure it doesn't run out.
 
 	    tasks.put(uuid, task);

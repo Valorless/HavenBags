@@ -83,9 +83,7 @@ public class Insurance {
 	}
 	
 	public double getCurrentInsuranceCost(Player player) {
-		if(shouldReset(player)) {
-			return defaultCost;
-		}
+		if(shouldReset(player)) return defaultCost;
 		return playerInsuranceCosts.getOrDefault(player, defaultCost);
 	}
 	

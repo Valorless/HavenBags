@@ -89,9 +89,7 @@ public class UpgradeGUI implements Listener {
 		}
 
 		public static void closeAll() {
-			for (UpgradeGUI gui : guis.values()) {
-				gui.close(new ArrayList<ItemStack>());
-			}
+			guis.forEach((player, gui) -> gui.close(new ArrayList<>()));
 		}
 	}
 

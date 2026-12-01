@@ -76,9 +76,7 @@ public class FeaturesGUI implements Listener {
 		}
 
 		public static void closeAll() {
-			for (FeaturesGUI gui : guis.values()) {
-				gui.close();
-			}
+			guis.forEach((player, gui) -> gui.close());
 		}
 	}
 
