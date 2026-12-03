@@ -285,6 +285,8 @@ upgrades:
   # Bag upgrades.
   # <> = Optional
   # MATERIAL:AMOUNT:<CUSTOMMODELDATA>
+  # nexo:nexo-id:AMOUNT
+  # oraxen:oraxen-id:AMOUNT
   from-9-to-18: EMERALD:5:90000
   from-18-to-27: DIAMOND:10:90001
   from-27-to-36: NETHERITE_INGOT:1:90002

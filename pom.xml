@@ -162,6 +162,12 @@
                                 <file>${project.build.directory}/classes-standalone/plugin.yml</file>
                             </transformer>
                         </transformers>
+                        <relocations>
+                            <relocation>
+                                <pattern>valorless.valorlessutils</pattern>
+                                <shadedPattern>valorless.havenbags.valorlessutils</shadedPattern>
+                            </relocation>
+                        </relocations>
                     </configuration>
                 </execution>
                 <!--
