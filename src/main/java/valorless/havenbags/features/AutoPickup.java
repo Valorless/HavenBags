@@ -5,6 +5,8 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 
+import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
+import net.momirealms.craftengine.bukkit.item.BukkitItemDefinition;
 import org.bukkit.*;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -808,6 +810,16 @@ public class AutoPickup implements Listener {
 				CustomStack citem = CustomStack.byItemStack(item);
 				if(citem != null) {
 					return entries.contains("itemsadder:" + citem.getId());
+				}
+			}
+		}
+
+
+		if(Main.plugins.getBool("plugins.CraftEngine.enabled")) {
+			if(Bukkit.getPluginManager().getPlugin("CraftEngine") != null) {
+				BukkitItemDefinition citem = CraftEngineItems.byItemStack(item);
+				if(citem != null) {
+					return entries.contains("craftengine:" + citem.id().toString());
 				}
 			}
 		}

@@ -168,7 +168,7 @@ public class BagCache implements Listener {
 				PDC.setString(bag, "creator", NBT.GetString(bag, "bag-creator"));
 				NBT.Remove(bag, "bag-creator");
 			if(NBT.Has(bag, "bag-size"))
-				PDC.setinteger(bag, "size", NBT.GetInt(bag, "bag-size"));
+				PDC.setInteger(bag, "size", NBT.GetInt(bag, "bag-size"));
 			if(NBT.Has(bag, "bag-canBind"))
 				PDC.setBoolean(bag, "binding", NBT.GetBool(bag, "bag-canBind"));
 				NBT.Remove(bag, "bag-canBind");

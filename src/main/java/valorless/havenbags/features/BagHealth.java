@@ -126,7 +126,7 @@ public class BagHealth {
 	 * @param damage The damage value to set for the bag
 	 */
 	public static void setDamage(ItemStack bag, int damage) {
-		PDC.setinteger(bag, "damage", damage);
+		PDC.setInteger(bag, "damage", damage);
 	}
 	
 	/**

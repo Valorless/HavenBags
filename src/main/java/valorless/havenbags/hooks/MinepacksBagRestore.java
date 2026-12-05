@@ -132,7 +132,7 @@ public class MinepacksBagRestore implements Listener{
 		
 		PDC.setString(bagItem, "uuid", baguuid);
 		PDC.setString(bagItem, "owner", playeruuid);
-		PDC.setinteger(bagItem, "size", size);
+		PDC.setInteger(bagItem, "size", size);
 		if(playeruuid.equalsIgnoreCase("ownerless")) {
 			PDC.setBoolean(bagItem, "binding", false);
 		}else {

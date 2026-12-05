@@ -233,7 +233,7 @@ public class CustomRecipes {
 	    // Set custom NBT data for the bag (UUID, owner, size, and binding capability)
 	    PDC.setString(bag, "uuid", "null");
 	    PDC.setString(bag, "owner", "null");
-	    PDC.setinteger(bag, "size", size);
+	    PDC.setInteger(bag, "size", size);
 	    PDC.setBoolean(bag, "binding", template.isCanBind());
 
 	    // Return the created ItemStack representing the bag

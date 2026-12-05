@@ -143,7 +143,7 @@ public class HavenBags {
 			PDC.setBoolean(bag, "binding", true);
 		}
 		if(isPowerOfNine(data.getSize())) {
-			PDC.setinteger(bag, "size", data.getSize());
+			PDC.setInteger(bag, "size", data.getSize());
 		}
 
 		if(data.getAutopickup().equalsIgnoreCase("null")) {
@@ -202,7 +202,7 @@ public class HavenBags {
 			PDC.setBoolean(bag, "binding", true);
 		}
 		if(isPowerOfNine(data.getSize())) {
-			PDC.setinteger(bag, "size", data.getSize());
+			PDC.setInteger(bag, "size", data.getSize());
 		}
 
 		if(data.getAutopickup().equalsIgnoreCase("null")) {

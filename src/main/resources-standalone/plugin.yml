@@ -76,6 +76,8 @@ permissions:
       havenbags.token: true
       havenbags.effects: true
       havenbags.ethereal.admin: true
+      havenbags.size: true
+      havenbags.upgradegui: true
   havenbags.reload:
     description: Allows you to reload the configuration.
     default: op
@@ -207,4 +209,10 @@ permissions:
     default: op
     children:
       havenbags.ethereal: true
+  havenbags.size:
+    description: Allows you to set the size of bags.
+    default: op
+  havenbags.upgradegui:
+    description: Allows you to open the Upgrade GUI for a specific player.
+    default: op
 

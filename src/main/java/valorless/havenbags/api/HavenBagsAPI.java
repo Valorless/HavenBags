@@ -361,7 +361,6 @@ public class HavenBagsAPI {
 	
 	/**
 	 * Checks if the player has any ethereal bags.
-	 * @param bagId ignored identifier
 	 * @param player player to check
 	 * @return true if the player has one or more ethereal bags
 	 */
@@ -401,37 +400,43 @@ public class HavenBagsAPI {
 	}
 	
 	/**
-	 * Upgrades the given bag ItemStack to the next size tier.
-	 * Increases the bag size by 9 slots, updates weight limit if applicable,
-	 * and changes texture based on new size and owner status.
-	 * 
-	 * @param bag The ItemStack representing the bag to upgrade.
-	 * @return A new ItemStack representing the upgraded bag, or the original bag if already at max size.
+	 * Upgrades a bag item to the next size tier in-place.
+	 * <p>
+	 * Increases size by 9 slots up to 54, updates stored size/weight metadata,
+	 * refreshes lore, and optionally updates the texture based on owner state and config.
+	 * </p>
+	 *
+	 * @param bag the bag item to upgrade
+	 * @param player player context forwarded to {@link HavenBags#updateBagLore(ItemStack, Player)};
+	 *               required for downstream lore/updateNew flows that depend on player data
+	 * @return the same item instance after upgrade, or unchanged when not upgradable
 	 */
-	public static ItemStack upgradeBag(@NotNull ItemStack bag) {
+	public static ItemStack upgradeBag(@NotNull ItemStack bag, @NotNull Player player) {
+		if(!isBag(bag)) return bag;
 		if(PDC.has(bag, "upgrade") && PDC.getBoolean(bag, "upgrade") == false) {
 			return bag;
 		}
 		int size = PDC.getInteger(bag, "size");
 		if(size == 54) return bag;
 		int newSize = size+9;
-		ItemStack clonedBag = bag.clone();
 		String owner = PDC.getString(bag, "owner");
-		
-		PDC.setinteger(clonedBag, "size", newSize);
+		Bag data = getBagData(bag);
+		data.setSize(newSize);
+		PDC.setInteger(bag, "size", newSize);
+
 		if(Main.weight.getBool("weight-per-size")) {
-			PDC.setDouble(clonedBag, "weight-limit", Main.weight.getDouble(String.format("weight-size-%s", newSize)));
+			PDC.setDouble(bag, "weight-limit", Main.weight.getDouble(String.format("weight-size-%s", newSize)));
 		}
-		HavenBags.updateBagLore(clonedBag, null, true);
+		HavenBags.updateBagLore(bag, player);
 		if(Main.config.getBool("bag-textures.enabled") && !Main.config.getBool("upgrades.keep-texture")) {
 			if(owner.equalsIgnoreCase("ownerless")) {
-				HeadCreator.setTextureValue(clonedBag, Main.config.getString(String.format("bag-textures.size-ownerless-%s", newSize)));
+				HeadCreator.setTextureValue(bag, Main.config.getString(String.format("bag-textures.size-ownerless-%s", newSize)));
 			}else {
-				HeadCreator.setTextureValue(clonedBag, Main.config.getString(String.format("bag-textures.size-%s", newSize)));
+				HeadCreator.setTextureValue(bag, Main.config.getString(String.format("bag-textures.size-%s", newSize)));
 			}
 		}
 		
-		return clonedBag;
+		return bag;
 	}
 	
 	/**
@@ -749,7 +754,7 @@ public class HavenBagsAPI {
 
 		PDC.setString(bagItem, "uuid", "null");
 		PDC.setString(bagItem, "owner", "null");
-		PDC.setinteger(bagItem, "size", size);
+		PDC.setInteger(bagItem, "size", size);
 		PDC.setBoolean(bagItem, "binding", binding);
 		
 		return bagItem;
@@ -758,7 +763,7 @@ public class HavenBagsAPI {
     /**
 	 * Checks if the bag is empty.
 	 * 
-	 * @param uuid The item of the bag to check.
+	 * @param bag The bag item to check.
 	 * @return true if the bag is empty, false otherwise.
 	 */
 	public static boolean isBagEmpty(@NotNull ItemStack bag) {

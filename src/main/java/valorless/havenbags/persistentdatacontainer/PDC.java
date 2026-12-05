@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.UUID;
 
 import valorless.havenbags.Main;
-import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.tags.Tags;
 import valorless.valorlessutils.utils.Utils;
 
@@ -76,7 +75,7 @@ public class PDC {
     }
 
     // ===== INTEGER =====
-    public static void setinteger(ItemStack item, String key, Integer value) {
+    public static void setInteger(ItemStack item, String key, Integer value) {
     	if(value == null) {
     		remove(item, key);
     		return;

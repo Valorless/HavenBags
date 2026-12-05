@@ -4,6 +4,7 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.event.HandlerList;
 import org.bukkit.scheduler.BukkitTask;
+import valorless.havenbags.commands.CommandListener;
 import valorless.havenbags.configconversion.*;
 import valorless.havenbags.database.*;
 import valorless.havenbags.features.*;

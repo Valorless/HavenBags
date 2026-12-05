@@ -7,6 +7,7 @@ import java.util.List;
 
 import com.nexomc.nexo.api.NexoItems;
 import io.th0rgal.oraxen.api.OraxenItems;
+import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -284,7 +285,7 @@ public class UpgradeGUI implements Listener {
 			}
 
 			if(Main.weight.getBool("weight-per-size")) {
-				Database.getBag(HavenBags.getBagUUID(clicked), null).setWeightMax(Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
+				Database.getBag(HavenBags.getBagUUID(clicked)).setWeightMax(Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
 				//Database.setWeightMax(HavenBags.getBagUUID(clicked), Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
 				Log.debug("[UpgradeGUI] Weight Limit set to " + Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
 			}
@@ -532,6 +533,10 @@ public class UpgradeGUI implements Listener {
 				req = req.substring(7);
 				type = 2;
 			}
+			if(req.startsWith("craftengine:")) {
+				req = req.substring(12);
+				type = 3;
+			}
 			String[] split = req.split(":");
 			String material = split[0];
 			int amount = Integer.parseInt(split[1]);
@@ -554,6 +559,19 @@ public class UpgradeGUI implements Listener {
 					if(!OraxenItems.exists(token)) return null;
 					if(token.getAmount() < amount) return null;
 					if(OraxenItems.getIdByItem(token).equalsIgnoreCase(id)) {
+						upgAmount = amount;
+						ItemStack result = bag.clone();
+						resultType = ResultType.Upgrade;
+						return getUpgradeResult(result, size+9, bag);
+					}else return null;
+
+				}
+				case 3 -> {
+					String id = material;
+					if(CraftEngineItems.byId(id) == null) return null;
+					if(CraftEngineItems.byItemStack(token) == null) return null;
+					if(token.getAmount() < amount) return null;
+					if(CraftEngineItems.byItemStack(token).id().toString().equalsIgnoreCase(id)) {
 						upgAmount = amount;
 						ItemStack result = bag.clone();
 						resultType = ResultType.Upgrade;
@@ -650,7 +668,7 @@ public class UpgradeGUI implements Listener {
 
 		meta.setLore(newLore);
 		item.setItemMeta(meta);
-		PDC.setinteger(item, "size", to);
+		PDC.setInteger(item, "size", to);
 		if(Main.weight.getBool("weight-per-size")) {
 			PDC.setDouble(item, "weight-limit", Main.weight.getDouble(String.format("weight-size-%s", to)));
 		}

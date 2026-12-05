@@ -231,7 +231,7 @@ public class BagUpgrade implements Listener{
 			}*/
 			meta.setLore(newLore);
 			item.setItemMeta(meta);
-			PDC.setinteger(item, "size", to);
+			PDC.setInteger(item, "size", to);
 			if(Main.weight.getBool("weight-per-size")) {
 				PDC.setDouble(item, "weight-limit", Main.weight.getDouble(String.format("weight-size-%s", to)));
 			}

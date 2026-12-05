@@ -112,6 +112,12 @@ public class TabCompletion implements TabCompleter {
 					subCommands.add("ethereal"); // Manage ethereal bag settings
 				}
 			}
+			if (sender.hasPermission("havenbags.size")) {
+				subCommands.add("size");
+			}
+			if (sender.hasPermission("havenbags.upgradegui")) {
+				subCommands.add("upgradegui");
+			}
 
 			if (sender.isOp()) {
 				subCommands.add("customcontent");
@@ -125,7 +131,7 @@ public class TabCompletion implements TabCompleter {
 			String cmd = args[1];
 			if (args[0].equalsIgnoreCase("create") && sender.hasPermission("havenbags.create")) {
 				// /bags create <size>
-				List<String> sizes = new ArrayList<String>();
+				List<String> sizes = new ArrayList<>();
 				sizes.add("ownerless");
 				sizes.add("9");
 				sizes.add("18");
@@ -137,8 +143,7 @@ public class TabCompletion implements TabCompleter {
 			}
 			if (args[0].equalsIgnoreCase("give") && sender.hasPermission("havenbags.give")) {
 				// /bags give <player>
-				List<String> playerNames = getOnlinePlayerNames();
-				StringUtil.copyPartialMatches(cmd, playerNames, completions);
+				StringUtil.copyPartialMatches(cmd, getOnlinePlayerNames(), completions);
 			}
 			if (args[0].equalsIgnoreCase("restore") && sender.hasPermission("havenbags.restore")) {
 				StringUtil.copyPartialMatches(cmd, getBagOwners(), completions);
@@ -147,7 +152,7 @@ public class TabCompletion implements TabCompleter {
 				StringUtil.copyPartialMatches(cmd, getBagOwners(), completions);
 			}
 			if (args[0].equalsIgnoreCase("gui") && sender.hasPermission("havenbags.gui")) {
-				List<String> cmds = new ArrayList<String>();
+				List<String> cmds = new ArrayList<>();
 				cmds.add("create");
 				cmds.add("restore");
 				StringUtil.copyPartialMatches(cmd, cmds, completions);
@@ -175,7 +180,7 @@ public class TabCompletion implements TabCompleter {
 				StringUtil.copyPartialMatches(cmd, getTextures(), completions);
 			}
 			if (args[0].equalsIgnoreCase("token") && sender.hasPermission("havenbags.token")) {
-				List<String> cmds = new ArrayList<String>();
+				List<String> cmds = new ArrayList<>();
 				cmds.add("texture");
 				cmds.add("custommodeldata");
 				cmds.add("itemmodel");
@@ -183,7 +188,7 @@ public class TabCompletion implements TabCompleter {
 				StringUtil.copyPartialMatches(cmd, cmds, completions);
 			}
 			if (args[0].equalsIgnoreCase("convertdatabase") && sender.hasPermission("havenbags.database")) {
-				List<String> cmds = new ArrayList<String>();
+				List<String> cmds = new ArrayList<>();
 				cmds.add("FILES");
 				cmds.add("MYSQL");
 				cmds.add("MYSQLPLUS");
@@ -191,14 +196,14 @@ public class TabCompletion implements TabCompleter {
 				StringUtil.copyPartialMatches(cmd, cmds, completions);
 			}
 			if (args[0].equalsIgnoreCase("customcontent") && sender.hasPermission("havenbags.editor")) {
-				List<String> cmds = new ArrayList<String>();
+				List<String> cmds = new ArrayList<>();
 				cmds.add("edit");
 				cmds.add("load");
 				cmds.add("save");
 				StringUtil.copyPartialMatches(cmd, cmds, completions);
 			}
 			if (args[0].equalsIgnoreCase("autosort") && sender.hasPermission("havenbags.autosort")) {
-				List<String> cmds = new ArrayList<String>();
+				List<String> cmds = new ArrayList<>();
 				cmds.add("on");
 				cmds.add("off");
 				StringUtil.copyPartialMatches(cmd, cmds, completions);
@@ -210,13 +215,13 @@ public class TabCompletion implements TabCompleter {
 				StringUtil.copyPartialMatches(cmd, cmds, completions);
 			}
 			if (args[0].equalsIgnoreCase("magnet") && sender.hasPermission("havenbags.magnet")) {
-				List<String> cmds = new ArrayList<String>();
+				List<String> cmds = new ArrayList<>();
 				cmds.add("on");
 				cmds.add("off");
 				StringUtil.copyPartialMatches(cmd, cmds, completions);
 			}
 			if (args[0].equalsIgnoreCase("refill") && sender.hasPermission("havenbags.refill")) {
-				List<String> cmds = new ArrayList<String>();
+				List<String> cmds = new ArrayList<>();
 				cmds.add("on");
 				cmds.add("off");
 				StringUtil.copyPartialMatches(cmd, cmds, completions);
@@ -241,6 +246,19 @@ public class TabCompletion implements TabCompleter {
 					if(sender.hasPermission("havenbags.ethereal.admin")) bags.add("remove");
 					StringUtil.copyPartialMatches(cmd, bags, completions);
 				}
+			}
+			if (args[0].equalsIgnoreCase("size") && sender.hasPermission("havenbags.size")) {
+				List<String> sizes = new ArrayList<>();
+				sizes.add("9");
+				sizes.add("18");
+				sizes.add("27");
+				sizes.add("36");
+				sizes.add("45");
+				sizes.add("54");
+				StringUtil.copyPartialMatches(cmd, sizes, completions);
+			}
+			if (args[0].equalsIgnoreCase("upgradegui") && sender.hasPermission("havenbags.upgradegui")) {
+				StringUtil.copyPartialMatches(cmd, getOnlinePlayerNames(), completions);
 			}
 		}
 		else if(args.length == 3) {

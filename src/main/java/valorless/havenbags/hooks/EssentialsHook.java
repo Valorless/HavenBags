@@ -1,14 +1,12 @@
 package valorless.havenbags.hooks;
 
-import com.earth2me.essentials.User;
-import net.ess3.api.IUser;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.java.JavaPlugin;
 
+import com.earth2me.essentials.User;
 import net.ess3.api.IEssentials;
-import valorless.havenbags.Main;
+
 import valorless.havenbags.logging.Log;
 
 import java.util.ArrayList;
@@ -57,17 +55,17 @@ public class EssentialsHook {
 		return players;
 	}
 
-	/**
-	 * Gets the EssentialsX IUser instance for a player.
-	 * <p>
-	 * The IUser interface provides access to EssentialsX player data and methods.
-	 *
-	 * @param player the player to get the IUser for
-	 * @return the IUser instance for the specified player
-	 */
-	public static IUser getIUser(Player player) {
-		return instance.getUser(player);
-	}
+	///**
+	// * Gets the EssentialsX IUser instance for a player.
+	// * <p>
+	// * The IUser interface provides access to EssentialsX player data and methods.
+	// *
+	// * @param player the player to get the IUser for
+	// * @return the IUser instance for the specified player
+	// */
+	//public static IUser getIUser(Player player) {
+	//	return instance.getUser(player);
+	//}
 
 	/**
 	 * Gets the EssentialsX User instance for a player.

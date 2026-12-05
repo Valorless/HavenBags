@@ -87,7 +87,7 @@ public class CustomBags {
 			PDC.setString(item, "owner", "null");
 			PDC.setStringList(item, "lore", file.getStringList(String.format("bags.%s.lore", key)));
 			PDC.setString(item, "name", file.getString(String.format("bags.%s.displayname", key)));
-			PDC.setinteger(item, "size", file.getInt(String.format("bags.%s.properties.size", key)));
+			PDC.setInteger(item, "size", file.getInt(String.format("bags.%s.properties.size", key)));
 			PDC.setBoolean(item, "binding", !file.getBool(String.format("bags.%s.properties.ownerless", key)));
 			PDC.setBoolean(item, "upgrade", file.getBool(String.format("bags.%s.properties.upgradeable", key)));
 			PDC.setBoolean(item, "skin", file.getBool(String.format("bags.%s.properties.allow-skin-token", key)));

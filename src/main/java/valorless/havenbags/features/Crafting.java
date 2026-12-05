@@ -111,7 +111,7 @@ public class Crafting implements Listener {
 		bagItem.setItemMeta(bagMeta);
 		//PDC.SetString(bagItem, "bag-uuid", "null");
 		//PDC.SetString(bagItem, "bag-owner", "null");
-		PDC.setinteger(bagItem, "size", size*9);
+		PDC.setInteger(bagItem, "size", size*9);
 		if(config.GetString("recipes." + recipe + ".type").equalsIgnoreCase("bound")) {
 			PDC.setBoolean(bagItem, "binding", true);
 		} else if(config.GetString("recipes." + recipe + ".type").equalsIgnoreCase("ownerless")) {
