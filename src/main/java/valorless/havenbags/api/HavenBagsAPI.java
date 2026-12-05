@@ -451,6 +451,7 @@ public class HavenBagsAPI {
 			throw new IllegalArgumentException("Provided texture is not valid Base64!");
 		}
 		HeadCreator.setTextureValue(bag, base64Texture);
+		getBagData(bag).setTexture(base64Texture);
 	}
 	
 	/**
@@ -467,7 +468,9 @@ public class HavenBagsAPI {
 	 * Refreshes the lore of the specified bag item to reflect its current state.
 	 * 
 	 * @param bag The ItemStack representing the bag to refresh.
+	 * @deprecated Use {@link #refreshBagLore(ItemStack, Player)} instead, providing a player context for placeholder parsing.
 	 */
+	@Deprecated
 	public static void refreshBagLore(@NotNull ItemStack bag) {
 		HavenBags.updateBagLore(bag, null);
 	}

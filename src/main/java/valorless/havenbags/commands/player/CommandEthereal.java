@@ -5,7 +5,7 @@ import org.bukkit.entity.Player;
 import valorless.havenbags.Lang;
 import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.database.EtherealBags;
-import valorless.havenbags.features.AutoPickup;
+import valorless.havenbags.features.bag.AutoPickup;
 
 public class CommandEthereal {
 	

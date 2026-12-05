@@ -6,7 +6,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -16,7 +15,7 @@ import valorless.havenbags.*;
 import valorless.havenbags.database.EtherealBags;
 import valorless.havenbags.datamodels.EtherealBagSettings;
 import valorless.havenbags.datamodels.Sound;
-import valorless.havenbags.features.AutoSorter;
+import valorless.havenbags.features.bag.AutoSorter;
 import valorless.havenbags.logging.Log;
 
 

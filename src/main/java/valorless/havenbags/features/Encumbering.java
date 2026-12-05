@@ -47,6 +47,7 @@ public class Encumbering implements Listener {
 		public Player player = null;
 		public BagWeight(Player player, Double weight) {
 			this.player = player;
+			this.weight = weight;
 		}
 	}
 	
@@ -58,7 +59,7 @@ public class Encumbering implements Listener {
 	}
 	
 	static boolean contains(Player player) {
-		for(BagWeight bag : bagWeights) {
+		for(BagWeight bag : bagWeights){
 			if(bag.player == player) return true;
 		}
 		return false;
@@ -89,7 +90,7 @@ public class Encumbering implements Listener {
 		for(Player player : Bukkit.getOnlinePlayers()) {
 			if(!player.getActivePotionEffects().isEmpty()) {
 				for(PotionEffect effect : effects) {
-					Log.debug("[DI-96] " + effect.toString());
+					Log.debug("[Encumbering] " + effect.toString());
 					if(player.hasPotionEffect(effect.getType())) {
 						for(PotionEffect eff : player.getActivePotionEffects()) {
 							if(eff.getAmplifier() != effect.getAmplifier()) continue;
@@ -144,9 +145,7 @@ public class Encumbering implements Listener {
     public void onPlayerDropItem(PlayerDropItemEvent e) {
 		if(!enabled) return;
 		Player player = e.getPlayer();
-		if(HavenBags.isBag(e.getItemDrop().getItemStack())) {
-			updateWeight(player);
-		}
+		if(HavenBags.isBag(e.getItemDrop().getItemStack())) updateWeight(player);
 	}
 	
 	

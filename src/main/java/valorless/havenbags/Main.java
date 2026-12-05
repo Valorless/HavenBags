@@ -8,6 +8,7 @@ import valorless.havenbags.commands.CommandListener;
 import valorless.havenbags.configconversion.*;
 import valorless.havenbags.database.*;
 import valorless.havenbags.features.*;
+import valorless.havenbags.features.bag.*;
 import valorless.havenbags.gui.FeaturesGUI;
 import valorless.havenbags.gui.UpgradeGUI;
 import valorless.havenbags.hooks.*;

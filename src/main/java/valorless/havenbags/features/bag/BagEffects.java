@@ -1,9 +1,7 @@
-package valorless.havenbags.features;
+package valorless.havenbags.features.bag;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map.Entry;
 import java.util.UUID;
 
 import org.bukkit.Bukkit;

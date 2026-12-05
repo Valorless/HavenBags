@@ -1,4 +1,4 @@
-package valorless.havenbags.features;
+package valorless.havenbags.features.bag;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;

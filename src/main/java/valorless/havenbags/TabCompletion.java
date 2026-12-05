@@ -20,8 +20,8 @@ import org.bukkit.util.StringUtil;
 import valorless.havenbags.database.EtherealBags;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.enums.BagState;
-import valorless.havenbags.features.AutoPickup;
-import valorless.havenbags.features.BagEffects;
+import valorless.havenbags.features.bag.AutoPickup;
+import valorless.havenbags.features.bag.BagEffects;
 import valorless.havenbags.features.CustomBags;
 
 public class TabCompletion implements TabCompleter {

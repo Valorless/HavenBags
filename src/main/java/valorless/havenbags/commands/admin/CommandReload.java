@@ -6,7 +6,7 @@ import valorless.havenbags.Database;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.commands.HBCommand;
-import valorless.havenbags.features.AutoPickup;
+import valorless.havenbags.features.bag.AutoPickup;
 import valorless.havenbags.features.BagHealth;
 import valorless.havenbags.features.Crafting;
 import valorless.havenbags.features.CustomBags;

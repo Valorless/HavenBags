@@ -1,4 +1,4 @@
-package valorless.havenbags.features;
+package valorless.havenbags.features.bag;
 
 import java.util.List;
 import java.util.UUID;

@@ -1,8 +1,7 @@
-package valorless.havenbags.features;
+package valorless.havenbags.features.bag;
 
 import java.util.List;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;

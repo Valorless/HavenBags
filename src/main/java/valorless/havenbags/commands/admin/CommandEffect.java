@@ -13,7 +13,7 @@ import valorless.havenbags.Lang;
 import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.Placeholder;
-import valorless.havenbags.features.BagEffects;
+import valorless.havenbags.features.bag.BagEffects;
 import valorless.havenbags.persistentdatacontainer.PDC;
 
 public class CommandEffect {

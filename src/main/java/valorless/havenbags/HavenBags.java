@@ -27,6 +27,10 @@ import valorless.havenbags.datamodels.Sound;
 import valorless.havenbags.enums.BagState;
 import valorless.havenbags.enums.TokenType;
 import valorless.havenbags.features.*;
+import valorless.havenbags.features.bag.AutoCraft;
+import valorless.havenbags.features.bag.AutoPickup;
+import valorless.havenbags.features.bag.AutoSorter;
+import valorless.havenbags.features.bag.BagEffects;
 import valorless.havenbags.mods.HavenBagsPreview;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.Base64Validator;
@@ -1153,7 +1157,7 @@ public class HavenBags {
 	}
 
 	public static List<BagSimple> getBagsDataInInventory(Player player) {
-		List<BagSimple> bags = new ArrayList<BagSimple>();
+		List<BagSimple> bags = new ArrayList<>();
 		//Log.Debug(Main.plugin, "[DI-156-1] " + "Checking for bags.");
 		for(ItemStack i : player.getInventory().getContents()) {
 			if(HavenBags.isBag(i) && BagState.getState(i) == BagState.USED) {

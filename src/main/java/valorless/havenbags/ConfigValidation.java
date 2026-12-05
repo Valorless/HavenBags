@@ -2,7 +2,7 @@ package valorless.havenbags;
 
 import java.util.List;
 
-import valorless.havenbags.features.AutoPickup;
+import valorless.havenbags.features.bag.AutoPickup;
 import valorless.havenbags.logging.Log;
 
 public class ConfigValidation {

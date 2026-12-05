@@ -2,11 +2,11 @@ package valorless.havenbags.gui;
 
 import com.nexomc.nexo.api.NexoItems;
 import io.th0rgal.oraxen.api.OraxenItems;
+import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.*;
 import org.bukkit.inventory.Inventory;
@@ -19,12 +19,13 @@ import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.Filter;
 import valorless.havenbags.enums.GUIAction;
-import valorless.havenbags.features.AutoPickup;
+import valorless.havenbags.features.bag.AutoPickup;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.GUI;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
 import valorless.havenbags.logging.Log;
+import valorless.valorlessutils.items.ItemUtils;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -402,12 +403,16 @@ public class FeaturesGUI implements Listener {
 				NexoItems.itemFromId(enabled.replace("nexo:", "")).build() :
 				enabled.startsWith("oraxen:") ?
 						OraxenItems.getItemById(enabled.replace("oraxen:", "")).build() :
-						new ItemStack(Material.valueOf(enabled.toUpperCase()));
+						enabled.startsWith("craftengine:") ?
+								CraftEngineItems.byId(enabled.replace("craftengine:", "")).buildBukkitItem() :
+								new ItemStack(Material.valueOf(enabled.toUpperCase()));
 		ItemStack disabledItem = disabled.startsWith("nexo:") ?
 				NexoItems.itemFromId(disabled.replace("nexo:", "")).build() :
 				disabled.startsWith("oraxen:") ?
 						OraxenItems.getItemById(disabled.replace("oraxen:", "")).build() :
-						new ItemStack(Material.valueOf(disabled.toUpperCase()));
+						disabled.startsWith("craftengine:") ?
+								CraftEngineItems.byId(disabled.replace("craftengine:", "")).buildBukkitItem() :
+								new ItemStack(Material.valueOf(disabled.toUpperCase()));
 
 		ItemMeta emeta = enabledItem.getItemMeta();
 		emeta.setDisplayName(Lang.parse(Main.config.getString(String.format("features-gui.slots.%s.name", key)), player));
@@ -438,7 +443,9 @@ public class FeaturesGUI implements Listener {
 				NexoItems.itemFromId(nullMat.replace("nexo:", "")).build() :
 				nullMat.startsWith("oraxen:") ?
 						OraxenItems.getItemById(nullMat.replace("oraxen:", "")).build() :
-						new ItemStack(Material.valueOf(nullMat.toUpperCase()));
+						nullMat.startsWith("craftengine:") ?
+								CraftEngineItems.byId(nullMat.replace("craftengine:", "")).buildBukkitItem() :
+								new ItemStack(Material.valueOf(nullMat.toUpperCase()));
 		ItemMeta nullMeta = nullEntry.getItemMeta();
 		nullMeta.setDisplayName(Lang.parse(AutoPickup.filter.getString("gui.reset-filter.displayname"), player));
 
@@ -457,7 +464,9 @@ public class FeaturesGUI implements Listener {
 					NexoItems.itemFromId(filter.guiIcon.replace("nexo:", "")).build() :
 					filter.guiIcon.startsWith("oraxen:") ?
 							OraxenItems.getItemById(filter.guiIcon.replace("oraxen:", "")).build() :
-							new ItemStack(Material.valueOf(filter.guiIcon.toUpperCase()));
+							filter.guiIcon.startsWith("craftengine:") ?
+									CraftEngineItems.byId(filter.guiIcon.replace("craftengine:", "")).buildBukkitItem() :
+									new ItemStack(Material.valueOf(filter.guiIcon.toUpperCase()));
 			ItemMeta meta = guiEntry.getItemMeta();
 			meta.setDisplayName(Lang.parse(filter.displayname, player));
 
@@ -473,12 +482,25 @@ public class FeaturesGUI implements Listener {
 				if(i >= cap) break;
 
                 try {
-					Material mat = Material.valueOf(entry.toUpperCase());
-					lore.add(
-							Lang.parse(
-									String.format(lineFormat, Main.translator.translate(mat.getTranslationKey()))
-									, player)
-					);
+					ItemStack ent = entry.startsWith("nexo:") ?
+							NexoItems.itemFromId(entry.replace("nexo:", "")).build() :
+							entry.startsWith("oraxen:") ?
+									OraxenItems.getItemById(entry.replace("oraxen:", "")).build() :
+									entry.startsWith("craftengine:") ?
+											CraftEngineItems.byId(entry.replace("craftengine:", "")).buildBukkitItem() :
+											null;
+
+					if(ent != null){
+						lore.add(Lang.parse(String.format(lineFormat, itemName(ent)), player));
+					}
+					else {
+						Material mat = Material.valueOf(entry.toUpperCase());
+						lore.add(
+								Lang.parse(
+										String.format(lineFormat, Main.translator.translate(mat.getTranslationKey()))
+										, player)
+						);
+					}
 				}catch(Exception e) {
 					Log.stackTrace(String.format("Failed to translate '%s'.", entry), e);
 					lore.add(Lang.parse(String.format(lineFormat, entry), player));
@@ -501,4 +523,21 @@ public class FeaturesGUI implements Listener {
 
 		return filters;
 	}
+
+	public String itemName(ItemStack item){
+		if (item.hasItemMeta()) {
+			if (item.getItemMeta().hasDisplayName()) {
+				return item.getItemMeta().getDisplayName();
+			}
+			else if (ItemUtils.HasItemName(item)) {
+				return ItemUtils.GetItemName(item);
+			}
+			else {
+				return Main.translator.translate(item.getType().getTranslationKey());
+			}
+		}
+		else {
+			return Main.translator.translate(item.getType().getTranslationKey());
+		}
+    }
 }

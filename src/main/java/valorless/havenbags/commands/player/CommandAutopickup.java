@@ -13,7 +13,7 @@ import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.datamodels.Placeholder;
-import valorless.havenbags.features.AutoPickup;
+import valorless.havenbags.features.bag.AutoPickup;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
 

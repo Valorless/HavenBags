@@ -30,7 +30,7 @@ import valorless.havenbags.enums.BagState;
 import valorless.havenbags.enums.TokenType;
 import valorless.havenbags.events.HavenEvents;
 import valorless.havenbags.events.gui.PrepareUpgradeEvent;
-import valorless.havenbags.features.BagEffects;
+import valorless.havenbags.features.bag.BagEffects;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.Base64Validator;
 import valorless.havenbags.utils.HeadCreator;

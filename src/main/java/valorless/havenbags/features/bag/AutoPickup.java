@@ -1,4 +1,4 @@
-package valorless.havenbags.features;
+package valorless.havenbags.features.bag;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -36,8 +36,6 @@ import valorless.havenbags.datamodels.Sound;
 import valorless.havenbags.enums.BagState;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.TextFeatures;
-import valorless.valorlessutils.Server;
-import valorless.valorlessutils.Server.Version;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.config.Config;
 import valorless.valorlessutils.tags.TagType;
@@ -99,7 +97,7 @@ public class AutoPickup implements Listener {
 		Log.info("Creating CustomItemTags..");
 		for(String tag : filter.getConfigurationSection("custom-item-tags").getKeys(false)) {
 			List<String> items = new ArrayList<>();
-			for(String item : filter.getStringList(String.format("filters.%s", tag))) {
+			for(String item : filter.getStringList(String.format("custom-item-tags.%s", tag))) {
 				if(item.startsWith("#")) {
 					List<Material> materials = getTagItems(item.substring(1)); // remove # and get materials.
 					if(materials.isEmpty()){
@@ -114,6 +112,7 @@ public class AutoPickup implements Listener {
 				}
 			}
 			customItemTags.add(new CustomItemTag("#" + tag, items));
+			Log.debug("[AutoPickup] " + "CustomItemTag: " + tag + items.toString());
 		}
 		long endTime1 = System.currentTimeMillis();
 		long duration1 = endTime1 - startTime1;
