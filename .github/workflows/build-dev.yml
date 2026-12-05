@@ -86,6 +86,21 @@ jobs:
       run: |
         sed -i "s/<version>0.0.0<\/version>/<version>${{ env.VERSION }}<\/version>/g" pom.github.xml
 
+    # Extract repositories/dependencies from main pom.xml
+    - name: Get repositories/dependencies from main pom.xml
+      id: get_repos
+      run: |
+        REPOS=$(grep -oPm1 "(?<=<repositories>)[^<]+" pom.xml)
+        echo "REPOS=${REPOS}" >> $GITHUB_ENV
+        DEPENDS=$(grep -oPm1 "(?<=<dependencies>)[^<]+" pom.xml)
+        echo "DEPENDS=${DEPENDS}" >> $GITHUB_ENV
+
+    # Replace <repositories></repositories> <dependencies></dependencies> in github/pom.xml
+    - name: Update repositories/dependencies in pom.github.xml
+      run: |
+        sed -i "s/<repositories><\/repositories>/<repositories>${{ env.REPOS }}<\/repositories>/g" pom.github.xml
+        sed -i "s/<dependencies><\/dependencies>/<dependencies>${{ env.DEPENDS }}<\/dependencies>/g" pom.github.xml
+
     # Clean with Maven using the custom pom.xml in github folder
     - name: Clean with Maven
       run: mvn clean -f pom.github.xml
