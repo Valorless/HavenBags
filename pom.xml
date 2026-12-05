@@ -308,6 +308,11 @@
             <id>oraxen</id>
             <url>https://repo.oraxen.com/releases</url>
         </repository>
+
+        <repository>
+            <id>momirealms-repo</id>
+            <url>https://repo.momirealms.net/releases/</url>
+        </repository>
     </repositories>
     <dependencies>
         <dependency>
@@ -383,35 +388,6 @@
             <!-- Update to latest version -->
             <scope>provided</scope>
         </dependency>
-        <!--  
-        <dependency>
-            <groupId>net.essentialsx</groupId>
-            <artifactId>EssentialsX</artifactId>
-            <version>2.19.0</version>
-            <scope>provided</scope>
-        </dependency>
-    <dependency>
-        <groupId>io.papermc</groupId>
-        <artifactId>paperlib</artifactId>
-        <version>1.0.6</version>
-        <scope>provided</scope>
-     </dependency>
-     -->
-        <!--
-    <dependency>
-    <groupId>com.ssomar.executableblocks</groupId>
-    <artifactId>ExecutableBlocks</artifactId>
-    <version>5.25.6.1</version>
-    <scope>system</scope>
-    <systemPath>${basedir}\dependencies\ExecutableBlocks.jar</systemPath>
-</dependency>
-    <dependency>
-    <groupId>com.ssomar.executableblocks</groupId>
-    <artifactId>ExecutableBlocks</artifactId>
-    <version>5.25.6.1</version>
-    <scope>system</scope>
-    <systemPath>${basedir}\dependencies\SCore.jar</systemPath>
-</dependency> -->
 <dependency>
     <groupId>com.github.retrooper</groupId>
     <artifactId>packetevents-spigot</artifactId>
@@ -428,7 +404,7 @@
 		<dependency>
 			<groupId>net.essentialsx</groupId>
 			<artifactId>EssentialsX</artifactId>
-			<version>2.19.0</version>
+			<version>2.21.0</version>
 			<scope>provided</scope>
 			<exclusions>
 				<exclusion>
@@ -472,5 +448,17 @@
                 </exclusion>
             </exclusions>
     </dependency>
+        <dependency>
+            <groupId>net.momirealms</groupId>
+            <artifactId>craft-engine-core</artifactId>
+            <version>26.11</version> <!-- replace "{version}" with the plugin stable version -->
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>net.momirealms</groupId>
+            <artifactId>craft-engine-bukkit</artifactId>
+            <version>26.11</version> <!-- for instance 0.0.60 -->
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
 </project>
