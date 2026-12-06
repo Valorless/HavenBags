@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import com.nexomc.nexo.api.NexoItems;
 import io.th0rgal.oraxen.api.OraxenItems;
+import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -49,6 +50,10 @@ public class CustomBags {
 			else if(material.startsWith("oraxen:")){
 				String oraxenId = material.substring(7);
 				item = OraxenItems.getItemById(oraxenId).build();
+			}
+			else if(material.startsWith("craftengine:")){
+				String craftengineId = material.substring(12);
+				item = CraftEngineItems.byId(craftengineId).buildBukkitItem();
 			}
 			else {
 				Material mat = file.getMaterial(String.format("bags.%s.material", key));

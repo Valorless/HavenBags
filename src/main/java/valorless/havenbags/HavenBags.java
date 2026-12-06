@@ -5,6 +5,8 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
 import com.nexomc.nexo.api.NexoItems;
+import io.th0rgal.oraxen.api.OraxenItems;
+import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -1066,19 +1068,27 @@ public class HavenBags {
 
 	public static ItemStack createSkinToken(String value, TokenType type) {
 		String name = Main.config.getString("token.skin.displayname");
-		Material material = Main.config.getMaterial("token.skin.material");
+		String material = Main.config.getString("token.skin.material");
 		int cmd = Main.config.getInt("token.skin.custommodeldata");
 		String itemModel = Main.config.getString("token.skin.itemmodel");
 		String skin = null;
 		List<String> lore = Main.config.getStringList("token.skin.lore");
-		List<Placeholder> ph = new ArrayList<Placeholder>();
+		List<Placeholder> ph = new ArrayList<>();
 		boolean isBase64 = (long) value.length() > 30;
 		if(!isBase64) {
 			skin = Main.textures.getString(String.format("textures.%s", value));
 		}
 		//Log.Info(Main.plugin, "Creating skin token with value: " + value + " and resolved skin: " + skin);
 
-		ItemStack item = new ItemStack(material);
+		//ItemStack item = new ItemStack(material);
+		ItemStack item = material.startsWith("nexo:") ?
+				NexoItems.itemFromId(material.replace("nexo:", "")).build() :
+				material.startsWith("oraxen:") ?
+						OraxenItems.getItemById(material.replace("oraxen:", "")).build() :
+						material.startsWith("craftengine:") ?
+								CraftEngineItems.byId(material.replace("craftengine:", "")).buildBukkitItem() :
+								new ItemStack(Material.valueOf(material.toUpperCase()));
+
 		// Set this first to give the item ItemMeta
 		PDC.setString(item, "token-skin", value);
 		PDC.setString(item, "token-type", type.toString());
@@ -1095,7 +1105,7 @@ public class HavenBags {
 				}catch(Exception E) {}
 			}
 		}
-		List<String> l = new ArrayList<String>();
+		List<String> l = new ArrayList<>();
 		for (String line : lore) {
 			if(!Utils.IsStringNullOrEmpty(line)) {
 				l.add(Lang.parse(line.replace("%skin%", isBase64 ? "" : value), null));
@@ -1107,7 +1117,7 @@ public class HavenBags {
 		}
 		item.setItemMeta(meta);
 
-		if(material == Material.PLAYER_HEAD && (isBase64 || skin != null)) {
+		if(Material.valueOf(material.toUpperCase()) == Material.PLAYER_HEAD && (isBase64 || skin != null)) {
 			HeadCreator.setTextureValue(item, skin != null ? skin : value);
 		}
 
@@ -1116,15 +1126,22 @@ public class HavenBags {
 
 	public static ItemStack createEffectToken(String value) {
 		String name = Main.config.getString("token.effect.displayname");
-		Material material = Main.config.getMaterial("token.effect.material");
+		String material = Main.config.getString("token.effect.material");
 		int cmd = Main.config.getInt("token.effect.custommodeldata");
 		List<String> lore = Main.config.getStringList("token.effect.lore");
 		String skin = Main.config.getString("token.effect.texture");
 		String itemModel = Main.config.getString("token.effect.itemmodel");
-		List<Placeholder> ph = new ArrayList<Placeholder>();
+		List<Placeholder> ph = new ArrayList<>();
 		ph.add(new Placeholder("%effect%", BagEffects.getEffectDisplayname(value)));
 
-		ItemStack item = new ItemStack(material);
+		//ItemStack item = new ItemStack(material);
+		ItemStack item = material.startsWith("nexo:") ?
+				NexoItems.itemFromId(material.replace("nexo:", "")).build() :
+				material.startsWith("oraxen:") ?
+						OraxenItems.getItemById(material.replace("oraxen:", "")).build() :
+						material.startsWith("craftengine:") ?
+								CraftEngineItems.byId(material.replace("craftengine:", "")).buildBukkitItem() :
+								new ItemStack(Material.valueOf(material.toUpperCase()));
 		// Set this first to give the item ItemMeta
 		PDC.setString(item, "token-effect", value);
 		PDC.setString(item, "token-type", TokenType.Effect.toString());
@@ -1133,7 +1150,7 @@ public class HavenBags {
 		if(cmd > 0) {
 			meta.setCustomModelData(cmd);
 		}
-		List<String> l = new ArrayList<String>();
+		List<String> l = new ArrayList<>();
 		for (String line : lore) {
 			if(!Utils.IsStringNullOrEmpty(line)) {
 				l.add(Lang.parse(line, ph));
@@ -1145,7 +1162,7 @@ public class HavenBags {
 		}
 		item.setItemMeta(meta);
 
-		if(material == Material.PLAYER_HEAD) {
+		if(Material.valueOf(material.toUpperCase()) == Material.PLAYER_HEAD) {
 			if(Base64Validator.isValidBase64(skin)) {
 				HeadCreator.setTextureValue(item, skin);
 			}else {
