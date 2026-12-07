@@ -21,7 +21,6 @@ import valorless.valorlessutils.Standalone;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.config.Config;
 import valorless.valorlessutils.translate.Language;
-import valorless.valorlessutils.translate.Translator;
 import valorless.valorlessutils.utils.Utils;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.InvalidConfigurationException;

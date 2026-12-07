@@ -5,6 +5,7 @@ import org.bukkit.entity.Player;
 import valorless.havenbags.Database;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
+import valorless.havenbags.Translator;
 import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.features.bag.AutoPickup;
 import valorless.havenbags.features.BagHealth;
@@ -14,7 +15,6 @@ import valorless.havenbags.features.CustomData;
 import valorless.havenbags.features.Encumbering;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.translate.Language;
-import valorless.valorlessutils.translate.Translator;
 
 public class CommandReload {
 

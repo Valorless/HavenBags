@@ -33,4 +33,15 @@ public class Reflect {
             e.printStackTrace();
         }
     }
+
+    public static Object getFieldValue(Object instance, String fieldName) {
+        try {
+            Field field = instance.getClass().getDeclaredField(fieldName);
+            field.setAccessible(true);
+            return field.get(instance);
+        } catch (NoSuchFieldException | IllegalAccessException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
 }

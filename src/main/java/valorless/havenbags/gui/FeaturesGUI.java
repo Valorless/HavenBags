@@ -491,7 +491,7 @@ public class FeaturesGUI implements Listener {
 											null;
 
 					if(ent != null){
-						lore.add(Lang.parse(String.format(lineFormat, itemName(ent)), player));
+						lore.add(Lang.parse(String.format(lineFormat, Main.translator.translate(itemName(ent))), player));
 					}
 					else {
 						Material mat = Material.valueOf(entry.toUpperCase());

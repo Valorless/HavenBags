@@ -349,56 +349,66 @@ public class HavenBags {
 					cont.add(inventory.get(i));
 					if (inventory.get(i) != null && inventory.get(i).getType() != Material.AIR) {
 						List<Placeholder> itemph = new ArrayList<>();
-						if (inventory.get(i).hasItemMeta()) {
-							if (inventory.get(i).getItemMeta().hasDisplayName()) {
-								itemph.add(new Placeholder("%item%", inventory.get(i).getItemMeta().getDisplayName()));
-								itemph.add(new Placeholder("%amount%", inventory.get(i).getAmount()));
+						String itemName = Main.translator.translate(itemName(inventory.get(i)));
+						itemph.add(new Placeholder("%item%", itemName));
+						itemph.add(new Placeholder("%amount%", inventory.get(i).getAmount()));
 
-								if (inventory.get(i).getAmount() != 1) {
-									items.add(Lang.parse(Lang.get("bag-content-item-amount"), itemph, player));
-								} else {
-									items.add(Lang.parse(Lang.get("bag-content-item"), itemph, player));
-								}
-							} else if (Server.versionHigherOrEqualTo(Version.v1_20_5)) {
-								if (ItemUtils.HasItemName(inventory.get(i))) {
-									itemph.add(new Placeholder("%item%", ItemUtils.GetItemName(inventory.get(i))));
-									itemph.add(new Placeholder("%amount%", inventory.get(i).getAmount()));
-
-									if (inventory.get(i).getAmount() != 1) {
-										items.add(Lang.parse(Lang.get("bag-content-item-amount"), itemph, player));
-									} else {
-										items.add(Lang.parse(Lang.get("bag-content-item"), itemph, player));
-									}
-								} else {
-									itemph.add(new Placeholder("%item%", Main.translator.translate(inventory.get(i).getType().getTranslationKey())));
-									itemph.add(new Placeholder("%amount%", inventory.get(i).getAmount()));
-
-									if (inventory.get(i).getAmount() != 1) {
-										items.add(Lang.parse(Lang.get("bag-content-item-amount"), itemph, player));
-									} else {
-										items.add(Lang.parse(Lang.get("bag-content-item"), itemph, player));
-									}
-								}
-							} else {
-								itemph.add(new Placeholder("%item%", Main.translator.translate(inventory.get(i).getType().getTranslationKey())));
-								itemph.add(new Placeholder("%amount%", inventory.get(i).getAmount()));
-
-								if (inventory.get(i).getAmount() != 1) {
-									items.add(Lang.parse(Lang.get("bag-content-item-amount"), itemph, player));
-								} else {
-									items.add(Lang.parse(Lang.get("bag-content-item"), itemph, player));
-								}
-							}
+						if (inventory.get(i).getAmount() != 1) {
+							items.add(Lang.parse(Lang.get("bag-content-item-amount"), itemph, player));
 						} else {
-							itemph.add(new Placeholder("%item%", Main.translator.translate(inventory.get(i).getType().getTranslationKey())));
-							itemph.add(new Placeholder("%amount%", inventory.get(i).getAmount()));
-
-							if (inventory.get(i).getAmount() != 1) {
-								items.add(Lang.parse(Lang.get("bag-content-item-amount"), itemph, player));
-							} else {
-								items.add(Lang.parse(Lang.get("bag-content-item"), itemph, player));
-							}
+							items.add(Lang.parse(Lang.get("bag-content-item"), itemph, player));
 						}
+
+						//if (inventory.get(i).hasItemMeta()) {
+						//	if (inventory.get(i).getItemMeta().hasDisplayName()) {
+						//		itemph.add(new Placeholder("%item%", inventory.get(i).getItemMeta().getDisplayName()));
+						//		itemph.add(new Placeholder("%amount%", inventory.get(i).getAmount()));
+//
+						//		if (inventory.get(i).getAmount() != 1) {
+						//			items.add(Lang.parse(Lang.get("bag-content-item-amount"), itemph, player));
+						//		} else {
+						//			items.add(Lang.parse(Lang.get("bag-content-item"), itemph, player));
+						//		}
+						//	} else if (Server.versionHigherOrEqualTo(Version.v1_20_5)) {
+						//		if (ItemUtils.HasItemName(inventory.get(i))) {
+						//			itemph.add(new Placeholder("%item%", ItemUtils.GetItemName(inventory.get(i))));
+						//			itemph.add(new Placeholder("%amount%", inventory.get(i).getAmount()));
+//
+						//			if (inventory.get(i).getAmount() != 1) {
+						//				items.add(Lang.parse(Lang.get("bag-content-item-amount"), itemph, player));
+						//			} else {
+						//				items.add(Lang.parse(Lang.get("bag-content-item"), itemph, player));
+						//			}
+						//		} else {
+						//			itemph.add(new Placeholder("%item%", Main.translator.translate(inventory.get(i).getType().getTranslationKey())));
+						//			itemph.add(new Placeholder("%amount%", inventory.get(i).getAmount()));
+//
+						//			if (inventory.get(i).getAmount() != 1) {
+						//				items.add(Lang.parse(Lang.get("bag-content-item-amount"), itemph, player));
+						//			} else {
+						//				items.add(Lang.parse(Lang.get("bag-content-item"), itemph, player));
+						//			}
+						//		}
+						//	} else {
+						//		itemph.add(new Placeholder("%item%", Main.translator.translate(inventory.get(i).getType().getTranslationKey())));
+						//		itemph.add(new Placeholder("%amount%", inventory.get(i).getAmount()));
+//
+						//		if (inventory.get(i).getAmount() != 1) {
+						//			items.add(Lang.parse(Lang.get("bag-content-item-amount"), itemph, player));
+						//		} else {
+						//			items.add(Lang.parse(Lang.get("bag-content-item"), itemph, player));
+						//		}
+						//	}
+						//} else {
+						//	itemph.add(new Placeholder("%item%", Main.translator.translate(inventory.get(i).getType().getTranslationKey())));
+						//	itemph.add(new Placeholder("%amount%", inventory.get(i).getAmount()));
+//
+						//	if (inventory.get(i).getAmount() != 1) {
+						//		items.add(Lang.parse(Lang.get("bag-content-item-amount"), itemph, player));
+						//	} else {
+						//		items.add(Lang.parse(Lang.get("bag-content-item"), itemph, player));
+						//	}
+						//}
 					}
 				}
 			}else{
@@ -407,36 +417,41 @@ public class HavenBags {
                     if (PDC.has(item, "locked")) continue;
                     cont.add(item);
                     if (item == null || item.getType() == Material.AIR) continue;
-                    if (item.hasItemMeta()) {
-                        if (item.getItemMeta().hasDisplayName()) {
-                            String key = item.getItemMeta().getDisplayName();
-                            int amount = itemMap.getOrDefault(key, 0);
-                            amount += item.getAmount();
-                            itemMap.put(key, amount);
-                        } else if (Server.versionHigherOrEqualTo(Version.v1_20_5)) {
-                            if (ItemUtils.HasItemName(item)) {
-                                String key = ItemUtils.GetItemName(item);
-                                int amount = itemMap.getOrDefault(key, 0);
-                                amount += item.getAmount();
-                                itemMap.put(key, amount);
-                            } else {
-                                String key = Main.translator.translate(item.getType().getTranslationKey());
-                                int amount = itemMap.getOrDefault(key, 0);
-                                amount += item.getAmount();
-                                itemMap.put(key, amount);
-                            }
-                        } else {
-                            String key = Main.translator.translate(item.getType().getTranslationKey());
-                            int amount = itemMap.getOrDefault(key, 0);
-                            amount += item.getAmount();
-                            itemMap.put(key, amount);
-                        }
-                    } else {
-                        String key = Main.translator.translate(item.getType().getTranslationKey());
-                        int amount = itemMap.getOrDefault(key, 0);
-                        amount += item.getAmount();
-                        itemMap.put(key, amount);
-                    }
+					String key = Main.translator.translate(itemName(item));
+					int amount = itemMap.getOrDefault(key, 0);
+					amount += item.getAmount();
+					itemMap.put(key, amount);
+
+                    //if (item.hasItemMeta()) {
+                    //    if (item.getItemMeta().hasDisplayName()) {
+                    //        String key = item.getItemMeta().getDisplayName();
+                    //        int amount = itemMap.getOrDefault(key, 0);
+                    //        amount += item.getAmount();
+                    //        itemMap.put(key, amount);
+                    //    } else if (Server.versionHigherOrEqualTo(Version.v1_20_5)) {
+                    //        if (ItemUtils.HasItemName(item)) {
+                    //            String key = ItemUtils.GetItemName(item);
+                    //            int amount = itemMap.getOrDefault(key, 0);
+                    //            amount += item.getAmount();
+                    //            itemMap.put(key, amount);
+                    //        } else {
+                    //            String key = Main.translator.translate(item.getType().getTranslationKey());
+                    //            int amount = itemMap.getOrDefault(key, 0);
+                    //            amount += item.getAmount();
+                    //            itemMap.put(key, amount);
+                    //        }
+                    //    } else {
+                    //        String key = Main.translator.translate(item.getType().getTranslationKey());
+                    //        int amount = itemMap.getOrDefault(key, 0);
+                    //        amount += item.getAmount();
+                    //        itemMap.put(key, amount);
+                    //    }
+                    //} else {
+                    //    String key = Main.translator.translate(item.getType().getTranslationKey());
+                    //    int amount = itemMap.getOrDefault(key, 0);
+                    //    amount += item.getAmount();
+                    //    itemMap.put(key, amount);
+                    //}
                 }
 
                 for(Entry<String, Integer> entry : itemMap.entrySet()) {
@@ -456,8 +471,6 @@ public class HavenBags {
 				}
 			}
 		}
-
-
 
 		List<String> lore = new ArrayList<>();
 		for (String l : Lang.lang.getStringList("bag-lore")) {
@@ -607,6 +620,23 @@ public class HavenBags {
 
 		bagMeta.setLore(lore);
 		bag.setItemMeta(bagMeta);
+	}
+
+	public static String itemName(ItemStack item){
+		if (item.hasItemMeta()) {
+			if (item.getItemMeta().hasDisplayName()) {
+				return item.getItemMeta().getDisplayName();
+			}
+			else if (ItemUtils.HasItemName(item)) {
+				return ItemUtils.GetItemName(item);
+			}
+			else {
+				return Main.translator.translate(item.getType().getTranslationKey());
+			}
+		}
+		else {
+			return Main.translator.translate(item.getType().getTranslationKey());
+		}
 	}
 
 	public static String capacityTexture(ItemStack bag, List<ItemStack> content) {
