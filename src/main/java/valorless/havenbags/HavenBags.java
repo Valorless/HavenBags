@@ -1030,7 +1030,7 @@ public class HavenBags {
 					meta.setCustomModelData(Integer.valueOf(value));
 				} catch (Exception e) {
 					try {
-						ItemUtils.SetItemModel(item, value);
+						meta.setItemModel(NamespacedKey.fromString(value));
 					} catch (Exception E) {
 					}
 				}
@@ -1066,7 +1066,8 @@ public class HavenBags {
 		meta.setLore(l);
 		item.setItemMeta(meta);
 
-		if(Material.valueOf(material.toUpperCase()) == Material.PLAYER_HEAD && (isBase64 || skin != null)) {
+		if(Material.valueOf(material.toUpperCase()) == Material.PLAYER_HEAD &&
+				type == TokenType.Texture && (isBase64 || skin != null)) {
 			HeadCreator.setTextureValue(item, skin != null ? skin : value);
 		}
 

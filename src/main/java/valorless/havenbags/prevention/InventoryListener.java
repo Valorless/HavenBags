@@ -60,7 +60,7 @@ public class InventoryListener implements Listener {
 	
 	void containers(final InventoryClickEvent e) {
         if(e.getInventory().getType() == InventoryType.SHULKER_BOX) return;
-		Log.debug("[DI-224] " + "[InventoryListener] Container");
+		Log.debug("[InventoryListener] Container");
 		boolean holdingBag = HavenBags.isBag(e.getCursor());
 		if(e.getClickedInventory() == null) return;
         
