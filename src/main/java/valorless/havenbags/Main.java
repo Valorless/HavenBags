@@ -175,6 +175,7 @@ public final class Main extends JavaPlugin implements Listener {
 		AutoPickup.initiate();
 		CustomBags.init();
 		EtherealBags.init();
+		BagWeight.init();
 
 		registerListeners();
 		registerCommands(commands, new CommandListener(), new TabCompletion());

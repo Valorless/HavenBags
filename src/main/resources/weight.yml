@@ -94,6 +94,11 @@ STONE: 2
 # You can do MATERIAL-CMD, like:
 STONE-12345: 100
 
+# Supports Nexo by doing 'nexo:id'.
+# nexo:nexo-id
+# oraxen:oraxen-id
+# craftengine:craftengine-id
+
 GRANITE: 2
 POLISHED_GRANITE: 2
 DIORITE: 2

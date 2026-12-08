@@ -88,7 +88,7 @@ public class WeightTooltipProtocollib {
     	if(HavenBags.isBag(item)) return item;
         //double weight = HavenBags.ItemWeight(item);
         DecimalFormat df = new DecimalFormat("#.00");
-        double weight = Double.parseDouble(df.format(HavenBags.itemWeight(item)));
+        double weight = Double.parseDouble(df.format(BagWeight.itemWeight(item) * item.getAmount()));
         if(weight == 0.0) return item;
         ItemMeta meta = item.getItemMeta();
         List<String> lore = meta.hasLore() ? meta.getLore() : new ArrayList<String>();

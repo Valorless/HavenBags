@@ -24,6 +24,7 @@ import valorless.havenbags.datamodels.EtherealBagSettings;
 import valorless.havenbags.enums.BagState;
 import valorless.havenbags.enums.TokenType;
 import valorless.havenbags.features.BagHealth;
+import valorless.havenbags.features.BagWeight;
 import valorless.havenbags.features.CustomBags;
 import valorless.havenbags.items.BagItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
@@ -492,7 +493,7 @@ public class HavenBagsAPI {
 	 * @return The total weight of the bag's contents.
 	 */
 	public static double getBagWeight(@NotNull ItemStack bag) {
-		return HavenBags.getWeight(bag);
+		return BagWeight.getWeight(bag);
 	}
 	
 	/**
@@ -502,7 +503,7 @@ public class HavenBagsAPI {
 	 * @return The total weight of the provided items.
 	 */
 	public static double getBagWeight(@NotNull List<ItemStack> bagContents) {
-		return HavenBags.getWeight(bagContents);
+		return BagWeight.getWeight(bagContents);
 	}
 	
 	/**
@@ -512,7 +513,7 @@ public class HavenBagsAPI {
 	 * @return The weight of the specified item.
 	 */
 	public static double getItemWeight(@NotNull ItemStack item) {
-		return HavenBags.itemWeight(item);
+		return BagWeight.itemWeight(item) * item.getAmount();
 	}
 	
 	/**
@@ -523,7 +524,7 @@ public class HavenBagsAPI {
 	 * @return true if bag cannot hold more weight, false otherwise.
 	 */
 	public static boolean canCarry(@NotNull ItemStack item, @NotNull ItemStack bag) {
-		return HavenBags.canCarry(item, bag);
+		return BagWeight.canCarry(item, bag);
 	}
 	
 	/**

@@ -29,6 +29,7 @@ import valorless.havenbags.enums.DatabaseType;
 import valorless.havenbags.events.BagCreateEvent;
 import valorless.havenbags.events.BagDeleteEvent;
 import valorless.havenbags.events.HavenEvents;
+import valorless.havenbags.features.BagWeight;
 import valorless.havenbags.gui.BagGUI;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
@@ -435,6 +436,13 @@ public class Database {
 					bag.setItemmodel("");
 				}
 				bag.setTexture(Main.config.getString("bag.texture"));
+			}
+
+			if(Main.weight.getBool("enabled")) {
+				BagWeight.hasWeightLimit(bagItem);
+				bag.setWeight(BagWeight.getWeight(content));
+				PDC.setDouble(bagItem, "weight", BagWeight.getWeight(bag.getContent()));
+
 			}
 
 			bag.setChanged(true);

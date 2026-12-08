@@ -7,12 +7,8 @@ import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.Translator;
 import valorless.havenbags.commands.HBCommand;
+import valorless.havenbags.features.*;
 import valorless.havenbags.features.bag.AutoPickup;
-import valorless.havenbags.features.BagHealth;
-import valorless.havenbags.features.Crafting;
-import valorless.havenbags.features.CustomBags;
-import valorless.havenbags.features.CustomData;
-import valorless.havenbags.features.Encumbering;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.translate.Language;
 
@@ -38,6 +34,7 @@ public class CommandReload {
 			AutoPickup.filter.reload();
 			AutoPickup.initiate();
 			Main.weight.reload();
+			BagWeight.init();
 			Encumbering.reload();
 			CustomBags.file.reload();
 			CustomBags.init();

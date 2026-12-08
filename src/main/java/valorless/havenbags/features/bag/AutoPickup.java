@@ -34,6 +34,7 @@ import valorless.havenbags.datamodels.*;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.Sound;
 import valorless.havenbags.enums.BagState;
+import valorless.havenbags.features.BagWeight;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.TextFeatures;
 import valorless.havenbags.logging.Log;
@@ -162,6 +163,15 @@ public class AutoPickup implements Listener {
 			if(filter.hasKey(String.format("filters.%s.gui.and-more", key))){
 				entry.andMore = filter.getString(String.format("filters.%s.gui.and-more", key));
 			}
+			if(filter.hasKey(String.format("filters.%s.permission.node", key))){
+				entry.permissionNode = filter.getString(String.format("filters.%s.permission.node", key));
+			}
+			if(filter.hasKey(String.format("filters.%s.permission.apply", key))){
+				entry.permissionApply = filter.getBool(String.format("filters.%s.permission.apply", key));
+			}
+			if(filter.hasKey(String.format("filters.%s.permission.use", key))){
+				entry.permissionUse = filter.getBool(String.format("filters.%s.permission.use", key));
+			}
 			filters.add(entry);
 			noGenFilters.add(entry);
 
@@ -212,11 +222,11 @@ public class AutoPickup implements Listener {
 	public static List<String> getFilterNames(Player player){
 		List<String> filternames = new ArrayList<String>();
 		for(Filter filter : filters) {
-			if(AutoPickup.filter.hasKey("filters." + filter.key + ".permission.node") && player != null) {
+			if(filter.permissionNode != null && player != null) {
 				if(!player.hasPermission("havenbags.bypass")) {
-					if(!AutoPickup.filter.getString("filters." + filter.key + ".permission.node").equalsIgnoreCase("none")) {
-						if(AutoPickup.filter.getBool("filters." + filter.key + ".permission.apply")) {
-							if(!player.hasPermission(AutoPickup.filter.getString("filters." + filter.key + ".permission.node"))) continue;
+					if(!filter.permissionNode.equalsIgnoreCase("none")) {
+						if(filter.permissionApply) {
+							if(!player.hasPermission(filter.permissionNode)) continue;
 						}else {
 							continue;
 						}
@@ -532,16 +542,19 @@ public class AutoPickup implements Listener {
 			if(data.isOpen()) continue;
 			if(data.isFull()) continue;
 			boolean c = false;
-			for(Filter f : filters) {
+			filters.forEach(f -> {
+				Log.debug("[AutoPickup] " + "Filter: " + f.key);
+			});
+			for(Filter filter : filters) {
 				//Log.debug("Filter: " + f.name);
 				//Log.debug("Bag Filter: " + PDC.GetString(bag.item, "bag-filter"));
-				if(f.key.equalsIgnoreCase(PDC.getString(bag.item, "filter"))) {
-					if(AutoPickup.filter.hasKey("filters." + f.key + ".permission.node")) {
+				if(filter.key.equalsIgnoreCase(PDC.getString(bag.item, "filter"))) {
+					if(filter.permissionNode != null) {
 						Log.debug("[AutoPickup] Permission");
-						if(!AutoPickup.filter.getString("filters." + f.key + ".permission.node").equalsIgnoreCase("none")) {
-							Log.debug("[AutoPickup] Permission " + f.key);
-							if(AutoPickup.filter.getBool("filters." + f.key + ".permission.use")) {
-								if(!player.hasPermission(AutoPickup.filter.getString("filters." + f.key + ".permission.node"))) {
+						if(!filter.permissionNode.equalsIgnoreCase("none")) {
+							Log.debug("[AutoPickup] Permission " + filter.key);
+							if(filter.permissionUse) {
+								if(!player.hasPermission(filter.permissionNode)) {
 									Log.debug("[AutoPickup] Permission Use true - Player false");
 									c = false; break;
 								}else {
@@ -569,41 +582,21 @@ public class AutoPickup implements Listener {
 				continue;
 			}
 
-
-			List<Placeholder> placeholders = new ArrayList<Placeholder>();
-			if(PDC.has(bag.item, "weight") && PDC.has(bag.item, "weight-limit") && Main.weight.getBool("enabled")) {
-				placeholders.add(new Placeholder("%bar%", TextFeatures.createBarWeight(HavenBags.getWeight(bag.item), PDC.getDouble(bag.item, "weight-limit"), Main.weight.getInt("bar-length"))));
-				placeholders.add(new Placeholder("%weight%", TextFeatures.limitDecimal(String.valueOf(HavenBags.getWeight(bag.item)),2)));
+			List<Placeholder> placeholders = new ArrayList<>();
+			if(data.getWeightMax() > 0.0 && Main.weight.getBool("enabled")) {
+				placeholders.add(new Placeholder("%bar%", TextFeatures.createBarWeight(BagWeight.getWeight(bag.item), PDC.getDouble(bag.item, "weight-limit"), Main.weight.getInt("bar-length"))));
+				placeholders.add(new Placeholder("%weight%", TextFeatures.limitDecimal(String.valueOf(BagWeight.getWeight(bag.item)),2)));
 				placeholders.add(new Placeholder("%limit%", String.valueOf(PDC.getDouble(bag.item, "weight-limit").intValue())));
-				placeholders.add(new Placeholder("%percent%", TextFeatures.limitDecimal(String.valueOf(Utils.Percent(HavenBags.getWeight(bag.item), PDC.getDouble(bag.item, "weight-limit"))), 2) + "%"));
+				placeholders.add(new Placeholder("%percent%", TextFeatures.limitDecimal(String.valueOf(Utils.Percent(BagWeight.getWeight(bag.item), PDC.getDouble(bag.item, "weight-limit"))), 2) + "%"));
 				placeholders.add(new Placeholder("%bag-weight%", Lang.parse(Main.weight.getString("weight-lore"), placeholders, player)));
 			}
 
-
 			int maxContent = PDC.getInteger(bag.item, "size");
 			Log.debug("[AutoPickup] " + "cont:" + bag.content.size());
-			int contSize = 0;
-//			for(int i = 0; i < bag.content.size(); i++) {
-//				if(bag.content.get(i) == null) {
-//					bag.content.remove(i);
-//					continue;
-//				}
-//				if(bag.content.get(i).getType() != Material.AIR) {
-//					contSize++;
-//				}
-//			}
+			int contSize = bag.content.stream().filter(i -> i != null && i.getType() != Material.AIR).toList().size();
 			Log.debug("[AutoPickup] " + "Checking bag content.");
-			for(ItemStack i : bag.content) {
-				try {
-					if(i.getType() != Material.AIR) {
-						contSize++;
-					}
-				} catch (Exception e) {
-					continue;
-				}
-			}
 
-			if(!HavenBags.canCarry(item, bag.item)) return false;
+			if(!BagWeight.canCarry(item, bag.item)) return false;
 
 			Log.debug("[AutoPickup] " + "maxContent:" + maxContent);
 			//if(contSize >= maxContent) return false;
@@ -613,7 +606,7 @@ public class AutoPickup implements Listener {
 					bag.content.set(0, item);
 				}else bag.content.add(item);
 				if(Main.weight.getBool("enabled")) {
-					PDC.setDouble(bag.item, "weight", HavenBags.getWeight(bag.content));
+					PDC.setDouble(bag.item, "weight", BagWeight.getWeight(bag.content));
 					if(Main.weight.getBool("weight-text-pickup")) {
 						Message weightMessage = new Message(ChatMessageType.ACTION_BAR,
 								Lang.parse(Main.weight.getString("weight-lore"), placeholders, player)
@@ -631,7 +624,7 @@ public class AutoPickup implements Listener {
 			// Can't deal with empty bags.
 			if(HavenBags.addItemToInventory(bag.content, PDC.getInteger(bag.item, "size"), item, player)) {
 				if(Main.weight.getBool("enabled")) {
-					PDC.setDouble(bag.item, "weight", HavenBags.getWeight(bag.content));
+					PDC.setDouble(bag.item, "weight", BagWeight.getWeight(bag.content));
 					if(Main.weight.getBool("weight-text-pickup")) {
 						Message weightMessage = new Message(ChatMessageType.ACTION_BAR,
 								Lang.parse(Main.weight.getString("weight-lore"), placeholders, player)
@@ -663,12 +656,12 @@ public class AutoPickup implements Listener {
 				//Log.debug("Filter: " + f.name);
 				//Log.debug("Bag Filter: " + PDC.GetString(bag.item, "bag-filter"));
 				if(f.key.equalsIgnoreCase(filter)) {
-					if(AutoPickup.filter.hasKey("filters." + f.key + ".permission.node")) {
+					if(f.permissionNode != null) {
 						Log.debug("[AutoPickup] Permission");
-						if(!AutoPickup.filter.getString("filters." + f.key + ".permission.node").equalsIgnoreCase("none")) {
+						if(!f.permissionNode.equalsIgnoreCase("none")) {
 							Log.debug("[AutoPickup] Permission " + f.key);
-							if(AutoPickup.filter.getBool("filters." + f.key + ".permission.use")) {
-								if(!player.hasPermission(AutoPickup.filter.getString("filters." + f.key + ".permission.node"))) {
+							if(f.permissionUse) {
+								if(!player.hasPermission(f.permissionNode)) {
 									Log.debug("[AutoPickup] Permission Use true - Player false");
 									c = false; break;
 								}else {
@@ -692,23 +685,13 @@ public class AutoPickup implements Listener {
 			}
 
 			if(!isItemInFilter(filter, item)) {
-				Log.debug("[AutoPickup] " + "Item " + item.getType().toString() + " is not in the filter. Skipping.");
+				Log.debug("[AutoPickup] " + "Item " + item.getType() + " is not in the filter. Skipping.");
 				continue;
 			}
 
 			List<ItemStack> content = EtherealBags.getBagContentsOrEmpty(player.getUniqueId(), ebag);
 			Log.debug("[AutoPickup] " + "Checking bag content.");
-			int contSize = 0;
-			for(ItemStack i : content) {
-				try {
-					if(i.getType() != Material.AIR) {
-						contSize++;
-					}
-				} catch (Exception e) {
-					continue;
-				}
-			}
-
+			int contSize = content.stream().filter(i -> i != null && i.getType() != Material.AIR).toList().size();
 
 			Log.debug("[AutoPickup] " + "maxContent:" + content.size());
 			//if(contSize >= maxContent) return false;
@@ -740,12 +723,11 @@ public class AutoPickup implements Listener {
 	}
 
 	static String itemFilter(ItemStack item) {
-		for(Filter f : filters) {
-			if(f.entries.contains(item.getType().toString())){
-				return f.key;
-			}
-		}
-		return null;
+
+		return filters.stream().filter(f -> f.entries.contains(item.getType().toString()))
+				.map(f -> f.key)
+				.findFirst()
+				.orElse(null);
 	}
 
 	@SuppressWarnings("deprecation")
@@ -884,52 +866,23 @@ public class AutoPickup implements Listener {
 	}
 
 	public static String getFilterDisplayname(String filter) {
-		for(Filter f : filters) {
-			if(f.key.equalsIgnoreCase(filter)) {
-				return f.displayname;
-			}
-		}
-		return null;
+		return filters.stream().filter(f -> f.key.equalsIgnoreCase(filter))
+				.map(f -> f.displayname)
+				.findFirst()
+				.orElse(null);
 	}
 
 	void fromInventory(Player player) {
 		Log.debug("[AutoPickup] " + "Checking for items in inventory, to put into bag.");
 		PlayerInventory inv = player.getInventory();
 		for(int i = 0; i < inv.getContents().length; i++) {
+			// Never move items from the hotbar or equipped/off-hand slots.
+			if(i <= 8 || (i >= 36 && i <= 40)) continue;
+
 			ItemStack item = inv.getItem(i);
 			if(item == null) continue;
 			if(item.getType() == Material.AIR) continue;
 
-			// Ignore equipped items
-			if(i == 36|| //Boots
-					i == 37 || //Leggings
-					i == 38 || //Chestplate
-					i == 39 || //Helmet
-					i == 40) { //Off-hand
-				if(item.getType().toString().contains("_SWORD") ||
-						item.getType().toString().contains("_PICKAXE") ||
-						item.getType().toString().contains("_AXE") ||
-						item.getType().toString().contains("_SHOVEL") ||
-						item.getType().toString().contains("_HOE") ||
-						item.getType() == Material.FISHING_ROD ||
-						item.getType() == Material.BOW ||
-						item.getType() == Material.CROSSBOW ||
-						item.getType() == Material.SHEARS) {
-					if(i == 0 || // Hotbar slots
-							i == 1 ||
-							i == 2 || // What in the fuck happened here??
-							i == 3 ||
-							i == 4 ||
-							i == 5 ||
-							i == 6 ||
-							i == 7 ||
-							i == 8) {
-						continue;
-					}
-
-				}
-				continue;
-			}
 
 			if(putItemInBag(item, player)) {
 				inv.setItem(i, new ItemStack(Material.AIR));

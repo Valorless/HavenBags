@@ -16,9 +16,12 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
+import valorless.havenbags.Database;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
+import valorless.havenbags.datamodels.Bag;
+import valorless.havenbags.datamodels.Data;
 import valorless.havenbags.enums.BagState;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
@@ -157,24 +160,38 @@ public class Encumbering implements Listener {
 		for(ItemStack i : player.getInventory().getContents()) {
 			//Log.Debug(Main.plugin, HavenBags.BagState(i).toString());
 			if(HavenBags.isBag(i) && BagState.getState(i) == BagState.USED) {
-				String uuid = PDC.getString(i, "uuid");
-				if(uuid.equalsIgnoreCase("null")) continue;
-				if(PDC.has(i, "weight")) {
-					Double weight = Utils.Percent(PDC.getDouble(i, "weight"), PDC.getDouble(i, "weight-limit"));
-					Log.debug("[Encumbering] " + weight);
-					//bagWeights.add(new Bag(uuid, Utils.Percent(PDC.GetDouble(i, "bag-weight"), PDC.GetDouble(i, "bag-weight-limit"))));
-					if(!contains(player)) {
-						BagWeight bag = new BagWeight(player, weight);
-						bagWeights.add(bag);
-						Log.debug("[Encumbering] Added weight");
-					}else {
-						if(weight > getBag(player).weight) {
-							getBag(player).weight = weight;
-							Log.debug("[Encumbering] Updated weight");
-						}
+				String uuid = HavenBags.getBagUUID(i);
+				Bag data = Database.getBag(uuid);
+				Double weight = (data.getWeight() / data.getWeightMax()) * (double)100.0F;
+				Log.debug("[Encumbering] " + uuid + ": " + data.getWeight() + " / " + data.getWeightMax() + " = " + weight);
+				Log.debug("[Encumbering] " + uuid + ": " + weight);
+				//bagWeights.add(new Bag(uuid, Utils.Percent(PDC.GetDouble(i, "bag-weight"), PDC.GetDouble(i, "bag-weight-limit"))));
+				if(!contains(player)) {
+					BagWeight bag = new BagWeight(player, weight);
+					bagWeights.add(bag);
+					Log.debug("[Encumbering] Added weight");
+				}else {
+					if(weight > getBag(player).weight) {
+						getBag(player).weight = weight;
+						Log.debug("[Encumbering] Updated weight");
 					}
-					
 				}
+				//if(PDC.has(i, "weight")) {
+				//	Double weight = Utils.Percent(PDC.getDouble(i, "weight"), PDC.getDouble(i, "weight-limit"));
+				//	Log.debug("[Encumbering] " + weight);
+				//	//bagWeights.add(new Bag(uuid, Utils.Percent(PDC.GetDouble(i, "bag-weight"), PDC.GetDouble(i, "bag-weight-limit"))));
+				//	if(!contains(player)) {
+				//		BagWeight bag = new BagWeight(player, weight);
+				//		bagWeights.add(bag);
+				//		Log.debug("[Encumbering] Added weight");
+				//	}else {
+				//		if(weight > getBag(player).weight) {
+				//			getBag(player).weight = weight;
+				//			Log.debug("[Encumbering] Updated weight");
+				//		}
+				//	}
+				//
+				//}
 			}
 		}
 		

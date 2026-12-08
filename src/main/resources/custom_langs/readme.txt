@@ -15,5 +15,5 @@ In the case your pack generator does not use the .json formatting in it's resour
 check the generated pack for the .json files, and copy those instead.
 
 When done, in order to load these translations,
-simply reload the plugin using /havenbags reload, 
+simply reload the plugin using /havenbags reload,
 and the translations will be loaded into the plugin.

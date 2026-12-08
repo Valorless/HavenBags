@@ -27,6 +27,7 @@ import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.Placeholder;
 import valorless.havenbags.datamodels.Sound;
 import valorless.havenbags.enums.DatabaseType;
+import valorless.havenbags.features.BagWeight;
 import valorless.havenbags.gui.BagGUI;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.valorlessutils.Server;
@@ -327,7 +328,7 @@ public class BagListener implements Listener{
 			
 			try {
 				event.setCancelled(true);
-				HavenBags.hasWeightLimit(bag);
+				BagWeight.hasWeightLimit(bag);
 				HavenBags.updateBagItem(bag, player);
 				BagGUI gui = new BagGUI(Main.plugin, data.getSize(), player, bag, bag.getItemMeta());
 				Sound sound = new Sound(Main.config.getString("sound.open.key"),
@@ -344,7 +345,7 @@ public class BagListener implements Listener{
 			Log.debug("[BagListener] " + "Attempting to open ownerless bag");
 			try {
 				event.setCancelled(true);
-				HavenBags.hasWeightLimit(bag);
+				BagWeight.hasWeightLimit(bag);
 				HavenBags.updateBagItem(bag, player);
 				BagGUI gui = new BagGUI(Main.plugin, data.getSize(), player, bag, bag.getItemMeta());
 				Sound sound = new Sound(Main.config.getString("sound.open.key"),
@@ -360,7 +361,7 @@ public class BagListener implements Listener{
 		else if (player.hasPermission("havenbags.bypass") && !ownerless) {
 			try {
 				event.setCancelled(true);
-				HavenBags.hasWeightLimit(bag);
+				BagWeight.hasWeightLimit(bag);
 				HavenBags.updateBagItem(bag, player);
 				BagGUI gui = new BagGUI(Main.plugin, data.getSize(), player, bag, bag.getItemMeta());
 				//BagData.MarkBagOpen(uuid, bag, player, gui);
@@ -378,7 +379,7 @@ public class BagListener implements Listener{
 		else if(data.isPlayerTrusted(player.getName()) && !ownerless) {
 			try {
 				event.setCancelled(true);
-				HavenBags.hasWeightLimit(bag);
+				BagWeight.hasWeightLimit(bag);
 				HavenBags.updateBagItem(bag, player);
 				BagGUI gui = new BagGUI(Main.plugin, data.getSize(), player, bag, bag.getItemMeta());
 				//BagData.MarkBagOpen(uuid, bag, player, gui);

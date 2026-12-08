@@ -499,10 +499,10 @@ public class HavenBags {
 		}
 
 		if(PDC.has(bag, "weight") && PDC.has(bag, "weight-limit") && Main.weight.getBool("enabled")) {
-			placeholders.add(new Placeholder("%bar%", TextFeatures.createBarWeight(getWeight(bag), PDC.getDouble(bag, "weight-limit"), Main.weight.GetInt("bar-length"))));
-			placeholders.add(new Placeholder("%weight%", TextFeatures.limitDecimal(String.valueOf(getWeight(bag)),2)));
+			placeholders.add(new Placeholder("%bar%", TextFeatures.createBarWeight(BagWeight.getWeight(bag), PDC.getDouble(bag, "weight-limit"), Main.weight.getInt("bar-length"))));
+			placeholders.add(new Placeholder("%weight%", TextFeatures.limitDecimal(String.valueOf(BagWeight.getWeight(bag)),2)));
 			placeholders.add(new Placeholder("%limit%", String.valueOf(PDC.getDouble(bag, "weight-limit").intValue())));
-			placeholders.add(new Placeholder("%percent%", TextFeatures.limitDecimal(String.valueOf(Utils.Percent(getWeight(bag), PDC.getDouble(bag, "weight-limit"))), 2) + "%"));
+			placeholders.add(new Placeholder("%percent%", TextFeatures.limitDecimal(String.valueOf(Utils.Percent(BagWeight.getWeight(bag), PDC.getDouble(bag, "weight-limit"))), 2) + "%"));
 			placeholders.add(new Placeholder("%bag-weight%", Lang.parse(Main.weight.getString("weight-lore"), placeholders, player)));
 		}
 
@@ -620,6 +620,7 @@ public class HavenBags {
 
 		bagMeta.setLore(lore);
 		bag.setItemMeta(bagMeta);
+		Log.debug("[HavenBags] Updated bag lore for " + data.getUuid() + " for player " + player.getName() + ". Lore:\n" + String.join("\n", lore));
 	}
 
 	public static String itemName(ItemStack item){
@@ -730,115 +731,7 @@ public class HavenBags {
 		return bagItem;
 	}
 
-	public static Double getWeight(ItemStack bag) {
-		if(PDC.has(bag, "weight")) {
-			return PDC.getDouble(bag, "weight");
-		}else {
-			try {
-				double weight = 0.0;
-				String uuid = PDC.getString(bag, "uuid");
-				List<ItemStack> content = Database.getBag(uuid).getContent();
-				for(ItemStack item : content) {
-					weight += (Main.weight.getDouble(item.getType().toString()) * item.getAmount());
-				}
-				PDC.setDouble(bag, "weight", weight);
-				Database.getBag(uuid).setWeight(weight);
-				return weight;
-			} catch(Exception e) {
-				return (double) 0;
-			}
-		}
-	}
 
-	@SuppressWarnings("deprecation")
-	public static Double getWeight(List<ItemStack> content) {
-		double weight = 0.0;
-		for(ItemStack item : content) {
-			if(item == null) continue;
-			if(item.hasItemMeta() && item.getItemMeta().hasCustomModelData()) {
-				int cmd = item.getItemMeta().getCustomModelData();
-				if(Main.weight.hasKey(item.getType() + "-" + cmd)) {
-					try {
-						weight += (Main.weight.getDouble(item.getType() + "-" + cmd) * item.getAmount());
-					} catch(Exception e) {}
-				}else {
-					try {
-						weight += (Main.weight.getDouble(item.getType().toString()) * item.getAmount());
-					} catch(Exception e) {}
-				}
-			}else {
-				try {
-					weight += (Main.weight.getDouble(item.getType().toString()) * item.getAmount());
-				} catch(Exception e) {}
-			}
-		}
-		return weight;
-	}
-
-	@SuppressWarnings("deprecation")
-	public static Double itemWeight(ItemStack item) {
-		if(item == null) return 0.0;
-		if(item.hasItemMeta() && item.getItemMeta().hasCustomModelData()) {
-			int cmd = item.getItemMeta().getCustomModelData();
-			if(Main.weight.hasKey(item.getType() + "-" + cmd)) {
-				return Main.weight.getDouble(item.getType() + "-" + cmd) * item.getAmount();
-			}else {
-				return Main.weight.getDouble(item.getType().toString()) * item.getAmount();
-			}
-		}else {
-			return Main.weight.getDouble(item.getType().toString()) * item.getAmount();
-		}
-	}
-
-	public static boolean canCarry(ItemStack item, ItemStack bag) {
-		Log.debug("[HavenBags] " + "Can carry?");
-		hasWeightLimit(bag);
-		double maxWeight = PDC.getDouble(bag, "weight-limit");
-		double weight = getWeight(bag);
-		double itemWeight = itemWeight(item);
-
-		Log.debug("[HavenBags] " + (weight + itemWeight) + "");
-		if(weight + itemWeight <= maxWeight) {
-			Log.debug("[HavenBags] " + "true");
-			return true;
-		}else {
-			Log.debug("[HavenBags] " + "false");
-			return false;
-		}
-	}
-
-	public static boolean canCarry(ItemStack item, ItemStack bag, List<ItemStack> content) {
-		Log.debug("[HavenBags] " + "Can carry?");
-		if(bag == null) return false;
-		hasWeightLimit(bag);
-		double maxWeight = PDC.getDouble(bag, "weight-limit");
-		double weight = getWeight(content);
-		double itemWeight = itemWeight(item);
-
-		Log.debug("[HavenBags] " + (weight + itemWeight) + "");
-		if(weight + itemWeight <= maxWeight) {
-			Log.debug("[HavenBags] " + "true");
-			return true;
-		}else {
-			Log.debug("[HavenBags] " + "false");
-			return false;
-		}
-	}
-
-	public static boolean hasWeightLimit(ItemStack bag) {
-		if(PDC.has(bag, "weight-limit")) {
-			return true;
-		}else {
-			if(Main.weight.getBool("weight-per-size")) {
-				PDC.setDouble(bag, "weight-limit", Main.weight.getDouble("weight-size-" + PDC.getInteger(bag, "size")));
-				Database.getBag(HavenBags.getBagUUID(bag)).setWeight(Main.weight.getDouble("weight-size-" + PDC.getInteger(bag, "size")));
-			}else {
-				PDC.setDouble(bag, "weight-limit", Main.weight.getDouble("weight-limit"));
-				Database.getBag(HavenBags.getBagUUID(bag)).setWeight(Main.weight.getDouble("weight-limit"));
-			}
-		}
-		return false;
-	}
 
 	public static boolean addItemToInventory(List<ItemStack> items, int inventorySlots, ItemStack itemToAdd, Player player) {
 		Log.debug("[HavenBags] " + "Put item in bag?");

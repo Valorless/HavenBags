@@ -33,6 +33,7 @@ import valorless.havenbags.enums.DatabaseType;
 import valorless.havenbags.events.BagCloseEvent;
 import valorless.havenbags.events.BagOpenEvent;
 import valorless.havenbags.events.HavenEvents;
+import valorless.havenbags.features.BagWeight;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.utils.Utils;
@@ -283,13 +284,13 @@ public class BagGUI implements Listener {
         				cont.add(inv.getItem(i));
         			}
         			//Log.Debug(Main.plugin, HavenBags.CanCarry(clickedItem, bagItem, cont) + "");
-        			if(!HavenBags.canCarry(cursorItem, bagItem, cont)) {
+        			if(!BagWeight.canCarry(cursorItem, bagItem, cont)) {
         				e.setCancelled(true);
         				//e.getWhoClicked().sendMessage(Lang.Get("prefix") + Lang.Parse(Main.weight.GetString("bag-cant-carry")));
         				List<Placeholder> placeholders = new ArrayList<Placeholder>();
         				placeholders.add(new Placeholder("%item%", Main.translator.translate(cursorItem.getTranslationKey())));
-        				placeholders.add(new Placeholder("%weight%",  HavenBags.itemWeight(cursorItem) + ""));
-        				placeholders.add(new Placeholder("%remaining%", (PDC.getDouble(bagItem, "weight-limit") - HavenBags.getWeight(cont)) + ""));
+        				placeholders.add(new Placeholder("%weight%",  BagWeight.itemWeight(cursorItem) * cursorItem.getAmount() + ""));
+        				placeholders.add(new Placeholder("%remaining%", (PDC.getDouble(bagItem, "weight-limit") - BagWeight.getWeight(cont)) + ""));
         				e.getWhoClicked().sendMessage(Lang.get("prefix") + Lang.parse(Main.weight.getString("bag-cant-carry"), placeholders, player));
         				return;
         			}
@@ -349,13 +350,13 @@ public class BagGUI implements Listener {
         		cont.add(inv.getItem(i));
         	}
             //Log.Debug(Main.plugin, HavenBags.CanCarry(clickedItem, bagItem, cont) + "");
-        	if(!HavenBags.canCarry(clickedItem, bagItem, cont)) {
+        	if(!BagWeight.canCarry(clickedItem, bagItem, cont)) {
         		e.setCancelled(true);
             	//e.getWhoClicked().sendMessage(Lang.Get("prefix") + Lang.Parse(Main.weight.GetString("bag-cant-carry")));
             	List<Placeholder> placeholders = new ArrayList<Placeholder>();
             	placeholders.add(new Placeholder("%item%", Main.translator.translate(clickedItem.getTranslationKey())));
-            	placeholders.add(new Placeholder("%weight%",  HavenBags.itemWeight(clickedItem) + ""));
-            	placeholders.add(new Placeholder("%remaining%", (PDC.getDouble(bagItem, "weight-limit") - HavenBags.getWeight(cont)) + ""));
+            	placeholders.add(new Placeholder("%weight%",  BagWeight.itemWeight(clickedItem) + ""));
+            	placeholders.add(new Placeholder("%remaining%", (PDC.getDouble(bagItem, "weight-limit") - BagWeight.getWeight(cont)) + ""));
             	e.getWhoClicked().sendMessage(Lang.get("prefix") + Lang.parse(Main.weight.getString("bag-cant-carry"), placeholders, player));
         		return;
         	}
@@ -404,11 +405,6 @@ public class BagGUI implements Listener {
         for(int i = 0; i < inv.getSize(); i++) {
     		cont.add(inv.getItem(i));
     	}
-        
-        if(Main.weight.getBool("enabled")) {
-        	HavenBags.hasWeightLimit(bagItem);
-        	PDC.setDouble(bagItem, "weight", HavenBags.getWeight(cont));
-        }
         
         Main.scheduleSyncDelayedTask(() -> HavenBags.updateBagItem(bagItem, player), 1L);
 

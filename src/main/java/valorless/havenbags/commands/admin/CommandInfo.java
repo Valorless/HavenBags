@@ -16,6 +16,7 @@ import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.Message;
 import valorless.havenbags.enums.BagState;
+import valorless.havenbags.features.BagWeight;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
@@ -42,13 +43,13 @@ public class CommandInfo {
 				String filter = data.getAutopickup();
 				List<String> trust = new ArrayList<>();
 				String trusted = "";
-				String weight = "";
+				String weight = null;
 				if(uuid.equalsIgnoreCase("null")) {
 					weight = "0.0";
 				}else {
-					weight = TextFeatures.limitDecimal(String.valueOf(HavenBags.getWeight(hand)),2);
+					weight = TextFeatures.limitDecimal(data.getWeight() + "",2);
 				}
-				String limit = String.valueOf(PDC.getDouble(hand, "weight-limit").intValue());
+				String limit = String.valueOf(data.getWeightMax());
 				List<String> lore = meta.getLore();
 
 				String _lore = "";

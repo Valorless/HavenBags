@@ -14,6 +14,9 @@ public class Filter {
     public String andMore = "&7... and %s more";
     public int loreLimit = 10;
     public boolean guiShow = true;
+    public String permissionNode;
+    public Boolean permissionApply;
+    public Boolean permissionUse;
 
 
     public Filter(String key, String displayname, List<String> entries) {
