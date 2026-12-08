@@ -314,6 +314,8 @@ token:
     material: PLAYER_HEAD
     custommodeldata: 0 # 0 to ignore
     itemmodel: ''
+    # If true, the token will use the skin's texture, instead of the default texture. if applicable.
+    use-token-skin: true
     # Placeholders:
     # %skin% - Name of the skin found in textures.yml.
     lore:

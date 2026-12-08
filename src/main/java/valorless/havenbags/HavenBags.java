@@ -994,12 +994,17 @@ public class HavenBags {
 		String material = Main.config.getString("token.skin.material");
 		int cmd = Main.config.getInt("token.skin.custommodeldata");
 		String itemModel = Main.config.getString("token.skin.itemmodel");
+		boolean useTokenSkin = Main.config.getBool("token.skin.use-token-skin");
 		String skin = null;
 		List<String> lore = Main.config.getStringList("token.skin.lore");
 		List<Placeholder> ph = new ArrayList<>();
 		boolean isBase64 = (long) value.length() > 30;
 		if(!isBase64) {
 			skin = Main.textures.getString(String.format("textures.%s", value));
+		}
+		if(type == TokenType.ItemModel &&
+				Main.textures.hasKey(String.format("itemmodels.%s", value))) {
+			skin = Main.textures.getString(String.format("itemmodels.%s", value));
 		}
 		//Log.Info(Main.plugin, "Creating skin token with value: " + value + " and resolved skin: " + skin);
 
@@ -1013,19 +1018,43 @@ public class HavenBags {
 								new ItemStack(Material.valueOf(material.toUpperCase()));
 
 		// Set this first to give the item ItemMeta
-		PDC.setString(item, "token-skin", value);
+		PDC.setString(item, "token-skin", skin != null ? skin : value);
 		PDC.setString(item, "token-type", type.toString());
 		ItemMeta meta = item.getItemMeta();
 		meta.setDisplayName(Lang.parse(name, ph));
-		if(cmd > 0) {
-			meta.setCustomModelData(cmd);
-		}else {
-			try {
-				meta.setCustomModelData(Integer.valueOf(value));
-			}catch(Exception e) {
+		if(useTokenSkin) {
+			if (cmd > 0) {
+				meta.setCustomModelData(cmd);
+			} else {
 				try {
-					ItemUtils.SetItemModel(item, value);
-				}catch(Exception E) {}
+					meta.setCustomModelData(Integer.valueOf(value));
+				} catch (Exception e) {
+					try {
+						ItemUtils.SetItemModel(item, value);
+					} catch (Exception E) {
+					}
+				}
+			}
+
+			if(!Utils.IsStringNullOrEmpty(skin)) {
+				meta.setItemModel(NamespacedKey.fromString(skin));
+			}
+		}else{
+			if (cmd > 0) {
+				meta.setCustomModelData(cmd);
+			} else {
+				try {
+					meta.setCustomModelData(Integer.valueOf(value));
+				} catch (Exception e) {
+					try {
+						ItemUtils.SetItemModel(item, itemModel);
+					} catch (Exception E) {
+					}
+				}
+			}
+
+			if(!Utils.IsStringNullOrEmpty(itemModel)) {
+				meta.setItemModel(NamespacedKey.fromString(itemModel));
 			}
 		}
 		List<String> l = new ArrayList<>();
@@ -1035,9 +1064,6 @@ public class HavenBags {
 			}
 		}
 		meta.setLore(l);
-		if(!Utils.IsStringNullOrEmpty(itemModel)) {
-			meta.setItemModel(NamespacedKey.fromString(itemModel));
-		}
 		item.setItemMeta(meta);
 
 		if(Material.valueOf(material.toUpperCase()) == Material.PLAYER_HEAD && (isBase64 || skin != null)) {

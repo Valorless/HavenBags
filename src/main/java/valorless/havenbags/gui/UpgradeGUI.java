@@ -701,6 +701,7 @@ public class UpgradeGUI implements Listener {
 				}else {
 					Log.debug("[UpgradeGUI] Texture Skin.");
 					if(Base64Validator.isValidBase64(value)) {
+						item.setType(Material.PLAYER_HEAD);
 						HeadCreator.setTextureValue(item, value);
 						if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
 							ItemUtils.SetItemModel(item, "minecraft:player_head");

@@ -303,6 +303,9 @@ public class TabCompletion implements TabCompleter {
 			if (args[0].equalsIgnoreCase("token") && args[1].equalsIgnoreCase("texture") && sender.hasPermission("havenbags.token")) {
 				StringUtil.copyPartialMatches(cmd, getTextures(), completions);
 			}
+			if (args[0].equalsIgnoreCase("token") && args[1].equalsIgnoreCase("itemmodel") && sender.hasPermission("havenbags.token")) {
+				StringUtil.copyPartialMatches(cmd, getItemModels(), completions);
+			}
 			
 			if (args[0].equalsIgnoreCase("token") && args[1].equalsIgnoreCase("effect") && sender.hasPermission("havenbags.effects") && sender.hasPermission("havenbags.token")) {
 				StringUtil.copyPartialMatches(cmd, BagEffects.getEffectNames(), completions);
@@ -429,6 +432,10 @@ public class TabCompletion implements TabCompleter {
 			textures.add(texture.toString());
 		}
 		return textures;
+	}
+
+	private List<String> getItemModels() {
+		return Main.textures.getConfigurationSection("itemmodels").getKeys(false).stream().toList();
 	}
 	
 	public List<String> getBags(String player){
