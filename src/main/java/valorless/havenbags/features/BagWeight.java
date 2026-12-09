@@ -5,7 +5,6 @@ import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import net.momirealms.craftengine.bukkit.item.BukkitItemDefinition;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.yaml.snakeyaml.Yaml;
@@ -20,19 +19,66 @@ import valorless.valorlessutils.tags.Tags;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.util.*;
 
+/**
+ * Utility for loading and resolving HavenBag item weights.
+ * <p>
+ * This class reads `weight.yml` into two lookup tables:
+ * one for vanilla {@link Material} entries and one for custom-item ids.
+ * During runtime, weight lookup follows this order:
+ * <ol>
+ *   <li>Plugin/custom item id mappings (Nexo, Oraxen, ItemsAdder, CraftEngine, CMD fallback)</li>
+ *   <li>Vanilla material mapping</li>
+ *   <li>Default to {@code 0.0} when no mapping exists</li>
+ * </ol>
+ * Bag totals are calculated from stack weight × amount and compared to the bag limit.
+ * Limits are initialized lazily through {@link #hasWeightLimit(ItemStack)} using either
+ * a global value or size-based values from config.
+ */
 public class BagWeight {
 
+    /**
+     * Per-material weight table loaded from `weight.yml`.
+     *
+     * <p>Key: Bukkit {@link Material}, Value: weight for a single item.</p>
+     */
     static HashMap<Material, Double> regular = new HashMap<>();
+
+    /**
+     * Custom item weight table loaded from `weight.yml`.
+     *
+     * <p>Expected key formats include namespaced ids like `nexo:my_item`,
+     * plugin ids like `itemsadder:namespace_item`, and custom-model-data
+     * fallbacks like `DIAMOND-123`.</p>
+     *
+     * <p>All keys are normalized to lower-case for lookups.</p>
+     */
     static HashMap<String, Double> custom = new HashMap<>();
+
+    /**
+     * Non-weight config keys at the root of `weight.yml`.
+     *
+     * <p>These are skipped while building the lookup tables.</p>
+     */
     static List<String> ignored = List.of(
             "weight-limit", "weight-size-9", "weight-size-18", "weight-size-27",
             "weight-size-36", "weight-size-45", "weight-size-54", "bar-length"
     );
 
+    /**
+     * Reloads weight mappings from `weight.yml`.
+     *
+     * <p>Behavior:</p>
+     * <ul>
+     *   <li>Clears previous in-memory mappings</li>
+     *   <li>Loads numeric root entries as weight definitions</li>
+     *   <li>Routes namespaced/hyphenated keys to custom lookup</li>
+     *   <li>Routes valid Bukkit material keys to vanilla lookup</li>
+     * </ul>
+     * Invalid material/custom keys are logged and skipped.
+     */
     public static void init() {
         regular.clear();
         custom.clear();
@@ -77,6 +123,15 @@ public class BagWeight {
         }
     }
 
+    /**
+     * Resolves the per-item weight for a stack.
+     *
+     * <p>Resolution order is plugin/custom mapping first, then vanilla material,
+     * then {@code 0.0} when no mapping exists.</p>
+     *
+     * @param item item stack to evaluate
+     * @return configured weight for one item in the stack; {@code 0.0} for null or unmapped items
+     */
     public static double itemWeight(ItemStack item){
         if(item == null) return 0.0;
         Double pluginWeight = checkPlugins(item);
@@ -84,6 +139,15 @@ public class BagWeight {
         return regular.getOrDefault(item.getType(), 0.0);
     }
 
+    /**
+     * Attempts to resolve a custom weight using supported plugin metadata.
+     *
+     * <p>Currently checks Nexo, Oraxen, ItemsAdder, CraftEngine, and finally
+     * a custom-model-data fallback key (`MATERIAL-cmd`).</p>
+     *
+     * @param item item stack to inspect
+     * @return mapped custom weight, or {@code null} if no plugin/custom id matches
+     */
     // Check for items from other plugins, like Nexo, Oraxen, etc.
     public static Double checkPlugins(ItemStack item) {
         // Assuming plugins use PDC.
@@ -129,6 +193,15 @@ public class BagWeight {
         return null;
     }
 
+    /**
+     * Returns the cached/stored weight for a HavenBag from the database model.
+     *
+     * <p>This method does not recalculate from content; it reads the persisted
+     * value associated with the bag UUID.</p>
+     *
+     * @param bag bag item
+     * @return stored bag weight, or {@code 0.0} when the item is not a HavenBag
+     */
     public static Double getWeight(ItemStack bag) {
         if(HavenBags.isBag(bag)) {
             return Database.getBag(HavenBags.getBagUUID(bag)).getWeight();
@@ -152,6 +225,14 @@ public class BagWeight {
         //}
     }
 
+    /**
+     * Calculates total weight for a content snapshot.
+     *
+     * <p>Each non-null stack contributes: {@code itemWeight(stack) * stack.getAmount()}.</p>
+     *
+     * @param content inventory content list
+     * @return accumulated weight of all non-null entries
+     */
     public static Double getWeight(List<ItemStack> content) {
         double weight = 0.0;
         for(ItemStack item : content) {
@@ -177,6 +258,16 @@ public class BagWeight {
         return weight;
     }
 
+    /**
+     * Checks whether adding a stack to a bag would remain within its max weight.
+     *
+     * <p>Ensures a limit exists by calling {@link #hasWeightLimit(ItemStack)} first,
+     * then compares current stored bag weight + incoming stack weight.</p>
+     *
+     * @param item stack to add
+     * @param bag target bag
+     * @return {@code true} if the resulting weight is less than or equal to the limit
+     */
     public static boolean canCarry(ItemStack item, ItemStack bag) {
         Log.debug("[HavenBags] " + "Can carry?");
         hasWeightLimit(bag);
@@ -194,6 +285,15 @@ public class BagWeight {
         }
     }
 
+    /**
+     * Checks whether adding a stack to a bag would remain within its max weight,
+     * using a provided content snapshot instead of database-backed bag weight.
+     *
+     * @param item stack to add
+     * @param bag target bag
+     * @param content snapshot used for current-weight calculation
+     * @return {@code true} if the resulting weight is less than or equal to the limit
+     */
     public static boolean canCarry(ItemStack item, ItemStack bag, List<ItemStack> content) {
         Log.debug("[HavenBags] " + "Can carry?");
         if(bag == null) return false;
@@ -212,6 +312,16 @@ public class BagWeight {
         }
     }
 
+    /**
+     * Ensures a bag has a max-weight value initialized.
+     *
+     * <p>If already present in the bag model, this returns {@code true}.
+     * Otherwise, it initializes the limit from config (size-based or global),
+     * writes it to both PDC and database, and returns {@code false}.</p>
+     *
+     * @param bag bag item to validate/initialize
+     * @return {@code true} when a max weight already existed; {@code false} when initialized now or not a bag
+     */
     public static boolean hasWeightLimit(ItemStack bag) {
         if(!HavenBags.isBag(bag)) return false;
         if(Database.getBag(HavenBags.getBagUUID(bag)).getWeightMax() > 0.0) {
