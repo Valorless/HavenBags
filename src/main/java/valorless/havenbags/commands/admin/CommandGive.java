@@ -17,10 +17,20 @@ import valorless.havenbags.features.CustomBags;
 import valorless.havenbags.items.BagItemFactory;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Admin command for giving bag items (including custom and ethereal variants) to players.
+ */
 public class CommandGive {
 
 	static String bagTexture = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNGNiM2FjZGMxMWNhNzQ3YmY3MTBlNTlmNGM4ZTliM2Q5NDlmZGQzNjRjNjg2OTgzMWNhODc4ZjA3NjNkMTc4NyJ9fX0=";
 
+  /**
+   * Executes the give command.
+   *
+   * @param command parsed command context
+   * @param permission required permission node
+   * @return command handled state
+   */
 	public static boolean run(HBCommand command, String permission) {
         if(!command.sender.hasPermission(permission)) return false;
 

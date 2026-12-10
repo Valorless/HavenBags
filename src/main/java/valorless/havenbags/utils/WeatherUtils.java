@@ -4,6 +4,9 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import valorless.havenbags.enums.Weather;
 
+/**
+ * Utility predicates for matching world weather states.
+ */
 public interface WeatherUtils {
 
 	/**

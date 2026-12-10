@@ -10,13 +10,24 @@ import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Prevents moving bags into bundles when bundle nesting is disabled.
+ */
 public class BundlePrevention implements Listener {
 	
+	/**
+	 * Registers this prevention listener.
+	 */
 	public static void init() {
 		Log.debug("Registering BundlePrevention");
 		Main.registerListener(new BundlePrevention());
 	}
 	
+	/**
+	 * Cancels click actions that would place bags into bundles or vice versa.
+	 *
+	 * @param e inventory click event
+	 */
 	@EventHandler
     public void onInventoryClick(final InventoryClickEvent e) {
 		if(Main.config.getBool("bags-in-bundles")) return;

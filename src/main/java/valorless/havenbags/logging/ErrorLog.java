@@ -10,11 +10,21 @@ import java.time.format.DateTimeFormatter;
 
 import valorless.havenbags.Main;
 
+/**
+ * Writes data-related errors to a dedicated log file.
+ */
 public interface ErrorLog {
 
+    /** Timestamp format used for lines written to the error log. */
     DateTimeFormatter TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss dd MMM yyyy");
+    /** Filename for persistent error logs in the plugin data folder. */
     String LOG_FILE_NAME = "data_error.log";
 
+    /**
+     * Appends an error line to the persistent error log.
+     *
+     * @param log message to write
+     */
     static void addLog(String log) {
         Path dataFolder = Main.plugin.getDataFolder().toPath();
         Path logFile = dataFolder.resolve(LOG_FILE_NAME);

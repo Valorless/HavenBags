@@ -8,11 +8,22 @@ import org.bukkit.Note.Tone;
 import valorless.havenbags.Main;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Utility helpers for comparing and resolving note block note values.
+ */
 public class NoteBlockUtils implements Listener {
 
 	// Note IDs are 0–11 for F# to E (12 notes in an octave)
 	// NoteBlock.getNote().getId() returns 0–24 (across octaves)
 
+	/**
+	 * Compares a note block's instrument and note id against expected values.
+	 *
+	 * @param noteBlock note block data to compare
+	 * @param instrument expected instrument name
+	 * @param note expected note id (0-24)
+	 * @return {@code true} when instrument and note both match
+	 */
 	@SuppressWarnings("deprecation")
 	public static Boolean compareNoteBlock(NoteBlock noteBlock, String instrument, int note) {
 		if (noteBlock == null || instrument == null) {
@@ -22,9 +33,7 @@ public class NoteBlockUtils implements Listener {
 
 		// Check if the NoteBlock's instrument matches
 		Log.debug("[NoteBlockUtils] Comparing NoteBlock instrument: " + noteBlock.getInstrument() + " with instrument: " + instrument);
-		if (!noteBlock.getInstrument().toString().equalsIgnoreCase(instrument)) {
-			return false;
-		}
+		if (!noteBlock.getInstrument().toString().equalsIgnoreCase(instrument)) return false;
 
 		// Check if the NoteBlock's note matches
 		try {
@@ -44,6 +53,7 @@ public class NoteBlockUtils implements Listener {
         true, false, true, false, true, false, false, true, false, true, false, false
     };
 
+	/** Cached mapping from legacy note id (0-24) to Bukkit {@link Note}. */
     public static final HashMap<Integer, Note> noteIndexMap = new HashMap<>();
 
     static {
@@ -56,8 +66,15 @@ public class NoteBlockUtils implements Listener {
         }
     }
     
+	/**
+	 * Gets a Bukkit note from its legacy note-block index.
+	 *
+	 * @param index note index from 0 to 24
+	 * @return resolved {@link Note} instance
+	 * @throws IllegalArgumentException when index is outside 0-24
+	 */
     public static Note getNote(int index) {
-    			if (index < 0 || index > 24) {
+    	if (index < 0 || index > 24) {
 			throw new IllegalArgumentException("Note index must be between 0 and 24.");
 		}
 		return noteIndexMap.get(index);

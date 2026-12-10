@@ -16,8 +16,18 @@ import valorless.havenbags.datamodels.Sound;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Fun command that ejects bag contents into the world with explosion-like spread.
+ */
 public class CommandExplode {
 
+	/**
+	 * Executes the explode command for the bag in the player's hand.
+	 *
+	 * @param command parsed command context
+	 * @param permission required permission node
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 		
@@ -37,6 +47,12 @@ public class CommandExplode {
 		return true;
 	}
 	
+	/**
+	 * Drops all bag contents around the player with random velocity and persists the emptied bag.
+	 *
+	 * @param bag bag item to explode
+	 * @param player player receiving the effect
+	 */
 	public static void Explode(ItemStack bag, Player player) {
 		Random random = new Random();
 		String uuid = PDC.getString(bag, "uuid");

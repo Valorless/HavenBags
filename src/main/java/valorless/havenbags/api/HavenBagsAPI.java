@@ -12,10 +12,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
-import valorless.havenbags.Lang;
-import valorless.havenbags.Main;
+import valorless.havenbags.*;
 import valorless.havenbags.annotations.NotNull;
 import valorless.havenbags.annotations.Nullable;
 import valorless.havenbags.database.EtherealBags;
@@ -35,7 +32,6 @@ import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
 import valorless.valorlessutils.config.Config;
 import valorless.valorlessutils.items.ItemUtils;
-import valorless.valorlessutils.translate.Translator;
 import valorless.valorlessutils.utils.Utils;
 
 /**
@@ -408,7 +404,7 @@ public class HavenBagsAPI {
 	 * </p>
 	 *
 	 * @param bag the bag item to upgrade
-	 * @param player player context forwarded to {@link HavenBags#updateBagLore(ItemStack, Player)};
+	 * @param player player context forwarded to {@link HavenBags#updateBagLore(ItemStack, Player, boolean...)};
 	 *               required for downstream lore/updateNew flows that depend on player data
 	 * @return the same item instance after upgrade, or unchanged when not upgradable
 	 */

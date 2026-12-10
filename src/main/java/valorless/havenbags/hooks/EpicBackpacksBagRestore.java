@@ -27,8 +27,14 @@ import valorless.valorlessutils.logging.Log;
 import valorless.valorlessutils.config.Config;
 import valorless.valorlessutils.utils.Utils;
 
+/**
+ * Restores converted EpicBackpacks to players when they join.
+ */
 public class EpicBackpacksBagRestore implements Listener{
 	
+	/**
+	 * Registers the restore listener.
+	 */
 	public static void init() {
 		Log.debug(Main.plugin, "Registering EpicBackpacksBagRestore");
 		Main.registerListener(new EpicBackpacksBagRestore());
@@ -36,6 +42,11 @@ public class EpicBackpacksBagRestore implements Listener{
 	
 	Boolean playersRemain = true;
 
+	/**
+	 * Restores a queued bag to a joining player if one exists.
+	 *
+	 * @param event player join event
+	 */
 	@EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
 		playersRemain = playersRemaining();

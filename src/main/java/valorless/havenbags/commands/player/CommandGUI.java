@@ -12,8 +12,18 @@ import valorless.havenbags.gui.AdminGUI;
 import valorless.havenbags.gui.PlayerGUI;
 import valorless.valorlessutils.uuid.UUIDFetcher;
 
+/**
+ * Opens player/admin GUI interfaces depending on permissions and command arguments.
+ */
 public class CommandGUI {
 
+	/**
+	 * Executes the GUI command.
+	 *
+	 * @param command parsed command context
+	 * @param permission admin permission node
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) {
 			if(Main.config.getBool("player-gui.enabled")) {

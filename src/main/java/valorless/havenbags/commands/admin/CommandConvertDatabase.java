@@ -9,9 +9,19 @@ import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.enums.DatabaseType;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Admin command that migrates runtime persistence to another configured database type.
+ */
 public class CommandConvertDatabase {
 	
 
+	/**
+	 * Executes the database conversion command.
+	 *
+	 * @param command parsed command context
+	 * @param permission required permission node
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 		try {

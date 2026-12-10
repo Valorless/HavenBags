@@ -14,13 +14,14 @@ public interface EnchantmentParser {
 	/**
 	 * Parses an enchantment by its configured name.
 	 * <p>
-	 * Delegates to {@link Enchantment#getByName(String)} and wraps invalid input by
-	 * throwing {@link InvalidEnchantment} with a descriptive message.
+	 * Delegates to {@link Enchantment#getByName(String)}.
+	 * If Bukkit throws during lookup, this method rethrows as {@link NullPointerException}
+	 * with context for easier debugging.
 	 * </p>
 	 *
 	 * @param enchant the enchantment name as used in configuration (e.g., "SHARPNESS")
 	 * @return the resolved {@link Enchantment}
-	 * @throws InvalidEnchantment if the provided name does not map to a known enchantment
+	 * @throws NullPointerException if Bukkit lookup throws unexpectedly
 	 */
 	@SuppressWarnings("deprecation")
 	public static Enchantment Parse(String enchant) {

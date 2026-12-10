@@ -10,6 +10,9 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Utility for reading and mutating enchantment components in item JSON payloads.
+ */
 public final class EnchantmentJsonUtil {
 
     private static final String COMPONENTS = "components";
@@ -30,6 +33,12 @@ public final class EnchantmentJsonUtil {
 
     private EnchantmentJsonUtil() {}
 
+    /**
+     * Extracts all enchantment keys from supported enchantment components.
+     *
+     * @param itemJson serialized item JSON
+     * @return ordered set of enchantment namespaced keys
+     */
     public static Set<String> extractEnchantmentKeys(String itemJson) {
         JsonObject item = JsonParser.parseString(itemJson).getAsJsonObject();
         Set<String> keys = new LinkedHashSet<>();
@@ -43,6 +52,13 @@ public final class EnchantmentJsonUtil {
         return keys;
     }
 
+    /**
+     * Removes a specific enchantment key from all supported enchantment components.
+     *
+     * @param itemJson serialized item JSON
+     * @param enchantmentKey enchantment namespaced key to remove
+     * @return updated pretty-printed item JSON
+     */
     public static String removeEnchantment(String itemJson, String enchantmentKey) {
         JsonObject item = JsonParser.parseString(itemJson).getAsJsonObject();
 

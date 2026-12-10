@@ -9,8 +9,17 @@ import valorless.havenbags.datamodels.Bag;
 
 import java.util.*;
 
+/**
+ * Auto-crafting helper that condenses groups of nine matching items into recipe outputs.
+ */
 public class AutoCraft {
 
+    /**
+     * Attempts to condense stackable items in a bag into crafted results.
+     *
+     * @param bag bag data to read/update
+     * @param player player used for context and dropping overflow items
+     */
     public static void condenseInventory(Bag bag, Player player) {
         //if(!player.getName().equalsIgnoreCase("alynie")) return;
         condense(bag, player);

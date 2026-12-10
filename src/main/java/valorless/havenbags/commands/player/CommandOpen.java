@@ -14,8 +14,18 @@ import valorless.havenbags.database.EtherealBags;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.gui.EtherealGUI;
 
+/**
+ * Opens a player's own or permitted target ethereal bag.
+ */
 public class CommandOpen {
 	
+	/**
+	 * Executes the ethereal open command.
+	 *
+	 * @param command parsed command context
+	 * @param permission base permission node
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 

@@ -268,7 +268,7 @@ public class EtherealBags {
 	 * Add a bag to a player and store initial contents.
 	 * <p>
 	 * Records the raw bag ID under the player in {@code bags}, and stores
-	 * contents in {@code bagData} under the composite key "<uuid>-<bagId>".
+	 * contents in {@code bagData} under the composite key "&lt;uuid&gt;-&lt;bagId&gt;".
 	 * <p>
 	 * Returns false if this player already has the specified bag ID or if the
 	 * composite key already exists in {@code bagData}; otherwise returns true and
@@ -313,7 +313,7 @@ public class EtherealBags {
 	 * Add a bag to a player with empty initial contents.
 	 * <p>
 	 * Records the raw bag ID under the player in {@code bags}, and stores
-	 * empty contents in {@code bagData} under the composite key "<uuid>-<bagId>".
+	 * empty contents in {@code bagData} under the composite key "&lt;uuid&gt;-&lt;bagId&gt;".
 	 * The size parameter determines how many rows of 9 slots to create.
 	 * Empty slots are represented by {@code null} entries.
 	 * <p>
@@ -568,6 +568,14 @@ public class EtherealBags {
 		return true;
 	}
 	
+	/**
+	 * Deserializes JSON into the requested generic target type.
+	 *
+	 * @param json source JSON
+	 * @param type target type token
+	 * @param <T> target Java type
+	 * @return deserialized value
+	 */
 	public static <T> T fromJson(String json, Type type) {
 	    return new Gson().fromJson(json, type);
 	}

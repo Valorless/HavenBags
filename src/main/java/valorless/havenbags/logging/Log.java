@@ -31,7 +31,6 @@ public interface Log {
      * to ANSI before being emitted at {@link Level#INFO}.
      * </p>
      *
-     * @param caller the plugin sending the log
      * @param msg the message to write
      */
     public static void info(String msg) {
@@ -46,7 +45,6 @@ public interface Log {
      * to ANSI before being emitted at {@link Level#WARNING}.
      * </p>
      *
-     * @param caller the plugin sending the log
      * @param msg the message to write
      */
     public static void warning(String msg) {
@@ -61,7 +59,6 @@ public interface Log {
      * to ANSI before being emitted at {@link Level#SEVERE}.
      * </p>
      *
-     * @param caller the plugin sending the log
      * @param msg the message to write
      */
     public static void error(String msg) {
@@ -77,7 +74,6 @@ public interface Log {
      * stack trace is printed to the console.
      * </p>
      *
-     * @param caller the plugin sending the log
      * @param msg the message to write
      * @param e the exception to log
      */

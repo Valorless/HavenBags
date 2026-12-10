@@ -32,27 +32,43 @@ import org.bukkit.plugin.java.JavaPlugin;
 import javax.annotation.Nullable;
 import java.util.*;
 
+/**
+ * Main plugin bootstrap and runtime utility entry point for HavenBags.
+ */
 public final class Main extends JavaPlugin implements Listener {
 	private static boolean shutdown = false;
 	private static Boolean standalone = false;
 
+	/** Active plugin instance. */
 	public static JavaPlugin plugin;
+	/** Primary plugin configuration. */
 	public static Config config;
 	//public static Config timeTable;
+	/** Weight configuration map. */
 	public static Config weight;
+	/** Item blacklist configuration. */
 	public static Config blacklist;
+	/** Integration/plugin feature configuration. */
 	public static Config plugins;
+	/** Texture/material preset configuration. */
 	public static Config textures;
+	/** Bag effects configuration. */
 	public static Config effects;
+	/** Insurance feature configuration. */
 	public static Config insurance;
 	static PlaceholderAPI papi;
 	Boolean uptodate = true;
 	int newupdate = 9999999;
 	String newVersion = null;
+	/** Shared translator used for plugin text localization. */
 	public static Translator translator;
 	
+	/** Root command aliases handled by the plugin. */
 	public String[] commands = { "havenbags", "bags", "bag" };
 	
+	/**
+	 * Performs early plugin initialization before enable.
+	 */
 	public void onLoad() {
 		plugin = this;
 		standalone = PluginConfig.isStandalone();
@@ -120,6 +136,9 @@ public final class Main extends JavaPlugin implements Listener {
 		else return true;
 	}
 	
+	/**
+	 * Enables the plugin and initializes integrations, systems, and listeners.
+	 */
 	@Override
     public void onEnable() {
 		if(standalone) {
@@ -193,6 +212,9 @@ public final class Main extends JavaPlugin implements Listener {
 		runTaskLater(Eco::init, 20L);
 	}
 
+	/**
+	 * Performs orderly shutdown and persistence of runtime data.
+	 */
 	@Override
     public void onDisable() {
     	shutdown = true;
@@ -217,6 +239,9 @@ public final class Main extends JavaPlugin implements Listener {
 		HandlerList.unregisterAll(plugin);
     }
 	
+	/**
+	 * Best-effort cleanup path used by crash shutdown hook.
+	 */
 	public void onCrashDisable() {
     	shutdown = true;
     	closeBags();
@@ -235,6 +260,9 @@ public final class Main extends JavaPlugin implements Listener {
     	Insurance.shutdown();
 	}
     
+	/**
+	 * Closes every currently open bag GUI.
+	 */
     public static void closeBags() {
 		Log.info("Closing all open bags.");
 		Database.getOpenBags().forEach(bag -> bag.getGui().close(true));
@@ -295,7 +323,11 @@ public final class Main extends JavaPlugin implements Listener {
 		registerListener(new NoteBlockUtils());
     }
 
-
+	/**
+	 * Notifies players with the appropriate permissions about available updates.
+	 *
+	 * @param e player join event
+	 */
 	@EventHandler
 	public void updateNotification(PlayerJoinEvent e) {
 		scheduleSyncDelayedTask(() -> {

@@ -24,8 +24,20 @@ import valorless.havenbags.features.bag.AutoPickup;
 import valorless.havenbags.features.bag.BagEffects;
 import valorless.havenbags.features.CustomBags;
 
+/**
+ * Provides tab completion for HavenBags commands and subcommands.
+ */
 public class TabCompletion implements TabCompleter {
 
+	/**
+	 * Builds tab suggestions for `/bags` command arguments.
+	 *
+	 * @param sender command sender
+	 * @param command command object
+	 * @param alias used command alias
+	 * @param args current command arguments
+	 * @return matching completion candidates
+	 */
 	@Override
 	public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
 		List<String> completions = new ArrayList<>();
@@ -438,6 +450,12 @@ public class TabCompletion implements TabCompleter {
 		return Main.textures.getConfigurationSection("itemmodels").getKeys(false).stream().toList();
 	}
 	
+	/**
+	 * Lists bag ids for the specified player name in file storage.
+	 *
+	 * @param player player name folder to inspect
+	 * @return bag id list without file extension
+	 */
 	public List<String> getBags(String player){
 		try {
 			List<String> bags = Stream.of(new File(String.format("%s/bags/%s/", Main.plugin.getDataFolder(), player)).listFiles())
@@ -454,6 +472,11 @@ public class TabCompletion implements TabCompleter {
 		}
 	}
 	
+	/**
+	 * Lists player folders that contain bag files in file storage.
+	 *
+	 * @return bag owner folder names
+	 */
 	public List<String> getBagOwners(){
 		try {
 			List<String> bagOwners = Stream.of(new File(String.format("%s/bags/", Main.plugin.getDataFolder())).listFiles())
@@ -466,6 +489,11 @@ public class TabCompletion implements TabCompleter {
 		}
 	}
 	
+	/**
+	 * Lists available custom content preset file names.
+	 *
+	 * @return custom content names without file extension
+	 */
 	public List<String> listCustomContent(){
 		try {
 			List<String> files = Stream.of(new File(String.format("%s/customcontent/", Main.plugin.getDataFolder())).listFiles())

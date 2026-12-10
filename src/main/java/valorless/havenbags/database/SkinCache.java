@@ -43,7 +43,7 @@ public class SkinCache implements Listener {
 	 * Returns the cache of player profiles.
 	 * The cache is a HashMap where the key is the player's name and the value is their PlayerProfile.
 	 * 
-	 * @return HashMap<String, PlayerProfile> - The cache of player profiles.
+	 * @return the cache of player profiles as {@code HashMap<String, PlayerProfile>}
 	 */
 	public static HashMap<String, PlayerProfile> getCache() {
 		return cache;

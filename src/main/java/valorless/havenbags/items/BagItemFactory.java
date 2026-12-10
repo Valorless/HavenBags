@@ -82,6 +82,12 @@ public final class BagItemFactory {
         return base;
     }
 
+    /**
+     * Resolves an owner UUID string into an offline player reference.
+     *
+     * @param owner owner UUID string
+     * @return matching offline player, or {@code null} if owner is invalid/non-UUID
+     */
     private static OfflinePlayer resolveOwner(String owner) {
         try {
             return Bukkit.getOfflinePlayer(UUID.fromString(owner));

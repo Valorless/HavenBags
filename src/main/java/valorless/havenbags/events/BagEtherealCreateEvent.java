@@ -140,6 +140,12 @@ public class BagEtherealCreateEvent extends Event {
 		return bagSettings;
 	}
 	
+  /**
+   * Replaces the created ethereal bag contents.
+   *
+   * @param contents new content list to store for this bag
+   * @return {@code true} when contents were updated successfully
+   */
 	public Boolean setContents(List<ItemStack> contents) {
 		return EtherealBags.updateBagContents(uuid, bagId, contents);
 	}

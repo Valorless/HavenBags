@@ -17,8 +17,14 @@ import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Prevents bag placement in disallowed containers and shulker boxes.
+ */
 public class InventoryListener implements Listener {
 	
+	/**
+	 * Registers this listener.
+	 */
 	public static void init() {
 		Log.debug("Registering InventoryListener");
 		Main.registerListener(new InventoryListener());
@@ -45,6 +51,11 @@ public class InventoryListener implements Listener {
 		return cont;
 	}
 
+	/**
+	 * Handles click interactions and delegates container/shulker validation.
+	 *
+	 * @param e inventory click event
+	 */
 	@EventHandler
     public void onInventoryClick(final InventoryClickEvent e) {
 		if(e.getRawSlot() == -1 || e.getRawSlot() == 999) return;
@@ -105,6 +116,11 @@ public class InventoryListener implements Listener {
         }
 	}
 	
+	/**
+	 * Re-checks shulker contents on close and returns illegal bag items.
+	 *
+	 * @param event inventory close event
+	 */
 	@EventHandler
 	public void onInventoryClose(InventoryCloseEvent event){
 		//Log.Warning(Main.plugin, event.getInventory().getType().toString());
@@ -124,6 +140,12 @@ public class InventoryListener implements Listener {
         }
     }
 	
+	/**
+	 * Resolves an inventory type name from configuration.
+	 *
+	 * @param string inventory type name
+	 * @return matching inventory type or {@code null} if invalid
+	 */
 	public InventoryType getInventoryType(String string) {
 		for(InventoryType type : InventoryType.values()) {
 			if(string.equalsIgnoreCase(type.toString())) {

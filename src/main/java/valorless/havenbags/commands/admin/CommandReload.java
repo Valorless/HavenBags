@@ -12,8 +12,18 @@ import valorless.havenbags.features.bag.AutoPickup;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.translate.Language;
 
+/**
+ * Admin command for reloading HavenBags configuration and runtime caches.
+ */
 public class CommandReload {
 
+	/**
+	 * Executes reload and optional force reload behavior.
+	 *
+	 * @param command parsed command context
+	 * @param permission required permission node
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 		try {

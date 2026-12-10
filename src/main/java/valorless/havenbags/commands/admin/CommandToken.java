@@ -10,8 +10,18 @@ import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.enums.TokenType;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Admin command for generating and optionally giving token items.
+ */
 public class CommandToken {
 
+	/**
+	 * Executes token creation command.
+	 *
+	 * @param command parsed command context
+	 * @param permission required permission node
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 

@@ -15,13 +15,24 @@ import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.logging.Log;
 import valorless.havenbags.Database.BagSimple;
 
+/**
+ * Refills placed blocks/items from bag contents when stacks are depleted.
+ */
 public class Refill implements Listener {
 		
+	/**
+	 * Registers this listener.
+	 */
 	public static void init() {
 		Log.debug("Registering Refill");
 		Main.registerListener(new Refill());
 	}
 	
+	/**
+	 * Refills the held block/item from eligible bag contents after placement.
+	 *
+	 * @param event block place event
+	 */
 	@EventHandler
 	public void onBlockPlace(BlockPlaceEvent event) {
 	    Player player = event.getPlayer();

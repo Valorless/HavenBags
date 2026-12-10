@@ -13,13 +13,24 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+/**
+ * Blocks placement of bag and related protected items.
+ */
 public class PlacementBlocker implements Listener {
 	
+	/**
+	 * Registers this listener.
+	 */
 	public static void init() {
     	Log.debug("Registering PlacementBlocker");
 		Main.registerListener(new PlacementBlocker());
 	}
 	
+	/**
+	 * Cancels block placement when the placed item is a bag or protected token.
+	 *
+	 * @param event block placement event
+	 */
 	@EventHandler
 	public void onBlockPlace(BlockPlaceEvent event) {
 		Block block = event.getBlockPlaced();

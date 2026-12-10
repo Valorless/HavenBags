@@ -9,8 +9,17 @@ import valorless.havenbags.Main;
 import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.datamodels.Message;
 
+/**
+ * Sends HavenBags help output to players using modern or legacy formatting.
+ */
 public class CommandHelp {
 
+	/**
+	 * Executes the help command.
+	 *
+	 * @param command parsed command context
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command) {
 		
 		Player player = (Player)command.sender;

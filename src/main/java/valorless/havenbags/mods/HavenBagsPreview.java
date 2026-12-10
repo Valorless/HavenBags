@@ -43,9 +43,7 @@ public class HavenBagsPreview {
     @SuppressWarnings("deprecation")
     private void addItem(ItemStack itemStack, int i) {
         // Ignore empty or null items
-        if (itemStack == null || itemStack.getType() == Material.AIR) {
-            return;
-        }
+        if (itemStack == null || itemStack.getType() == Material.AIR) return;
 
         ItemData itemData = new ItemData();
 
@@ -57,7 +55,6 @@ public class HavenBagsPreview {
         // Check for item metadata
         ItemMeta meta = itemStack.getItemMeta();
         if (meta != null) {
-
             // If the item is damageable, store its damage value
             if (meta instanceof Damageable damageable) {
                 if (damageable.getDamage() > 0) itemData.d = damageable.getDamage();

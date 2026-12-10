@@ -6,8 +6,17 @@ import valorless.havenbags.Lang;
 import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.features.CustomContent;
 
+/**
+ * Admin command for editing, loading, and saving custom bag content templates.
+ */
 public class CommandCustomContent {
 
+	/**
+	 * Executes custom-content command actions.
+	 *
+	 * @param command parsed command context
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command) {
 
 		Player player = (Player)command.sender;

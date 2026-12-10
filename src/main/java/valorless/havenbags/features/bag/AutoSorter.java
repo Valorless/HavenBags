@@ -18,9 +18,17 @@ import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
 import valorless.valorlessutils.items.ItemUtils;
 
+/**
+ * Sorting utility for HavenBag contents.
+ */
 public class AutoSorter {
-	
+
 	// Not used, just added.
+	/**
+	 * Sorts a bag's content list in-place when auto-sort is enabled for that bag.
+	 *
+	 * @param bag bag item to sort
+	 */
 	public static void sortBag(ItemStack bag) {
 		if(!HavenBags.isBag(bag)) return;
 		String uuid = HavenBags.getBagUUID(bag);
@@ -35,6 +43,12 @@ public class AutoSorter {
 		Main.scheduleSyncDelayedTask(() -> HavenBags.updateBagItem(bag, owner), 1L);
 	}
 
+	/**
+	 * Sorts and restacks an inventory content list.
+	 *
+	 * @param content mutable content list
+	 * @return the same list instance after sorting/restacking
+	 */
 	public static List<ItemStack> sortInventory(List<ItemStack> content) {
 		try {
 			content.sort((item1, item2) -> {

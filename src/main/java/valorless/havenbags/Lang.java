@@ -14,15 +14,32 @@ import valorless.havenbags.hooks.PlaceholderAPIHook;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.utils.Utils;
 
+/**
+ * Language and text formatting utilities used by HavenBags.
+ */
 public class Lang {
 	
+	/** Loaded language configuration. */
 	public static Config lang;
 	//public static String plugin = "§7[§aHaven§bBags§7]§r";
 
+	/**
+	 * Parses a text using default placeholder context.
+	 *
+	 * @param text source text
+	 * @return parsed text
+	 */
 	public static String parse(String text) {
 		return parse(text, null);
 	}
 	
+	/**
+	 * Parses placeholders and formatting codes for a text.
+	 *
+	 * @param text source text
+	 * @param player optional player context
+	 * @return parsed text
+	 */
 	public static String parse(String text, OfflinePlayer player) {
 		if(!Utils.IsStringNullOrEmpty(text)) {
 			text = parsePlaceholderAPI(text, player);
@@ -36,6 +53,14 @@ public class Lang {
 		return text;
 	}
 	
+	/**
+	 * Applies custom placeholders and then parses formatting/placeholder-api content.
+	 *
+	 * @param text source text
+	 * @param placeholders placeholders to replace before parsing
+	 * @param player optional player context array; first value is used when present
+	 * @return parsed text
+	 */
 	public static String parse(String text, List<Placeholder> placeholders, OfflinePlayer... player) {
 		for(Placeholder ph : placeholders) {
 			text = text.replace(ph.getKey(), ph.getValue());
@@ -64,6 +89,13 @@ public class Lang {
 	}
 	*/
 	
+	/**
+	 * Gets and parses a translation value from the language config.
+	 *
+	 * @param key translation key
+	 * @param player optional player context array; first value is used when present
+	 * @return parsed language value, or error marker when key is missing
+	 */
 	public static String get(String key, OfflinePlayer... player) {
 		if(lang.get(key) == null) {
 			Log.error(String.format("Lang.yml is missing the key '%s'!", key));
@@ -114,6 +146,12 @@ public class Lang {
 	}
 	*/
 	
+	/**
+	 * Converts hex color literals and legacy color codes to Bukkit colorized text.
+	 *
+	 * @param message source text
+	 * @return colorized text
+	 */
 	public static String hex(String message) {
         Pattern pattern = Pattern.compile("#[a-fA-F0-9]{6}");
         Matcher matcher = pattern.matcher(message);
@@ -133,11 +171,12 @@ public class Lang {
         return ChatColor.translateAlternateColorCodes('&', message);
     }
 	
-	/***
-	 * PlaceholderAPI
-	 * @param text
-	 * @param player
-	 * @return
+	/**
+	 * Resolves PlaceholderAPI placeholders in a text string.
+	 *
+	 * @param text input text that may contain placeholders using {@code {placeholder}} syntax
+	 * @param player player context for placeholder resolution; may be {@code null}
+	 * @return parsed text when PlaceholderAPI is available; otherwise a best-effort fallback
 	 */
 	public static String parsePlaceholderAPI(String text, OfflinePlayer player) {
 		if(PlaceholderAPIHook.isHooked()) {
@@ -156,6 +195,12 @@ public class Lang {
 		}
 	}
 	
+	/**
+	 * Removes legacy color formatting codes from a text string.
+	 *
+	 * @param text source text
+	 * @return unformatted text
+	 */
 	public static String removeColorFormatting(String text) {
 		if(!Utils.IsStringNullOrEmpty(text)) {
 			text = text.replace("§§", "§");
@@ -195,6 +240,12 @@ public class Lang {
 		return text;
 	}
 	
+	/**
+	 * Removes legacy hex formatting sequences from text.
+	 *
+	 * @param text source text
+	 * @return text without legacy hex formatting sequences
+	 */
 	public static String removeHex(String text) {
         // Regex to match the pattern of hex color codes
     	//Log.Info(Main.plugin, text);
@@ -202,17 +253,23 @@ public class Lang {
         return text.replaceAll(hexColorRegex, "");
     }
 	
+	/**
+	 * Parses a PlaceholderAPI-backed placeholder into a single character.
+	 *
+	 * @param text placeholder text to parse
+	 * @return resolved character, or {@code '?'} when result length is not 1
+	 */
 	public static char parsePlaceholderChar(String text) {
 		String parsed = parsePlaceholderAPI(text, null);
 		return parsed.length() == 1 ? parsed.charAt(0) : '?';
 	}
 
 	/**
-	 * Converts legacy color codes (& or §) and hex color sequences into MiniMessage format.
+	 * Converts legacy color codes ({@code &} or {@code §}) and hex color sequences into MiniMessage format.
 	 * <p>
 	 * This allows for better compatibility with MiniMessage-based APIs while preserving
-	 * the original formatting intent. Hex colors are converted to <#RRGGBB> tags, and
-	 * legacy codes are converted to their corresponding MiniMessage tags (e.g. &c to <red>).
+	 * the original formatting intent. Hex colors are converted to {@code <#RRGGBB>} tags, and
+	 * legacy codes are converted to their corresponding MiniMessage tags (e.g. {@code &c} to {@code <red>}).
 	 * Color codes reset previous formatting as per legacy behavior.
 	 * </p>
 	 *
@@ -361,7 +418,6 @@ public class Lang {
 	 * </ul>
 	 * Escaped angle brackets ({@code \<} and {@code \>}) are unescaped and kept as literal
 	 * characters. If a {@code <} has no closing {@code >}, it is treated as normal text.
-	 * </p>
 	 *
 	 * @param text the text that may contain MiniMessage tags
 	 * @return the input text with MiniMessage tags removed

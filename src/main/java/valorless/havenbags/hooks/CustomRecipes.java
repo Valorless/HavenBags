@@ -18,10 +18,16 @@ import valorless.havenbags.utils.Base64Validator;
 import valorless.havenbags.utils.HeadCreator;
 import valorless.valorlessutils.utils.Utils;
 
+/**
+ * Deprecated helper for creating bag items from recipe-like templates.
+ */
 @MarkedForRemoval("Originally part of HavenBags API, now deprecated in favor of direct usage of the HavenBagsAPI.")
 @Deprecated(since = "1.39.0", forRemoval = true)
 public class CustomRecipes {
 	
+	/**
+	 * Mutable template describing how a generated bag item should look.
+	 */
 	public static class BagInfo {
 	    private Material mat = Material.PLAYER_HEAD;
 	    private int size = 1;
@@ -144,10 +150,21 @@ public class CustomRecipes {
 	        this.customModelData = modelData;
 	    }
 
+		/**
+		 * Gets the custom player-head texture value.
+		 *
+		 * @return texture as Base64, or {@code null}
+		 */
 		public String getTexture() {
 			return texture;
 		}
 
+		/**
+		 * Sets the custom player-head texture.
+		 *
+		 * @param texture Base64 texture value
+		 * @throws Exception if {@code texture} is not valid Base64
+		 */
 		public void setTexture(String texture) throws Exception {
 			if(Base64Validator.isValidBase64(texture)) {
 				this.texture = texture;

@@ -20,14 +20,25 @@ import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Preserves bag items across death and restores them on respawn.
+ */
 public class Soulbound implements Listener {
     private final Map<UUID, List<ItemStack>> savedItems = new HashMap<>();
 	
+  /**
+   * Registers this listener.
+   */
 	public static void init() {
 		Log.debug("Registering Soulbound");
         Main.registerListener(new Soulbound());
 	}
 
+  /**
+   * Captures bag drops on death so they can be returned after respawn.
+   *
+   * @param event player death event
+   */
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
     	if(!Main.config.getBool("soulbound")) return;
@@ -51,6 +62,11 @@ public class Soulbound implements Listener {
         }
     }
 
+  /**
+   * Restores saved bag items after player respawn.
+   *
+   * @param event player respawn event
+   */
     @EventHandler
     public void onPlayerRespawn(PlayerRespawnEvent event) {
     	if(!Main.config.getBool("soulbound")) return;

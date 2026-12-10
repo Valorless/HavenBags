@@ -32,11 +32,23 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+/**
+ * GUI for toggling per-bag feature flags such as magnet and auto-sort.
+ */
 public class FeaturesGUI implements Listener {
 
+	/**
+	 * Pair of item representations for enabled/disabled toggle states.
+	 */
 	public static class ToggleButton{
 		ItemStack enabled;
 		ItemStack disabled;
+		/**
+		 * Creates a toggle button pair for enabled and disabled states.
+		 *
+		 * @param enabled icon used when the feature is enabled
+		 * @param disabled icon used when the feature is disabled
+		 */
 		public ToggleButton(ItemStack enabled, ItemStack disabled) {
 			this.enabled = enabled;
 			this.disabled = disabled;
@@ -52,30 +64,67 @@ public class FeaturesGUI implements Listener {
 		// Static map of Players -> their open UpgradeGUI
 		private static final HashMap<Player, FeaturesGUI> guis = new HashMap<>();
 
+		/**
+		 * Registers an opened features GUI for a player.
+		 *
+		 * @param player player that owns the open GUI
+		 * @param gui open GUI instance
+		 */
 		public static void add(Player player, FeaturesGUI gui) {
 			guis.put(player, gui); // replaces existing if already present
 		}
 
+		/**
+		 * Checks whether a player currently has a tracked open GUI.
+		 *
+		 * @param player player to check
+		 * @return {@code true} if tracked
+		 */
 		public static boolean contains(Player player) {
 			return guis.containsKey(player);
 		}
 
+		/**
+		 * Checks whether this GUI instance is currently tracked.
+		 *
+		 * @param gui GUI instance to check
+		 * @return {@code true} if tracked
+		 */
 		public static boolean contains(FeaturesGUI gui) {
 			return guis.containsValue(gui);
 		}
 
+		/**
+		 * Gets the tracked GUI instance for a player.
+		 *
+		 * @param player player owning the GUI
+		 * @return tracked GUI, or {@code null}
+		 */
 		public static FeaturesGUI get(Player player) {
 			return guis.get(player); // returns null if not present
 		}
 
+		/**
+		 * Removes a player's GUI tracking entry.
+		 *
+		 * @param player player to untrack
+		 */
 		public static void remove(Player player) {
 			guis.remove(player);
 		}
 
+		/**
+		 * Removes tracking entries that reference the given GUI instance.
+		 *
+		 * @param gui GUI instance to untrack
+		 */
 		public static void remove(FeaturesGUI gui) {
 			guis.entrySet().removeIf(entry -> entry.getValue().equals(gui));
 		}
 
+		/**
+		 * Closes every tracked features GUI.
+		 */
 		public static void closeAll() {
 			guis.forEach((player, gui) -> gui.close());
 		}
@@ -118,6 +167,13 @@ public class FeaturesGUI implements Listener {
 	boolean hideOnePageNavigation = false;
 	HashMap<GUIAction, GUI.GUIButton> pageButtons = new HashMap<>();
 
+	/**
+	 * Creates and opens the features GUI for the provided bag.
+	 *
+	 * @param player player viewing the GUI
+	 * @param bagItem clicked bag item
+	 * @param bagData bag data model backing feature toggles
+	 */
 	public FeaturesGUI(Player player, ItemStack bagItem, Bag bagData) {
 		this.data = bagData;
 		this.bagItem = bagItem;
@@ -252,16 +308,29 @@ public class FeaturesGUI implements Listener {
 		}
 	}
 
+	/**
+	 * Returns the currently displayed inventory instance.
+	 *
+	 * @return backing inventory
+	 */
 	public Inventory getInv() {
 		return inv;
 	}
 
+	/**
+	 * Cancels drag actions inside this GUI inventory.
+	 *
+	 * @param event inventory drag event
+	 */
 	@EventHandler
 	public void onInventoryDrag(InventoryDragEvent event) {
 		if (!event.getInventory().equals(inv)) return;
 		event.setCancelled(true);
 	}
 
+	/**
+	 * Rebuilds and opens the current GUI page for the viewer.
+	 */
 	public void updateGUI(){
 		if(viewing == ViewingType.MAIN) {
 			mainPage();
@@ -288,6 +357,11 @@ public class FeaturesGUI implements Listener {
 		}
 	}
 
+	/**
+	 * Handles click interactions inside the features GUI.
+	 *
+	 * @param event inventory click event
+	 */
 	@EventHandler
 	public void onInventoryClick(InventoryClickEvent event) {
 		if (!event.getInventory().equals(inv)) return;
@@ -381,18 +455,32 @@ public class FeaturesGUI implements Listener {
 		HavenBags.updateBagLore(bagItem, player);
 	}
 
+	/**
+	 * Handles GUI close events and unregisters this instance.
+	 *
+	 * @param event inventory close event
+	 */
 	@EventHandler
 	public void onInventoryClose(InventoryCloseEvent event) {
 		if (!event.getInventory().equals(inv)) return;
 		close();
 	}
 
+	/**
+	 * Unregisters this GUI listener and removes it from tracked open GUIs.
+	 */
 	public void close(){
 		Log.debug("[FeaturesGUI] Unregistering listener for " + player.getName());
 		Main.unregisterListener(this);
 		OpenGUIs.remove(this);
 	}
 
+	/**
+	 * Builds enabled/disabled button variants from config for a feature key.
+	 *
+	 * @param key feature key under {@code features-gui.slots}
+	 * @return toggle button with both states
+	 */
 	public ToggleButton createButton(String key){
 		String enabledKey = String.format("features-gui.slots.%s.material.enabled", key);
 		String disabledKey = String.format("features-gui.slots.%s.material.disabled", key);
@@ -435,6 +523,11 @@ public class FeaturesGUI implements Listener {
 		return new ToggleButton(enabledItem, disabledItem);
 	}
 
+	/**
+	 * Creates GUI entries for all available auto-pickup filters.
+	 *
+	 * @return list of filter selection icons
+	 */
 	public List<ItemStack> autoPickupFilters(){
 		List<ItemStack> filters = new ArrayList<>();
 
@@ -524,6 +617,12 @@ public class FeaturesGUI implements Listener {
 		return filters;
 	}
 
+	/**
+	 * Resolves a display-friendly name for an item.
+	 *
+	 * @param item item to describe
+	 * @return display name, custom item name, or translated material name
+	 */
 	public String itemName(ItemStack item){
 		if (item.hasItemMeta()) {
 			if (item.getItemMeta().hasDisplayName()) {

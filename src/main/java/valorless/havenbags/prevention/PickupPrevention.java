@@ -14,14 +14,26 @@ import valorless.havenbags.*;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Prevents bag pickup/movement edge cases such as hopper transfer and owner pickup bypass.
+ */
 public class PickupPrevention implements Listener {
+	/** Plugin instance reference used by legacy integrations. */
 	public static JavaPlugin plugin;
 
+	/**
+	 * Registers this listener.
+	 */
 	public static void init() {
 		Log.debug("Registering PickupPrevention");
 		Main.registerListener(new PickupPrevention());
 	}
-	
+
+	/**
+	 * Sets dropped bag owner metadata for protected pickup behavior.
+	 *
+	 * @param event player drop event
+	 */
 	@EventHandler
 	public void onPlayerDropItem(PlayerDropItemEvent event) {
 		if(!Main.config.getBool("protect-bags-players")) return;
@@ -33,17 +45,21 @@ public class PickupPrevention implements Listener {
 			event.getItemDrop().setOwner(UUID.fromString(owner));
 		}catch(Exception e) {}
 	}
-	
+
+	/**
+	 * Cancels hopper transfers for bag items.
+	 *
+	 * @param e inventory move event
+	 */
 	@EventHandler
-	public void onHopperPickup(InventoryMoveItemEvent e) {		
-		if(HavenBags.isBag(e.getItem())){
-			if(e.getDestination().getType() == InventoryType.HOPPER) {
-				e.setCancelled(true);
-			}
-	
-			if(e.getSource().getType() == InventoryType.HOPPER) {
-				e.setCancelled(true);
-			}
+	public void onHopperPickup(InventoryMoveItemEvent e) {
+		if(e.getDestination().getType() == InventoryType.HOPPER && HavenBags.isBag(e.getItem())) {
+			e.setCancelled(true);
 		}
+
+		if(e.getSource().getType() == InventoryType.HOPPER && HavenBags.isBag(e.getItem())) {
+			e.setCancelled(true);
+		}
+
 	}
 }

@@ -28,11 +28,19 @@ import valorless.valorlessutils.config.Config;
 import valorless.valorlessutils.items.ItemUtils;
 import valorless.valorlessutils.utils.Utils;
 
+/**
+ * Loads and creates custom bag templates from {@code custom-bags.yml}.
+ */
 public class CustomBags {
 
+	/** Backing config for custom bag definitions. */
 	public static Config file;
+	/** In-memory bag templates indexed by configured bag key. */
 	public static HashMap<String, ItemStack> bags = new HashMap<String, ItemStack>();
 	
+	/**
+	 * Loads bag templates from disk and refreshes the in-memory cache.
+	 */
 	public static void init() {
 		file = new Config(Main.plugin, "custom-bags.yml");
 		bags.clear();
@@ -111,10 +119,21 @@ public class CustomBags {
 		
 	}
 	
+	/**
+	 * Lists all configured custom bag keys.
+	 *
+	 * @return configured custom bag keys
+	 */
 	public static List<String> list(){
 		return new ArrayList<>(file.getConfigurationSection("bags").getKeys(false));
 	}
 
+	/**
+	 * Gives a configured custom bag to a player.
+	 *
+	 * @param player recipient player
+	 * @param value custom bag key
+	 */
 	public static void give(Player player, String value) {
 		ItemStack bagItem = CustomBags.bags.get(value);
 		String owner = PDC.getBoolean(bagItem, "binding") ? player.getUniqueId().toString() : "ownerless";

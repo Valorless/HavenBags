@@ -16,6 +16,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * HavenBags translation wrapper that supports loading plugin custom language files.
+ */
 public class Translator extends valorless.valorlessutils.translate.Translator {
 
     /**

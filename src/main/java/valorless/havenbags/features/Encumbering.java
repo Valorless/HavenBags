@@ -21,15 +21,17 @@ import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Bag;
-import valorless.havenbags.datamodels.Data;
 import valorless.havenbags.enums.BagState;
-import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
-import valorless.valorlessutils.utils.Utils;
 
-
+/**
+ * Applies configured potion penalties when bag weight exceeds a threshold.
+ */
 public class Encumbering implements Listener {
 	
+	/**
+	 * Registers the listener and loads current encumbering settings.
+	 */
 	public static void init() {
 		Log.debug("Registering Encumbering");
 		Main.registerListener(new Encumbering());
@@ -77,6 +79,9 @@ public class Encumbering implements Listener {
 		return false;
 	}
 	
+	/**
+	 * Reloads encumbering settings and reapplies effects for online players.
+	 */
 	public static void reload() {
 		Log.debug("[Encumbering] Reloading.");
 		enabled = Main.weight.getBool("over-encumber.enabled");
@@ -106,6 +111,9 @@ public class Encumbering implements Listener {
 		}
 	}
 	
+	/**
+	 * Rebuilds the configured potion-effect penalty list from {@code weight.yml}.
+	 */
 	public static void reloadEffects() {
 		List<String> effectsCfg = Main.weight.getStringList("over-encumber.effects");
 		effects.clear();
@@ -124,6 +132,11 @@ public class Encumbering implements Listener {
 		}
 	}
 		
+	/**
+	 * Recomputes encumbering state when a player closes their inventory.
+	 *
+	 * @param e inventory close event
+	 */
 	@EventHandler (priority = EventPriority.HIGHEST, ignoreCancelled = false) // Have this listen last.
 	public static void onInventoryClose(InventoryCloseEvent e) {
 		if(!enabled) return;
@@ -131,6 +144,11 @@ public class Encumbering implements Listener {
         updateWeight(player);
 	}
 	
+	/**
+	 * Recomputes encumbering state after eligible item pickup events.
+	 *
+	 * @param e entity pickup event
+	 */
 	@EventHandler (priority = EventPriority.HIGHEST, ignoreCancelled = false) // Have this listen last.
     public void onEntityPickupItem(EntityPickupItemEvent e) {
 		if(!enabled) return;
@@ -144,6 +162,11 @@ public class Encumbering implements Listener {
 		}
 	}
 	
+	/**
+	 * Recomputes encumbering state when a player drops a bag item.
+	 *
+	 * @param e player drop event
+	 */
 	@EventHandler (priority = EventPriority.HIGHEST, ignoreCancelled = false) // Have this listen last.
     public void onPlayerDropItem(PlayerDropItemEvent e) {
 		if(!enabled) return;
@@ -152,6 +175,11 @@ public class Encumbering implements Listener {
 	}
 	
 	
+	/**
+	 * Recalculates and applies/removes encumbering effects for a player.
+	 *
+	 * @param player player to update
+	 */
 	public static void updateWeight(Player player) {
 		Log.debug("[Encumbering] " + player.toString());
 		for(BagWeight bw : bagWeights) {

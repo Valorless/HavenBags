@@ -14,8 +14,14 @@ import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.utils.Utils;
 
+/**
+ * Periodically applies item-attraction behavior for bags with magnet enabled.
+ */
 public class Magnet {
 
+	/**
+	 * Starts the repeating magnet task.
+	 */
 	public static void init() {
 		Log.debug("Registering Magnet");
 

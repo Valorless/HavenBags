@@ -5,6 +5,9 @@ import java.util.List;
 import valorless.havenbags.features.bag.AutoPickup;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Validates and initializes configuration sections used by feature modules.
+ */
 public class ConfigValidation {
 
 	/**

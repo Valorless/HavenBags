@@ -10,8 +10,17 @@ import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.database.EtherealBags;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Admin command for removing a player's ethereal bag by id.
+ */
 public class CommandRemoveEthereal {
 	
+	/**
+	 * Executes the ethereal bag removal command.
+	 *
+	 * @param command parsed command context
+	 * @return command handled state
+	 */
 	public static boolean Run(HBCommand command) {
 		// -1  0         1      2       3
 		// bag ethereal remove <player> <id>

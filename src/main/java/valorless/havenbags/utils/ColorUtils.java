@@ -64,7 +64,6 @@ public interface ColorUtils {
      *   <li>Hex: #RRGGBB or RRGGBB</li>
      *   <li>RGB: "R,G,B" with each component 0-255</li>
      * </ul>
-     * </p>
      *
      * @param input the input string to parse (trimmed, case-insensitive)
      * @return the parsed Color

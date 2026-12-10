@@ -8,8 +8,18 @@ import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.commands.HBCommand;
 
+/**
+ * Updates the weight limit of the held bag.
+ */
 public class CommandWeight {
 
+	/**
+	 * Executes the weight command.
+	 *
+	 * @param command parsed command context
+	 * @param permission permission required to execute the command
+	 * @return {@code true} when command handling should stop, {@code false} when permission is missing
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 		

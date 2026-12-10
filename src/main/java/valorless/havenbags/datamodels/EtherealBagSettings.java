@@ -1,5 +1,8 @@
 package valorless.havenbags.datamodels;
 
+/**
+ * Mutable settings stored per ethereal bag.
+ */
 public class EtherealBagSettings {
 	/** Filter for auto-pickup functionality. Use "null" for no filter. */
 	public String autoPickup = "null";
@@ -8,6 +11,9 @@ public class EtherealBagSettings {
 	/** If true, items will be automatically sorted when the bag updates. */
 	public Boolean autoSort = false;
 	
+	/**
+	 * Creates default ethereal bag settings.
+	 */
 	public EtherealBagSettings() {}
 	
 	@Override

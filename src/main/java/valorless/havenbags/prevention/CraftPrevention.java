@@ -13,8 +13,14 @@ import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Prevents bag items from being used in vanilla crafting and furnace/anvil flows.
+ */
 public class CraftPrevention implements Listener {
 
+	/**
+	 * Registers this listener.
+	 */
 	public static void init() {
 		Log.debug("Registering CraftPrevention");
 		Main.registerListener(new CraftPrevention());
@@ -31,6 +37,11 @@ public class CraftPrevention implements Listener {
 		}
 	}
 	
+	/**
+	 * Cancels crafting when a bag is used as an ingredient.
+	 *
+	 * @param e craft event
+	 */
 	@EventHandler
 	public void onCraftItem (CraftItemEvent e) {
 		for(ItemStack item : e.getInventory().getContents()) {
@@ -42,6 +53,11 @@ public class CraftPrevention implements Listener {
 		}
 	}
 	
+	/**
+	 * Cancels furnace burn when a bag is used as fuel.
+	 *
+	 * @param e furnace burn event
+	 */
 	@EventHandler
 	public void onFurnaceBurn (FurnaceBurnEvent e) {
 		if(HavenBags.isBag(e.getFuel())){
@@ -49,6 +65,11 @@ public class CraftPrevention implements Listener {
 		}
 	}
 	
+	/**
+	 * Cancels smelting when a bag is used as source item.
+	 *
+	 * @param e furnace smelt event
+	 */
 	@EventHandler
 	public void onFurnaceSmelt (FurnaceSmeltEvent e) {
 		if(HavenBags.isBag(e.getSource())){
@@ -56,6 +77,11 @@ public class CraftPrevention implements Listener {
 		}
 	}
 	
+	/**
+	 * Clears anvil output when bag items are involved.
+	 *
+	 * @param e anvil preparation event
+	 */
 	@EventHandler
 	public void onPrepareAnvil (PrepareAnvilEvent e) {
 		if(e.getResult() != null) return;

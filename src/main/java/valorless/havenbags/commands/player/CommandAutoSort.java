@@ -9,8 +9,18 @@ import valorless.havenbags.Lang;
 import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.datamodels.Bag;
 
+/**
+ * Handles the player command for toggling bag auto-sort.
+ */
 public class CommandAutoSort {
 	
+	/**
+	 * Executes the auto-sort toggle command for the bag in the player's hand.
+	 *
+	 * @param command parsed command context
+	 * @param permission required permission node
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 		

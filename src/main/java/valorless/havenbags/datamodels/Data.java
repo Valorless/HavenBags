@@ -13,6 +13,12 @@ import valorless.havenbags.annotations.MarkedForRemoval;
 @Deprecated
 @MarkedForRemoval("The Data class is no longer used and will be removed in a future update. Please use the Bag class directly instead.")
 public class Data extends Bag{
+    /**
+     * Creates a legacy {@code Data} wrapper around {@link Bag}.
+     *
+     * @param uuid bag UUID
+     * @param owner owner UUID
+     */
     public Data(@NotNull String uuid, @NotNull String owner) {
         super(uuid, owner);
     }

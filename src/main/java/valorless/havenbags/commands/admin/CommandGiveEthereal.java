@@ -12,8 +12,17 @@ import valorless.havenbags.database.EtherealBags;
 import valorless.havenbags.events.BagEtherealCreateEvent;
 import valorless.havenbags.events.HavenEvents;
 
+/**
+ * Admin helper command for granting ethereal bags to players.
+ */
 public class CommandGiveEthereal {
 	
+	/**
+	 * Executes the ethereal give flow and fires {@link BagEtherealCreateEvent} on success.
+	 *
+	 * @param command parsed command context
+	 * @return command handled state
+	 */
 	public static boolean Run(HBCommand command) {
 		//     0    1      2        3 4
 		// bag give PLAYER ethereal 3 id

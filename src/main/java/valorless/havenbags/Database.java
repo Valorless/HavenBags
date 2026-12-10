@@ -55,7 +55,8 @@ import valorless.valorlessutils.items.ItemUtils;
  *
  * <p>Bag instances are stored in a UUID-keyed in-memory map and are considered the
  * single source of truth for runtime state. Mutating a bag through the public API
- * (e.g. {@link #updateBag}, {@link #addTrusted}) automatically registers it in
+ * (e.g. {@link #updateBag(String, List, UpdateSource...)} and related update methods)
+ * automatically registers it in
  * {@link #changedBags} so it is included in the next auto-save cycle.
  */
 public class Database {
@@ -97,7 +98,12 @@ public class Database {
 	 *       be marked open on retrieval and closed after a content update.</li>
 	 * </ul>
 	 */
-	public enum UpdateSource { NULL, PLAYER }
+	public enum UpdateSource {
+		/** No source context is provided for this operation. */
+		NULL,
+		/** The operation is initiated by a player action. */
+		PLAYER
+	}
 
 	/**
 	 * In-memory map of all loaded bags, keyed by UUID.
@@ -326,7 +332,6 @@ public class Database {
 	 * Returns {@code null} and logs a debug message if the bag is not found.</p>
 	 *
 	 * @param uuid    the bag UUID string
-	 * @param bagItem the {@link ItemStack} representing the bag (used for context; may be {@code null})
 	 * @param source  optional — pass {@link UpdateSource#PLAYER} to mark the bag open
 	 * @return the {@link Bag} instance, or {@code null} if not found
 	 */

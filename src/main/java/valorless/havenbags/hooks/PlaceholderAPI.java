@@ -15,23 +15,46 @@ import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.features.BagCarryLimit;
 
+/**
+ * PlaceholderAPI expansion exposing HavenBags values.
+ */
 public class PlaceholderAPI extends PlaceholderExpansion{
 	
+	/**
+	 * Keeps this expansion registered across PlaceholderAPI reloads.
+	 *
+	 * @return always {@code true}
+	 */
 	@Override
 	public boolean persist() {
 		return true;
 	}
 
+	/**
+	 * Returns the plugin author list for PlaceholderAPI metadata.
+	 *
+	 * @return author string
+	 */
 	@Override
 	public String getAuthor() {
 		return Main.plugin.getDescription().getAuthors().toString();
 	}
 
+	/**
+	 * Returns the PlaceholderAPI identifier for this expansion.
+	 *
+	 * @return identifier key
+	 */
 	@Override
 	public String getIdentifier() {
 		return "havenbags";
 	}
 
+	/**
+	 * Returns the expansion version.
+	 *
+	 * @return plugin version
+	 */
 	@Override
 	public String getVersion() {
 		return Main.plugin.getDescription().getVersion();

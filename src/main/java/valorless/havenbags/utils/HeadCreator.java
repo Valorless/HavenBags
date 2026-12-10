@@ -23,6 +23,9 @@ import java.net.URL;
 import java.util.Base64;
 import java.util.UUID;
 
+/**
+ * Utility for creating and reading custom player-head textures.
+ */
 public class HeadCreator {
 
     private HeadCreator() {}
@@ -48,6 +51,12 @@ public class HeadCreator {
         return skull;
     }
 
+    /**
+     * Creates a player-head item using a player's UUID skin.
+     *
+     * @param id player UUID
+     * @return player-head item
+     */
     public static ItemStack itemFromUuid(UUID id) {
         ItemStack item = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta) item.getItemMeta();
@@ -58,6 +67,12 @@ public class HeadCreator {
         return item;
     }
 
+    /**
+     * Extracts the skin URL from a Base64-encoded Mojang textures payload.
+     *
+     * @param base64Texture Base64 textures payload
+     * @return skin URL
+     */
     public static String extractUrlFromBase64(String base64Texture) {
         // Decode the Base64 string back into the original JSON string
         byte[] decodedBytes = Base64.getDecoder().decode(base64Texture);
@@ -71,6 +86,12 @@ public class HeadCreator {
     }
 
 
+    /**
+     * Builds a Base64 textures payload from a skin URL.
+     *
+     * @param textureUrl skin URL
+     * @return Base64 textures payload
+     */
     public static String convertUrlToBase64(String textureUrl) {
         // Construct the JSON structure with the texture URL
         String json = "{\"textures\":{\"SKIN\":{\"url\":\"" + textureUrl + "\"}}}";
@@ -79,10 +100,22 @@ public class HeadCreator {
         return Base64.getEncoder().encodeToString(json.getBytes());
     }
 
+    /**
+     * Gets the stored texture value from a bag model.
+     *
+     * @param bag bag data model
+     * @return texture value
+     */
     public static String getTextureValue(Bag bag) {
         return bag.getTexture();
     }
 
+    /**
+     * Gets the texture value from a player-head item.
+     *
+     * @param head player-head item
+     * @return Base64 textures payload
+     */
     public static String getTextureValue(ItemStack head) {
         if (head == null || head.getType() != Material.PLAYER_HEAD) {
             throw new IllegalArgumentException("ItemStack must be a Player Head");
@@ -92,6 +125,12 @@ public class HeadCreator {
         return convertUrlToBase64(meta.getOwnerProfile().getTextures().getSkin().toString());
     }
 
+    /**
+     * Applies a Base64 texture payload to a player-head item.
+     *
+     * @param item target head item
+     * @param value Base64 textures payload
+     */
     public static void setTextureValue(@NotNull ItemStack item, @NotNull String value) {
         if (item.getType() != Material.PLAYER_HEAD) return;
 

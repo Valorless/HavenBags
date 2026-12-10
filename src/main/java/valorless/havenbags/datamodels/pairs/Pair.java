@@ -1,27 +1,60 @@
 package valorless.havenbags.datamodels.pairs;
 
+/**
+ * Generic two-value container.
+ *
+ * @param <K> key type
+ * @param <V> value type
+ */
 public class Pair<K, V> {
 
     private K key;
     private V value;
 
+    /** Creates an empty pair. */
     public Pair() {}
 
+    /**
+     * Creates a pair with initial values.
+     *
+     * @param key key value
+     * @param value value value
+     */
     public Pair(K key, V value) {
         this.key = key;
         this.value = value;
     }
 
+    /**
+     * Gets the key value.
+     *
+     * @return key
+     */
     public K getKey() {
         return key;
     }
 
+    /**
+     * Sets the key value.
+     *
+     * @param key new key
+     */
     public void setKey(K key) { this.key = key; }
 
+    /**
+     * Gets the value value.
+     *
+     * @return value
+     */
     public V getValue() {
         return value;
     }
 
+    /**
+     * Sets the value value.
+     *
+     * @param value new value
+     */
     public void setValue(V value) { this.value = value; }
 
     @Override
@@ -29,6 +62,14 @@ public class Pair<K, V> {
         return "Pair{" + "key=" + key + ", value=" + value + '}';
     }
 
+    /**
+     * Parses a pair from the {@link #toString()} output format.
+     *
+     * @param input serialized pair text
+     * @param <K> key type
+     * @param <V> value type
+     * @return parsed pair
+     */
     public static <K, V> Pair<K, V> fromString(String input){
         if(input == null || !input.startsWith("Pair{") || !input.endsWith("}")){
             throw new IllegalArgumentException("Invalid input string for Pair: " + input);

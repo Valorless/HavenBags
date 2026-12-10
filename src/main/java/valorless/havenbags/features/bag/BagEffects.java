@@ -23,21 +23,39 @@ import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Applies configured potion effects while players carry bags with active effect ids.
+ */
 public class BagEffects implements Listener {
 	
+	/**
+	 * Effect descriptor containing display name and potion amplifier mapping.
+	 */
 	public static class BagEffect {
+		/** Display name shown in GUI/config contexts. */
 		public String name;
+		/** Potion effects and configured amplifier levels. */
 		public HashMap<PotionEffectType, Integer> potions = new HashMap<>();
 		
+		/**
+		 * Creates a bag effect descriptor.
+		 *
+		 * @param name display name
+		 * @param potions potion mapping and levels
+		 */
 		public BagEffect(String name, HashMap<PotionEffectType, Integer> potions) {
 			this.name = name;
 			this.potions = potions;
 		}
 	}
 	
+	/** Loaded effect definitions keyed by config id. */
 	public static HashMap<String, BagEffect> effects = new HashMap<>();
 	private static final HashMap<UUID, BukkitTask> tasks = new HashMap<>();
-	
+
+	/**
+	 * Registers this feature and schedules tasks for online players.
+	 */
 	public static void init() {
 		Log.debug("Registering BagEffects");
 		Main.registerListener(new BagEffects());
@@ -45,15 +63,24 @@ public class BagEffects implements Listener {
 		reload();
 	}
 	
+	/**
+	 * Recreates per-player effect tasks for all online players.
+	 */
 	public static void reload() {
 		tasks.clear();
 		Bukkit.getOnlinePlayers().forEach(BagEffects::createTask);
 	}
 	
+	/**
+	 * Cancels all active per-player bag effect tasks.
+	 */
 	public static void shutdown() {
 		tasks.forEach((uuid, task) -> task.cancel());
 	}
 	
+	/**
+	 * Loads bag effect definitions from the effects configuration.
+	 */
 	public static void loadEffects() {
 		Object[] f = Main.effects.getConfigurationSection("effects").getKeys(false).toArray();
 		Log.debug("[BagEffects] " + "Effects: " + f.length);
@@ -81,22 +108,52 @@ public class BagEffects implements Listener {
 		}
 	}
 	
+	/**
+	 * Checks whether an effect id exists.
+	 *
+	 * @param id effect id
+	 * @return {@code true} if loaded
+	 */
 	public static boolean hasEffect(String id) {
 		return effects.containsKey(id);
 	}
 	
+	/**
+	 * Gets a loaded effect by id.
+	 *
+	 * @param id effect id
+	 * @return effect descriptor, or {@code null} if missing
+	 */
 	public static BagEffect getEffect(String id){
 		return effects.get(id);
 	}
 	
+	/**
+	 * Gets the configured display name for an effect id.
+	 *
+	 * @param id effect id
+	 * @return display name or {@code "null"} if missing
+	 */
 	public static String getEffectDisplayname(String id) {
 		return effects.containsKey(id) ? effects.get(id).name : "null";
 	}
 	
+	/**
+	 * Returns all loaded effect ids.
+	 *
+	 * @return list of effect keys
+	 */
 	public static List<String> getEffectNames(){
 		return effects.keySet().stream().toList();
 	}
 	
+	/**
+	 * Resolves a potion effect type from legacy or namespaced keys.
+	 *
+	 * @param key effect key from configuration
+	 * @return matching potion effect type
+	 * @throws Exception when key cannot be resolved
+	 */
 	public static PotionEffectType getPotionType(String key) throws Exception {
 		for(PotionEffectType e : PotionEffectType.values()) {
 			//Log.Debug(Main.plugin, e.getName());
@@ -141,11 +198,21 @@ public class BagEffects implements Listener {
         };
     }
 
+	/**
+	 * Starts bag effect task when player joins.
+	 *
+	 * @param e join event
+	 */
 	@EventHandler
 	public void onPlayerJoin(PlayerJoinEvent e) {
 	    createTask(e.getPlayer());
 	}
 	
+	/**
+	 * Stops and removes bag effect task when player quits.
+	 *
+	 * @param e quit event
+	 */
 	@EventHandler
 	public void onPlayerQuit(PlayerQuitEvent e) {
 		BukkitTask task = tasks.get(e.getPlayer().getUniqueId());
@@ -154,6 +221,11 @@ public class BagEffects implements Listener {
 		tasks.remove(e.getPlayer().getUniqueId());
 	}
 	
+	/**
+	 * Starts/ensures the player's periodic bag effect task.
+	 *
+	 * @param player player to attach task to
+	 */
 	public static void createTask(Player player) {
 	    UUID uuid = player.getUniqueId();
 

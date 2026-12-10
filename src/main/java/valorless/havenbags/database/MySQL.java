@@ -26,6 +26,9 @@ import valorless.valorlessutils.Server.Version;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.json.JsonUtils;
 
+/**
+ * MySQL-backed persistence provider for bag data.
+ */
 public class MySQL {
 	private MySQL mysql;
 	private String host, database, username, password;
@@ -33,6 +36,11 @@ public class MySQL {
 	private Connection connection;
 	
 	private int maxChunkSize = 200;
+	/**
+	 * Gets the configured maximum chunk size used for batched writes.
+	 *
+	 * @return maximum chunk size
+	 */
 	public int getMaxChunkSize() {
 		return maxChunkSize;
 	}
@@ -40,6 +48,9 @@ public class MySQL {
 	private int connectTimeout = 30000;
 	private int socketTimeout = 60000;
 
+	/**
+	 * Creates and initializes the MySQL provider.
+	 */
 	public MySQL() {
 		init();
 	}
@@ -67,6 +78,11 @@ public class MySQL {
 	}
 
 	// Connect to MySQL
+	/**
+	 * Opens the MySQL connection if needed.
+	 *
+	 * @throws SQLException if connection fails
+	 */
 	public void connect() throws SQLException {
 		if (connection != null && !connection.isClosed()) return;
 		String url = "jdbc:mysql://" + host + ":" + port + "/" + database +
@@ -75,6 +91,11 @@ public class MySQL {
 	}
 
 	// Disconnect from MySQL
+	/**
+	 * Closes the active MySQL connection.
+	 *
+	 * @throws SQLException if closing fails
+	 */
 	public void disconnect() throws SQLException {
 		if (connection != null && !connection.isClosed()) {
 			connection.close();
@@ -83,6 +104,11 @@ public class MySQL {
 	}
 
 	// Get the active connection
+	/**
+	 * Returns the active JDBC connection.
+	 *
+	 * @return JDBC connection
+	 */
 	public Connection getConnection() {
 		return connection;
 	}
@@ -112,10 +138,23 @@ public class MySQL {
 		}
 	}
 
+	/**
+	 * Returns this provider instance.
+	 *
+	 * @return provider instance
+	 */
 	public MySQL getDatabase() {
 		return mysql;
 	}
 	
+	/**
+	 * Splits a list into fixed-size chunks.
+	 *
+	 * @param list source list
+	 * @param chunkSize target chunk size
+	 * @param <T> element type
+	 * @return chunked view of the list
+	 */
 	public <T> List<List<T>> chunkify(List<T> list, int chunkSize) {
         if (chunkSize <= 0) chunkSize = maxChunkSize; // Fallback to default if invalid size
         List<List<T>> chunks = new ArrayList<>();
@@ -125,6 +164,11 @@ public class MySQL {
         return chunks;
     }
 
+	/**
+	 * Returns all bag UUIDs stored in MySQL.
+	 *
+	 * @return list of bag UUID strings
+	 */
 	public List<String> getAllBagUUIDs() {
 		List<String> uuids = new ArrayList<>();
 		String sql = "SELECT uuid FROM bags";
@@ -150,6 +194,11 @@ public class MySQL {
 		return uuids;
 	}
 	
+	/**
+	 * Returns all distinct bag owner UUIDs stored in MySQL.
+	 *
+	 * @return list of owner UUID strings
+	 */
 	public List<String> getBagOwners() {
         List<String> uuids = new ArrayList<>();
         String sql = "SELECT owner FROM bags";
@@ -177,6 +226,12 @@ public class MySQL {
         return uuids;
     }
     
+    /**
+     * Returns bag UUIDs belonging to a specific owner.
+     *
+     * @param uuid owner UUID string
+     * @return list of bag UUID strings
+     */
     public List<String> getPlayerBags(String uuid) {
         List<String> owners = new ArrayList<>();
         String sql = "SELECT uuid FROM bags WHERE owner = ?;";
@@ -204,6 +259,11 @@ public class MySQL {
         return owners;
     }
 
+	/**
+	 * Saves one bag row to MySQL (insert or update).
+	 *
+	 * @param data bag data to persist
+	 */
 	public void saveBag(Bag data) {
 		Log.debug("[MYSQL] " + "Attempting to write bag " + data.getOwner() + "/" + data.getUuid() + " onto database");
 		String sql = "INSERT INTO bags (uuid, owner, creator, size, texture, custommodeldata, " +
@@ -259,6 +319,11 @@ public class MySQL {
 		}
 	}
 	
+	/**
+	 * Saves multiple bags in a single batched SQL statement.
+	 *
+	 * @param bags bags to persist
+	 */
 	@SuppressWarnings("unused")
 	public void saveBags(List<Bag> bags) {
 	    String sql = "INSERT INTO bags (uuid, owner, creator, size, texture, custommodeldata, " +
@@ -320,6 +385,12 @@ public class MySQL {
 	    }
 	}
 
+	/**
+	 * Loads one bag from MySQL by UUID.
+	 *
+	 * @param uuid bag UUID string
+	 * @return loaded bag, or {@code null}
+	 */
 	public Bag loadBag(String uuid) {
 		Log.debug("[MYSQL] " + "Attempting to load bag "  + uuid + ".");
 		String sql = "SELECT * FROM bags WHERE uuid = ?";
@@ -364,6 +435,11 @@ public class MySQL {
 		return null;
 	}
 	
+	/**
+	 * Loads all bags from MySQL.
+	 *
+	 * @return map of bag UUID to bag data
+	 */
 	public HashMap<UUID, Bag> loadAllBags() {
 		HashMap<UUID, Bag> bags = new HashMap<>();
 	    String sql = "SELECT * FROM bags";
@@ -408,6 +484,11 @@ public class MySQL {
 	    return bags;
 	}
 	
+	/**
+	 * Deletes a bag row from MySQL by UUID.
+	 *
+	 * @param uuid bag UUID string
+	 */
 	public void deleteBag(String uuid) {
 	    String sql = "DELETE FROM bags WHERE uuid = ?";
 

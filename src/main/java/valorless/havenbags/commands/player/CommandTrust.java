@@ -14,8 +14,18 @@ import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.Placeholder;
 
+/**
+ * Handles the trust command used to grant another player access to a held bag.
+ */
 public class CommandTrust {
 
+	/**
+	 * Executes the trust command.
+	 *
+	 * @param command parsed command context
+	 * @param permission permission required to execute the command
+	 * @return {@code true} when command handling should stop, {@code false} when permission is missing
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 		

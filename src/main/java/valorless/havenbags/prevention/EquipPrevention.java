@@ -14,13 +14,24 @@ import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Prevents HavenBags from being equipped in helmet slots.
+ */
 public class EquipPrevention implements Listener {
 	
+	/**
+	 * Registers the equip-prevention listener.
+	 */
 	public static void init() {
 		Log.debug("Registering EquipPrevention");
         Main.registerListener(new EquipPrevention());
 	}
 
+	/**
+	 * Cancels helmet-slot interactions that would equip bag items.
+	 *
+	 * @param event inventory click event
+	 */
 	@EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
 		if (event.getWhoClicked().getGameMode() == GameMode.CREATIVE) {

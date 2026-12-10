@@ -7,8 +7,18 @@ import valorless.havenbags.Database;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.commands.HBCommand;
 
+/**
+ * Admin command that prints raw bag object state for the held bag.
+ */
 public class CommandRawInfo {
 
+	/**
+	 * Executes raw-info output for the sender's held bag.
+	 *
+	 * @param command parsed command context
+	 * @param permission required permission node
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 		

@@ -17,13 +17,24 @@ import valorless.havenbags.gui.UpgradeGUI;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Prevents moving or dropping bag items according to inventory lock rules.
+ */
 public class InventoryLock implements Listener {
 
+	/**
+	 * Registers this listener.
+	 */
 	public static void init() {
 		Log.debug("Registering InventoryLock");
 		Main.registerListener(new InventoryLock());
 	}
 	
+	/**
+	 * Handles hopper-style item movement and blocks configured bag states.
+	 *
+	 * @param e inventory move event
+	 */
 	@EventHandler
 	public void onInventoryMoveItem(InventoryMoveItemEvent e) {
 		//Log.Error(Main.plugin, e.getEventName());
@@ -67,8 +78,13 @@ public class InventoryLock implements Listener {
 		
 	}
 
+	/**
+	 * Handles inventory clicks and blocks configured bag transfers.
+	 *
+	 * @param e inventory click event
+	 */
 	@EventHandler
-	public void onInventoryClick(InventoryClickEvent e) { 
+	public void onInventoryClick(InventoryClickEvent e) {
 		//Log.Error(Main.plugin, e.getEventName());
 		if(!Main.config.getBool("inventory-lock.enabled")) return;
 		Log.debug("[InventoryLock] Inventory Click");
@@ -150,6 +166,11 @@ public class InventoryLock implements Listener {
         }
 	}
 	
+	/**
+	 * Handles dropped items and blocks configured bag drop cases.
+	 *
+	 * @param e player drop event
+	 */
 	@EventHandler
 	public void onPlayerDropItem(PlayerDropItemEvent e) {
 		//Log.Error(Main.plugin, e.getEventName());

@@ -20,13 +20,24 @@ import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.utils.Utils;
 
+/**
+ * Splits accidentally stacked bag items into unique single-item bags to prevent clone issues.
+ */
 public class CloneListener implements Listener{
 
+	/**
+	 * Registers this prevention listener.
+	 */
 	public static void init() {
 		Log.debug("Registering CloneListener");
 		Main.registerListener(new CloneListener());
 	}
 
+	/**
+	 * Processes player inventory after close to split stacked bags if needed.
+	 *
+	 * @param event inventory close event
+	 */
 	@EventHandler
 	public void onInventoryClose(InventoryCloseEvent event){
 		//Log.Debug(Main.plugin, event.getEventName());
@@ -40,6 +51,11 @@ public class CloneListener implements Listener{
 		Process(event.getPlayer());
     }
 	
+	/**
+	 * Processes player inventory after clicks to split stacked bags if needed.
+	 *
+	 * @param event inventory click event
+	 */
 	@EventHandler
 	public void onInventoryClick(InventoryClickEvent event) {
 		//Log.Debug(Main.plugin, event.getEventName());
@@ -48,6 +64,11 @@ public class CloneListener implements Listener{
 		Process(event.getWhoClicked());
 	}
 	
+	/**
+	 * Scans an entity inventory and ensures every bag stack is split into unique UUID bags.
+	 *
+	 * @param entity inventory owner to process
+	 */
 	public void Process(HumanEntity entity) {
 		Player player = (Player)entity;
 		for(ItemStack item : player.getInventory().getContents()) {

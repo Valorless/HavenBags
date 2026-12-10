@@ -7,8 +7,18 @@ import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.database.EtherealBags;
 import valorless.havenbags.features.bag.AutoPickup;
 
+/**
+ * Handles per-player settings commands for ethereal bags.
+ */
 public class CommandEthereal {
 	
+	/**
+	 * Executes ethereal bag subcommands such as autosort, autopickup, and magnet.
+	 *
+	 * @param command parsed command context
+	 * @param permission required permission node
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 

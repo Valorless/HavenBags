@@ -9,8 +9,18 @@ import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.commands.HBCommand;
 
+/**
+ * Admin command for setting custom model data values on bags.
+ */
 public class CommandModelData {
 
+	/**
+	 * Executes the modeldata command.
+	 *
+	 * @param command parsed command context
+	 * @param permission required permission node
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 		

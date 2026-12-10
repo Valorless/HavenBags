@@ -28,18 +28,29 @@ import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
 import valorless.valorlessutils.utils.Utils;
 
+/**
+ * Legacy recipe-based bag crafting feature.
+ */
 @Deprecated
 public class Crafting implements Listener {
 
+	/** Recipe configuration source. */
 	public static Config config = new Config(Main.plugin, "recipes.yml");
+	/** Registered recipe keys managed by this feature. */
 	public static List<NamespacedKey> Recipes = new ArrayList<>();
 
+	/**
+	 * Registers this listener and loads configured recipes.
+	 */
 	public static void init() {
 		Log.debug("Registering Crafting");
 		Main.registerListener(new Crafting());
 		PrepareRecipes();
 	}
 	
+	/**
+	 * Registers all enabled configured recipes with Bukkit.
+	 */
 	public static void PrepareRecipes() {
 		if(config.GetBool("enabled") == false) return;
 		//Log.Error(HavenBags.plugin, config.Get("recipes").toString());
@@ -147,11 +158,19 @@ public class Crafting implements Listener {
 		}
 	}
 	
+	/**
+	 * Removes all recipe keys previously registered by this class.
+	 */
 	public static void removeRecipes() {
 		Recipes.forEach(Bukkit::removeRecipe);
 		Recipes.clear();
 	}
 	
+	/**
+	 * Validates crafting permissions before a result is shown to viewers.
+	 *
+	 * @param event prepare craft event
+	 */
 	@EventHandler
 	public void onPrepareItemCraft(PrepareItemCraftEvent event) {
 		if(!config.GetBool("enabled")) return;
@@ -174,6 +193,11 @@ public class Crafting implements Listener {
 		} catch(Exception e) {}
 	}
 	
+	/**
+	 * Applies bag metadata initialization when a custom bag recipe is crafted.
+	 *
+	 * @param event craft item event
+	 */
 	@EventHandler
 	public void onCraftItem (CraftItemEvent event) {
 		if(config.getBool("enabled") == false) return;

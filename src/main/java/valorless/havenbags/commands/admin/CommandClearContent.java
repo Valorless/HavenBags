@@ -7,10 +7,19 @@ import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Admin command for clearing bag contents by UUID, player, or globally.
+ */
 public class CommandClearContent {
 	
 	// This command is only runnable from the console for safety reasons.
 
+	/**
+	 * Executes clear-content operation.
+	 *
+	 * @param command parsed command context
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command) {
 
 		if (command.args.length == 2){

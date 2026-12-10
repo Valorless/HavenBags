@@ -6,6 +6,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+/**
+ * Utility methods for inspecting and removing the jukebox playable item component.
+ */
 public final class JukeboxJsonUtil {
 
     private static final String COMPONENTS = "components";
@@ -19,6 +22,9 @@ public final class JukeboxJsonUtil {
     /**
      * Returns the song key of the item (e.g. "minecraft:music.lit_by_fire-ontario"),
      * or null if the item has no jukebox_playable component.
+     *
+     * @param itemJson serialized item json
+     * @return song key when present, otherwise {@code null}
      */
     public static String extractSong(String itemJson) {
         JsonObject item = JsonParser.parseString(itemJson).getAsJsonObject();
@@ -28,6 +34,10 @@ public final class JukeboxJsonUtil {
     /**
      * Removes the jukebox_playable component if its song matches the given key.
      * Returns the updated json, or the unchanged (re-serialized) json if it didn't match.
+     *
+     * @param itemJson serialized item json
+     * @param songKey song key that must match before removal
+     * @return updated serialized item json
      */
     public static String removeSong(String itemJson, String songKey) {
         JsonObject item = JsonParser.parseString(itemJson).getAsJsonObject();
@@ -40,6 +50,9 @@ public final class JukeboxJsonUtil {
 
     /**
      * Removes the jukebox_playable component whatever the song is.
+     *
+     * @param itemJson serialized item json
+     * @return updated serialized item json
      */
     public static String removeAnySong(String itemJson) {
         JsonObject item = JsonParser.parseString(itemJson).getAsJsonObject();
@@ -51,6 +64,12 @@ public final class JukeboxJsonUtil {
         return GSON.toJson(item);
     }
 
+    /**
+     * Reads the song key from the jukebox playable component.
+     *
+     * @param item parsed item json object
+     * @return song key when present, otherwise {@code null}
+     */
     private static String readSong(JsonObject item) {
         JsonObject components = item.getAsJsonObject(COMPONENTS);
         if (components == null || !components.has(JUKEBOX_PLAYABLE)) {

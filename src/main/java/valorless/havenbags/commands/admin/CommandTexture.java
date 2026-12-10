@@ -11,8 +11,18 @@ import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.utils.HeadCreator;
 import valorless.valorlessutils.utils.Utils;
 
+/**
+ * Admin command for applying texture/base64 skins to held bags.
+ */
 public class CommandTexture {
 
+	/**
+	 * Executes texture assignment for the bag in the player's hand.
+	 *
+	 * @param command parsed command context
+	 * @param permission required permission node
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 		

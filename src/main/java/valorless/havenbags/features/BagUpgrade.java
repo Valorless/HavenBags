@@ -25,19 +25,35 @@ import valorless.valorlessutils.Server.Version;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.items.ItemUtils;
 
+/**
+ * Handles bag-size upgrades through anvil recipes.
+ */
 public class BagUpgrade implements Listener{
 	
+	/**
+	 * Registers this feature listener.
+	 */
 	public static void init() {
 		Log.debug("Registering BagUpgrade");
 		Main.registerListener(new BagUpgrade());
 	}
 	
+	/**
+	 * Mirror handler used when bag-event-monitor mode is enabled.
+	 *
+	 * @param event anvil prepare event
+	 */
 	@EventHandler (priority = EventPriority.MONITOR)
 	public void onPrepareAnvilMonitor(PrepareAnvilEvent event) {
 		if(!Main.config.getBool("bag-event-monitor")) return;
 		onPrepareAnvil(event);
 	}
 	
+	/**
+	 * Validates bag + upgrade input and prepares the upgraded anvil result.
+	 *
+	 * @param event anvil prepare event
+	 */
 	@EventHandler
 	public void onPrepareAnvil(PrepareAnvilEvent event) {
 		if(Main.config.getBool("upgrades.enabled") == false) return;
@@ -113,6 +129,11 @@ public class BagUpgrade implements Listener{
 		
 	}
 	
+	/**
+	 * Finalizes upgrade side-effects when the anvil output is taken.
+	 *
+	 * @param event inventory click event
+	 */
 	@EventHandler
 	public void onInventoryClick(InventoryClickEvent event) {
 		if(Main.config.getBool("upgrades.enabled") == false) return;

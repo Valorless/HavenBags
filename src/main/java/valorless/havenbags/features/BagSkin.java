@@ -24,19 +24,35 @@ import valorless.havenbags.utils.HeadCreator;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.items.ItemUtils;
 
+/**
+ * Handles applying skin tokens to bags through anvil interactions.
+ */
 public class BagSkin implements Listener{
 	
+	/**
+	 * Registers this feature listener.
+	 */
 	public static void init() {
 		Log.debug("Registering BagSkin");
 		Main.registerListener(new BagSkin());
 	}
 	
+	/**
+	 * Mirror handler used when bag-event-monitor mode is enabled.
+	 *
+	 * @param event anvil prepare event
+	 */
 	@EventHandler (priority = EventPriority.MONITOR)
 	public void onPrepareAnvilMonitor(PrepareAnvilEvent event) {
 		if(!Main.config.getBool("bag-event-monitor")) return;
 		onPrepareAnvil(event);
 	}
 	
+	/**
+	 * Prepares anvil output when a valid bag and skin token are present.
+	 *
+	 * @param event anvil prepare event
+	 */
 	@EventHandler
 	public void onPrepareAnvil(PrepareAnvilEvent event) {
 		if(event.getInventory().getItem(0) == null) return;
@@ -75,6 +91,11 @@ public class BagSkin implements Listener{
 		event.setResult(getResult(result, skin));
 	}
 	
+	/**
+	 * Applies selected skin to the resulting bag when taking the anvil output.
+	 *
+	 * @param event inventory click event
+	 */
 	@EventHandler
 	public void onInventoryClick(InventoryClickEvent event) {
 		if(event.getInventory().getType() != InventoryType.ANVIL) return;

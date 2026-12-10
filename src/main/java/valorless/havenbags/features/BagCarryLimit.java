@@ -17,13 +17,24 @@ import valorless.havenbags.Main;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Enforces per-player limits on how many bags can be carried at once.
+ */
 public class BagCarryLimit implements Listener {
-	
+
+	/**
+	 * Registers this feature listener.
+	 */
 	public static void init() {
 		Log.debug("Registering BagCarryLimit");
 		Main.registerListener(new BagCarryLimit());
 	}
 
+	/**
+	 * Checks click actions that can move bags into player inventory and applies carry limit messaging.
+	 *
+	 * @param e inventory click event
+	 */
 	@EventHandler
     public void onInventoryClick(final InventoryClickEvent e) {
 		if(e.getRawSlot() == -1 || e.getRawSlot() == 999) return;
@@ -54,6 +65,11 @@ public class BagCarryLimit implements Listener {
 		//e.getView().getBottomInventory().getType();
     }
 	
+	/**
+	 * Cancels bag item pickup when the carry limit is reached.
+	 *
+	 * @param e entity pickup event
+	 */
 	@EventHandler
     public void onEntityPickupItem(EntityPickupItemEvent e) {
 		if(e.getEntityType() != EntityType.PLAYER) return;
@@ -72,6 +88,11 @@ public class BagCarryLimit implements Listener {
 		
 	}
 	
+	/**
+	 * Drops excess bags after inventory close if player exceeds carry limit.
+	 *
+	 * @param e inventory close event
+	 */
 	@EventHandler
     public void onInventoryClose(final InventoryCloseEvent e) {
 		Player player = (Player) e.getPlayer();
@@ -92,6 +113,12 @@ public class BagCarryLimit implements Listener {
 		}
     }
 	
+	/**
+	 * Resolves the carry limit for a player from permissions and config fallback.
+	 *
+	 * @param player player to evaluate
+	 * @return maximum bag count the player can carry
+	 */
 	public static int getBagCarryLimit(Player player) {
         int highestNumber = 0;
 	    for (PermissionAttachmentInfo perm : player.getEffectivePermissions()) {

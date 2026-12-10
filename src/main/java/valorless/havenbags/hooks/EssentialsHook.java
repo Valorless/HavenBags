@@ -12,14 +12,25 @@ import valorless.havenbags.logging.Log;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Integration helper for interacting with EssentialsX APIs.
+ */
 public class EssentialsHook {
 	
 	static IEssentials instance = null;
 
+	/**
+	 * Gets the current EssentialsX plugin instance if hooked.
+	 *
+	 * @return hooked Essentials instance, or {@code null}
+	 */
 	public static IEssentials getInstance() {
 		return instance;
 	}
 	
+	/**
+	 * Attempts to hook into EssentialsX when available.
+	 */
 	public static void hook() {
 		Log.debug("Attempting to hook Essentials.");
 		
@@ -34,6 +45,11 @@ public class EssentialsHook {
 		}
 	}
 	
+	/**
+	 * Checks whether EssentialsX integration is active.
+	 *
+	 * @return {@code true} when Essentials is hooked
+	 */
 	public static boolean isHooked() {
         return instance != null;
 	}

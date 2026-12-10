@@ -23,8 +23,18 @@ import valorless.havenbags.Lang;
 import valorless.havenbags.utils.TextFeatures;
 import valorless.valorlessutils.utils.Utils;
 
+/**
+ * Admin command that displays detailed bag metadata for the held bag item.
+ */
 public class CommandInfo {
 
+	/**
+	 * Executes the info command.
+	 *
+	 * @param command parsed command context
+	 * @param permission required permission node
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 

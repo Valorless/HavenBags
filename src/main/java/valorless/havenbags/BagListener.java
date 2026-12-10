@@ -205,6 +205,13 @@ public class BagListener implements Listener{
 		}
 	}
 	
+	/**
+	 * Finds the first non-air block in the player's line of sight.
+	 *
+	 * @param player player to ray-trace from
+	 * @param range max search distance
+	 * @return first non-air block hit, or last checked block in range
+	 */
 	public final Block getTargetBlock(Player player, int range) {
 		BlockIterator iter = new BlockIterator(player, range);
 		Block lastBlock = iter.next();
@@ -400,6 +407,12 @@ public class BagListener implements Listener{
 		}
 	}
 	
+	/**
+	 * Resolves a player's maximum bag creation limit from permissions.
+	 *
+	 * @param player player to evaluate
+	 * @return permission-based limit, or config default when none matched
+	 */
 	public static int getPlayerBagLimit(Player player) {
         int highestNumber = 0;
 	    for (PermissionAttachmentInfo perm : player.getEffectivePermissions()) {
@@ -418,6 +431,12 @@ public class BagListener implements Listener{
 	    return highestNumber != 0 ? highestNumber : Main.config.getInt("max-bags");
 	}
 	
+	/**
+	 * Checks whether a player has reached their bag creation limit.
+	 *
+	 * @param player player to evaluate
+	 * @return {@code true} when creating another bag is not allowed
+	 */
 	public boolean creationLimit(Player player) {
 		if(Main.config.getInt("max-bags") > 0) {
 			if(!player.hasPermission("havenbags.bypass")) {

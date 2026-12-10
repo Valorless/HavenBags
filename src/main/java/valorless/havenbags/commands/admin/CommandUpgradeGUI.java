@@ -11,8 +11,18 @@ import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.gui.UpgradeGUI;
 import valorless.valorlessutils.utils.Utils;
 
+/**
+ * Opens the upgrade GUI for a target player.
+ */
 public class CommandUpgradeGUI {
 
+	/**
+	 * Executes the upgrade GUI command.
+	 *
+	 * @param command parsed command context
+	 * @param permission permission required to execute the command
+	 * @return {@code true} when command handling should stop, {@code false} when permission is missing
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 		if(command.args.length < 2) {

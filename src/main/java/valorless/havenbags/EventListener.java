@@ -23,10 +23,17 @@ import valorless.havenbags.gui.UpgradeGUI;
 import valorless.havenbags.utils.NoteBlockUtils;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Handles general player and interaction events used by HavenBags.
+ */
 public class EventListener implements Listener {
 
+	/** The block type that opens the upgrade GUI when right-clicked. */
 	public static Material upgradeBlock = Material.FLETCHING_TABLE; // The block that opens the upgrade GUI
 
+	/**
+	 * Registers this listener and loads the configured upgrade GUI block.
+	 */
 	public static void init() {
 		Log.debug("Registering EventListener");
 		Main.registerListener(new EventListener());
@@ -38,6 +45,11 @@ public class EventListener implements Listener {
 		}
 	}
 
+	/**
+	 * Refreshes bag lore for joining players that carry used bags.
+	 *
+	 * @param event player join event
+	 */
 	//@EventHandler Unused, but kept for future reference
 	public void onPlayerJoin(PlayerJoinEvent event) {
 		Player player = event.getPlayer();
@@ -49,6 +61,11 @@ public class EventListener implements Listener {
 
 	}
 
+	/**
+	 * Opens the upgrade GUI when the configured upgrade block is right-clicked.
+	 *
+	 * @param event player interact event
+	 */
 	@EventHandler
 	public void onUpgradeGUI(PlayerInteractEvent event) {
 		if(!Main.config.getBool("upgrade-gui.enabled")) return;

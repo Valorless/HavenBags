@@ -28,12 +28,11 @@ import valorless.valorlessutils.utils.Utils;
  * <ul>
  *   <li>Play sounds to players or at world locations</li>
  *   <li>Support for both enum and namespaced sound identifiers</li>
- *   <li>Integration with {@link valorless.havenbags.datamodels.ravencrest.Sound} model</li>
+ *   <li>Integration with {@link valorless.havenbags.datamodels.Sound} model</li>
  *   <li>Block and material sound extraction using reflection</li>
  *   <li>Fallback handling for version compatibility</li>
  * </ul>
- * </p>
- * 
+ *
  * @author Valorless
  * @since 1.0
  */
@@ -164,7 +163,7 @@ public class SFX {
 	 * Plays a Sound model to a player.
 	 * <p>
 	 * Convenience method that extracts the key, volume, and pitch from a
-	 * {@link valorless.havenbags.datamodels.ravencrest.Sound} instance and plays it to the player.
+	 * {@link valorless.havenbags.datamodels.Sound} instance and plays it to the player.
 	 * </p>
 	 * 
 	 * @param sound  the sound model containing playback parameters
@@ -178,7 +177,7 @@ public class SFX {
 	 * Plays a Sound model at a specific location.
 	 * <p>
 	 * Convenience method that extracts the key, volume, and pitch from a
-	 * {@link valorless.havenbags.datamodels.ravencrest.Sound} instance and plays it at the location.
+	 * {@link valorless.havenbags.datamodels.Sound} instance and plays it at the location.
 	 * </p>
 	 * 
 	 * @param sound    the sound model containing playback parameters

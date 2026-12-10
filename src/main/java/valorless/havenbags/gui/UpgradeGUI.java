@@ -51,9 +51,18 @@ public class UpgradeGUI implements Listener {
 	 * It can either be an upgrade to a larger bag size or applying a skin to a bag.
 	 */
 	public enum ResultType {
-		Upgrade, // Upgrade a bag to a larger size
-		Skin, // Skin a bag with a token
-		Effect // Apply an effect to a bag
+		/**
+		 * Result type indicating a size upgrade operation.
+		 */
+		Upgrade,
+		/**
+		 * Result type indicating a skin-application operation.
+		 */
+		Skin,
+		/**
+		 * Result type indicating an effect-application operation.
+		 */
+		Effect
 	}
 
 	/**
@@ -65,30 +74,67 @@ public class UpgradeGUI implements Listener {
 		// Static map of Players -> their open UpgradeGUI
 		private static final HashMap<Player, UpgradeGUI> guis = new HashMap<>();
 
+		/**
+		 * Registers or replaces the currently open upgrade GUI for a player.
+		 *
+		 * @param player player owning the GUI
+		 * @param gui GUI instance
+		 */
 		public static void add(Player player, UpgradeGUI gui) {
 			guis.put(player, gui); // replaces existing if already present
 		}
 
+		/**
+		 * Checks whether a player currently has an open upgrade GUI.
+		 *
+		 * @param player player to check
+		 * @return {@code true} when a GUI is tracked for the player
+		 */
 		public static boolean contains(Player player) {
 			return guis.containsKey(player);
 		}
 
+		/**
+		 * Checks whether a specific GUI instance is currently tracked.
+		 *
+		 * @param gui GUI instance to check
+		 * @return {@code true} when the instance is tracked
+		 */
 		public static boolean contains(UpgradeGUI gui) {
 			return guis.containsValue(gui);
 		}
 
+		/**
+		 * Gets the tracked GUI for a player.
+		 *
+		 * @param player player owner
+		 * @return tracked GUI, or {@code null}
+		 */
 		public static UpgradeGUI get(Player player) {
 			return guis.get(player); // returns null if not present
 		}
 
+		/**
+		 * Removes a tracked GUI by player owner.
+		 *
+		 * @param player player owner
+		 */
 		public static void remove(Player player) {
 			guis.remove(player);
 		}
 
+		/**
+		 * Removes a tracked GUI by instance reference.
+		 *
+		 * @param gui GUI instance
+		 */
 		public static void remove(UpgradeGUI gui) {
 			guis.entrySet().removeIf(entry -> entry.getValue().equals(gui));
 		}
 
+		/**
+		 * Closes every tracked upgrade GUI instance.
+		 */
 		public static void closeAll() {
 			guis.forEach((player, gui) -> gui.close(new ArrayList<>()));
 		}
@@ -109,6 +155,11 @@ public class UpgradeGUI implements Listener {
 
 	int upgAmount = 0;
 
+	/**
+	 * Creates and opens a new upgrade GUI for the given player.
+	 *
+	 * @param player player opening the GUI
+	 */
 	public UpgradeGUI(Player player) {
 
 		this.player = player;
@@ -179,16 +230,31 @@ public class UpgradeGUI implements Listener {
 		Log.debug("[UpgradeGUI] Opening UpgradeGUI for " + player.getName());
 	}
 
+	/**
+	 * Returns the underlying inventory backing this GUI.
+	 *
+	 * @return upgrade GUI inventory
+	 */
 	public Inventory GetInv() {
 		return inv;
 	}
 
+	/**
+	 * Prevents drag interactions inside this GUI.
+	 *
+	 * @param event inventory drag event
+	 */
 	@EventHandler
 	public void onInventoryDrag(InventoryDragEvent event) {
 		if (!event.getInventory().equals(inv)) return;
 		event.setCancelled(true);
 	}
 
+	/**
+	 * Handles click validation and scheduling of result refreshes.
+	 *
+	 * @param event inventory click event
+	 */
 	@EventHandler
 	public void onInventoryClick(InventoryClickEvent event) {
 		if (!event.getInventory().equals(inv)) return;
@@ -212,6 +278,11 @@ public class UpgradeGUI implements Listener {
 		}
 	}
 
+	/**
+	 * Handles shift-click transfers between player inventory and GUI inputs.
+	 *
+	 * @param event inventory click event
+	 */
 	@EventHandler
 	public void onInventoryShiftClick(InventoryClickEvent event) {
 		HumanEntity clicker = event.getWhoClicked();
@@ -252,6 +323,11 @@ public class UpgradeGUI implements Listener {
 
 	}
 
+	/**
+	 * Applies the prepared result when the player clicks the output slot.
+	 *
+	 * @param event inventory click event
+	 */
 	@EventHandler
 	public void onInventoryClickResult(InventoryClickEvent event) {
 		if (!event.getInventory().equals(inv)) return;
@@ -618,6 +694,11 @@ public class UpgradeGUI implements Listener {
 		inv.setItem(resultSlot, event.getResult());
 	}
 
+	/**
+	 * Handles GUI close events and returns remaining input items to the player.
+	 *
+	 * @param event inventory close event
+	 */
 	@EventHandler
 	public void onInventoryClose(InventoryCloseEvent event) {
 		if (!event.getInventory().equals(inv)) return;

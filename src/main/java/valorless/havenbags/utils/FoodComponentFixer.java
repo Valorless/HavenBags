@@ -2,7 +2,16 @@ package valorless.havenbags.utils;
 
 import com.google.gson.*;
 
+/**
+ * Compatibility helper that strips legacy food effect payloads from item JSON.
+ */
 public class FoodComponentFixer {
+    /**
+     * Removes deprecated food effect serialization markers from item JSON.
+     *
+     * @param json raw item JSON
+     * @return normalized JSON string
+     */
     public static String fixFoodJson(String json) {
         JsonObject root = JsonParser.parseString(json).getAsJsonObject();
 

@@ -17,8 +17,20 @@ import valorless.havenbags.commands.player.fun.CommandExplode;
 import valorless.havenbags.commands.player.*;
 import valorless.havenbags.logging.Log;
 
+/**
+ * Root Bukkit command dispatcher for HavenBags subcommands.
+ */
 public class CommandListener implements CommandExecutor {
 
+    /**
+     * Dispatches the root command and routes subcommands.
+     *
+     * @param sender command sender
+     * @param command executed command
+     * @param label command alias used
+     * @param args command arguments
+     * @return command handled state
+     */
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
     	Log.debug("[CommandListener] Sender: " + sender.getName());
@@ -108,6 +120,12 @@ public class CommandListener implements CommandExecutor {
 		}
     }
 	
+	/**
+	 * Lists non-directory file names in a directory path.
+	 *
+	 * @param dir directory path to scan
+	 * @return set of file names (excluding directories)
+	 */
 	public static Set<String> listFilesUsingJavaIO(String dir) {
 	    return Stream.of(new File(dir).listFiles())
 	      .filter(file -> !file.isDirectory())

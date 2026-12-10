@@ -8,8 +8,8 @@ import java.util.Map;
  * - Works with a raw tick time (long time) in 0..23999 (will be normalized mod 24000).
  * - Supports named ranges: SUNRISE, DAY, SUNSET, NIGHT (case-insensitive).
  * - Supports custom ranges expressed as "start-end", for example "0-18000".
- *   If start <= end the range is start..end inclusive.
- *   If start > end the range wraps around midnight and means start..23999 OR 0..end.
+ *   If start {@code <=} end the range is start..end inclusive.
+ *   If start {@code >} end the range wraps around midnight and means start..23999 OR 0..end.
  *
  * Example defaults used here:
  * - SUNRISE: 23000-1000 (wraps: late night -> early morning)

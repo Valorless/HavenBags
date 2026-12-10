@@ -8,8 +8,18 @@ import valorless.havenbags.Lang;
 import valorless.havenbags.commands.HBCommand;
 import valorless.valorlessutils.utils.Utils;
 
+/**
+ * Admin command for changing size metadata of a held bag.
+ */
 public class CommandSize {
 
+	/**
+	 * Executes size change command for the bag in hand.
+	 *
+	 * @param command parsed command context
+	 * @param permission required permission node
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 		Player player = (Player)command.sender;

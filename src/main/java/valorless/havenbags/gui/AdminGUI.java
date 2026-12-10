@@ -47,8 +47,33 @@ import valorless.havenbags.utils.TaskUtils;
  * It implements the Listener interface to handle various inventory events.
  */
 public class AdminGUI implements Listener {
-	public enum GUIType { Main, Creation, Restoration, Player, Preview, PreviewPlayer, Deletion, DeletionPlayer, Confirmation, Content }
+	/**
+	 * Available admin GUI screens.
+	 */
+	public enum GUIType {
+		/** Main admin menu. */
+		Main,
+		/** Template/bag creation menu. */
+		Creation,
+		/** Player selection for bag restoration. */
+		Restoration,
+		/** Bag list for selected player in restoration flow. */
+		Player,
+		/** Player selection for bag preview. */
+		Preview,
+		/** Bag list for selected player in preview flow. */
+		PreviewPlayer,
+		/** Player selection for bag deletion. */
+		Deletion,
+		/** Bag list for selected player in deletion flow. */
+		DeletionPlayer,
+		/** Final confirmation screen for destructive actions. */
+		Confirmation,
+		/** Raw bag content viewer screen. */
+		Content
+	}
 
+	/** Plugin instance used for scheduling and listener interactions. */
 	public JavaPlugin plugin;
 	private Inventory inv;
 	private final Player player;
@@ -250,6 +275,11 @@ public class AdminGUI implements Listener {
 		player.openInventory(inv);
 	}
 
+	/**
+	 * Opens this GUI inventory for a human entity.
+	 *
+	 * @param ent viewer to open the inventory for
+	 */
 	public void openInventory(final HumanEntity ent) {
 		ent.openInventory(inv);
 	}
@@ -271,9 +301,10 @@ public class AdminGUI implements Listener {
 		}
 	}
 
-	/* * Handles player command events to check if the player is still interacting with the GUI.
-	 * If the player issues a command and the inventory is no longer open, it unregisters the listener.
-	 * @param e The PlayerCommandPreprocessEvent triggered when a player issues a command.
+	/**
+	 * Unregisters this listener when the owner player leaves this GUI via command execution.
+	 *
+	 * @param e command preprocess event for the player
 	 */
 	@EventHandler
 	public void onPlayerCommand(PlayerCommandPreprocessEvent e) {
@@ -287,10 +318,10 @@ public class AdminGUI implements Listener {
 		}
 	}
 
-	/* * Handles inventory click events to manage interactions with the GUI.
-	 * This method processes clicks based on the current GUI type and performs actions accordingly.
-	 * It also handles pagination for restoration and preview types.
-	 * @param e The InventoryClickEvent triggered when a player clicks in the inventory.
+	/**
+	 * Handles clicks within the admin GUI and routes actions based on the active screen type.
+	 *
+	 * @param e click event in the tracked inventory
 	 */
 	@EventHandler
 	public void onInventoryClick(final InventoryClickEvent e) {
@@ -806,6 +837,12 @@ public class AdminGUI implements Listener {
 		return buttons;
 	}
 
+	/**
+	 * Applies a temporary custom max stack size to an item.
+	 *
+	 * @param item item to modify
+	 * @param amount max stack size to apply
+	 */
 	public static void modifyMaxStack(ItemStack item, int amount) {
 		ItemUtils.SetMaxStackSize(item, amount);
 	}

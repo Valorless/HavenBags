@@ -44,19 +44,37 @@ import valorless.valorlessutils.utils.Utils;
  * and ensuring that multiple instances of the same bag are not opened simultaneously.
  */
 public class BagGUI implements Listener {
+  /** Plugin instance used for scheduling and listener registration. */
 	public JavaPlugin plugin;
 	private Inventory inv;
+  /** Item currently representing this bag in inventory. */
 	public ItemStack bagItem;
+  /** Persistent bag UUID for this GUI session. */
 	public final String uuid;
+  /** Cached bag item meta used when rendering/updating. */
 	public ItemMeta bagMeta;
+  /** Current loaded bag content list. */
 	public List<ItemStack> content;
+  /** Player currently viewing/owning this GUI session. */
 	public Player player;
+  /** Owner UUID string of the bag (or ownerless marker). */
 	public String bagOwner;
 	String bag = "";
 	boolean preview;
+  /** Inventory size used for this bag GUI. */
 	public int size;
 	boolean ready = false;
 	
+  /**
+   * Creates a bag GUI session for a player and opens it when content is ready.
+   *
+   * @param plugin plugin instance
+   * @param size requested bag size
+   * @param player player opening the bag
+   * @param bagItem bag item being opened
+   * @param bagMeta bag item metadata
+   * @param preview optional preview mode flag (no state-changing close)
+   */
     public BagGUI(JavaPlugin plugin, int size, Player player, ItemStack bagItem, ItemMeta bagMeta, boolean... preview) {
 		Main.registerListener(this);
     	if(preview.length != 0) this.preview = preview[0];
@@ -189,6 +207,11 @@ public class BagGUI implements Listener {
     	}
     }
     
+  /**
+   * Initializes inventory slots from loaded content.
+   *
+   * @return {@code true} when initialization succeeded
+   */
 	public boolean initializeItems() {
 		try {
 			Log.debug("[BagGUI] " + "Attempting to initialize bag items");
@@ -240,6 +263,11 @@ public class BagGUI implements Listener {
 		}
 	}
 
+  /**
+   * Opens this GUI inventory for a human entity.
+   *
+   * @param ent viewer to open for
+   */
     public void openInventory(final HumanEntity ent) {
     	try {
     		ent.openInventory(inv);
@@ -248,6 +276,11 @@ public class BagGUI implements Listener {
     	}
     }
     
+  /**
+   * Handles click interactions inside this bag inventory.
+   *
+   * @param e inventory click event
+   */
     @EventHandler
     public void onInventoryClick(final InventoryClickEvent e) {
         if (!e.getInventory().equals(inv)) return;
@@ -363,6 +396,11 @@ public class BagGUI implements Listener {
         }
     }
     
+  /**
+   * Handles drag interactions in this bag inventory.
+   *
+   * @param event inventory drag event
+   */
     @EventHandler
     public void onInventoryDrag(InventoryDragEvent event) {
         if (!event.getInventory().equals(inv)) return;
@@ -371,12 +409,23 @@ public class BagGUI implements Listener {
         event.setCancelled(true);
     }
 
+  /**
+   * Handles inventory close and persists bag content when not in preview mode.
+   *
+   * @param e inventory close event
+   */
     @EventHandler
     public void onInventoryClose(final InventoryCloseEvent e) {
         if (!e.getInventory().equals(inv)) return;
         if(!preview) close(false);
     }
     
+  /**
+   * Closes this bag session and saves current content.
+   *
+   * @param forced whether closure is forced (anti-dupe/safety path)
+   * @return {@code true} when bag was open and close/save logic executed
+   */
     public boolean close(boolean forced) {
     	if(forced) {
     		Log.warning(String.format("%s forcefully closed! Attempting to save it and return it to %s!", bag, player.getName()));
@@ -443,6 +492,11 @@ public class BagGUI implements Listener {
     }*/
     
     
+  /**
+   * Prevents dropping bag items while they are currently marked open.
+   *
+   * @param event player drop item event
+   */
     @EventHandler
     public void onItemDrop(PlayerDropItemEvent event) {
         Item droppedItem = event.getItemDrop();

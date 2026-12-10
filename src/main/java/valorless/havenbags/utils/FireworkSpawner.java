@@ -22,6 +22,9 @@ import java.util.Random;
  */
 public interface FireworkSpawner {
 
+    /**
+     * Random number generator for firework properties.
+     */
     Random random = new Random();
 
     /**
@@ -32,7 +35,7 @@ public interface FireworkSpawner {
      * the requested count.
      * </p>
      *
-     * @param mob   the entity whose location is used for spawning
+     * @param location the location used for spawning
      * @param count the number of fireworks to spawn
      * @param delay the delay between each firework in ticks (20 ticks = 1 second)
      */

@@ -8,7 +8,7 @@ package valorless.havenbags.datamodels;
  * Each tag provides a human-friendly name, a namespace, and a specific
  * Persistent Data Container (PDC) key string.
  *
- * @see AutoPickup#checkPlugins()
+ * @see valorless.havenbags.features.bag.AutoPickup
  */
 public class PluginTags {
 	

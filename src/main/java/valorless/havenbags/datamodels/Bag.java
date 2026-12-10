@@ -118,7 +118,10 @@ public class Bag {
 		this.uuid = uuid;
 	}
 
-	/** @return owner UUID */
+	/**
+	 * Gets the owner UUID.
+	 * @return owner UUID
+	 */
 	public String getOwner() {
 		return owner;
 	}
@@ -132,7 +135,10 @@ public class Bag {
 		this.changed = true;
 		this.owner = owner;
 	}
-	/** @return creator UUID */
+	/**
+	 * Gets the creator UUID.
+	 * @return creator UUID
+	 */
 	public String getCreator() {
 		return creator;
 	}
@@ -146,7 +152,10 @@ public class Bag {
 		this.creator = creator;
 	}
 
-	/** @return inventory size */
+	/**
+	 * Gets the configured inventory size.
+	 * @return inventory size
+	 */
 	public int getSize() {
 		return size;
 	}
@@ -177,7 +186,10 @@ public class Bag {
 		return content;
 		//return JsonUtils.fromJson(data.GetString("content").replace("◊","'"));
 	}
-	/** @return head/texture base64 */
+	/**
+	 * Gets the head texture as Base64.
+	 * @return head/texture base64
+	 */
 	public String getTexture() {
 		return texture;
 	}
@@ -191,7 +203,10 @@ public class Bag {
 		this.texture = base64;
 	}
 
-	/** @return custom model data or 0 if not set */
+	/**
+	 * Gets custom model data.
+	 * @return custom model data or {@code 0} if not set
+	 */
 	public Integer getModeldata() {
 		return modeldata != null ? modeldata : 0;
 	}
@@ -205,7 +220,10 @@ public class Bag {
 		this.modeldata = modeldata;
 	}
 
-	/** @return item model key */
+	/**
+	 * Gets the item model key.
+	 * @return item model key
+	 */
 	public String getItemmodel() {
 		return itemmodel;
 	}
@@ -219,7 +237,10 @@ public class Bag {
 		this.itemmodel = itemmodel;
 	}
 
-	/** @return trusted player UUIDs */
+	/**
+	 * Gets all trusted player UUIDs.
+	 * @return trusted player UUIDs
+	 */
 	public List<String> getTrusted() {
 		return trusted;
 	}
@@ -275,12 +296,18 @@ public class Bag {
 		}
 	}
 
-	/** @return true if autopickup enabled (not null/"null") */
+	/**
+	 * Checks whether autopickup is enabled.
+	 * @return {@code true} if autopickup is enabled (not null/"null")
+	 */
 	public boolean hasAutoPickup() {
 		return autopickup != null && !autopickup.equalsIgnoreCase("null");
 	}
 
-	/** @return autopickup mode string */
+	/**
+	 * Gets the autopickup mode string.
+	 * @return autopickup mode string
+	 */
 	public String getAutopickup() {
 		return autopickup;
 	}
@@ -294,12 +321,18 @@ public class Bag {
 		this.autopickup = autopickup;
 	}
 
+	/**
+	 * Resets autopickup mode back to {@code "null"}.
+	 */
 	public void resetAutopickup() {
 		this.changed = true;
 		this.autopickup = "null";
 	}
 
-	/** @return current weight */
+	/**
+	 * Gets the current bag weight.
+	 * @return current weight
+	 */
 	public double getWeight() {
 		return weight;
 	}
@@ -313,7 +346,10 @@ public class Bag {
 		this.weight = weight;
 	}
 
-	/** @return max weight */
+	/**
+	 * Gets the max allowed bag weight.
+	 * @return max weight
+	 */
 	public double getWeightMax() {
 		return weightMax;
 	}
@@ -327,7 +363,10 @@ public class Bag {
 		this.weightMax = weightMax;
 	}
 
-	/** @return GUI instance or null */
+	/**
+	 * Gets the attached GUI controller.
+	 * @return GUI instance or {@code null}
+	 */
 	public BagGUI getGui() {
 		return gui;
 	}
@@ -341,7 +380,10 @@ public class Bag {
 		this.gui = gui;
 	}
 
-	/** @return current viewer */
+	/**
+	 * Gets the current viewer.
+	 * @return current viewer
+	 */
 	public Player getViewer() {
 		return viewer;
 	}
@@ -355,12 +397,18 @@ public class Bag {
 		this.viewer = viewer;
 	}
 
-	/** @return true if data changed since last save */
+	/**
+	 * Indicates whether this bag has unsaved changes.
+	 * @return {@code true} if data changed since last save
+	 */
 	public boolean isChanged() {
 		return changed;
 	}
 
-	/** @return true if bag open */
+	/**
+	 * Indicates whether the bag is currently open.
+	 * @return {@code true} if bag open
+	 */
 	public boolean isOpen() {
 		return isOpen;
 	}
@@ -374,7 +422,10 @@ public class Bag {
 		this.isOpen = open;
 	}
 
-	/** @return true if auto-sort enabled */
+	/**
+	 * Checks whether auto-sort is enabled.
+	 * @return {@code true} if auto-sort enabled
+	 */
 	public boolean hasAutoSort() {
 		return autosort;
 	}
@@ -388,7 +439,10 @@ public class Bag {
 		this.autosort = autosort;
 	}
 
-	/** @return material used for display */
+	/**
+	 * Gets the display material.
+	 * @return material used for display
+	 */
 	public Material getMaterial() {
 		return material;
 	}
@@ -415,7 +469,10 @@ public class Bag {
 		this.material = Material.valueOf(material.toUpperCase());
 	}
 
-	/** @return custom name */
+	/**
+	 * Gets the custom bag name.
+	 * @return custom name
+	 */
 	public String getName() {
 		return name;
 	}
@@ -429,7 +486,10 @@ public class Bag {
 		this.name = name;
 	}
 
-	/** @return blacklist entries */
+	/**
+	 * Gets blacklist entries for this bag.
+	 * @return blacklist entries
+	 */
 	public List<String> getBlacklist() {
 		return blacklist;
 	}
@@ -443,7 +503,10 @@ public class Bag {
 		this.blacklist = blacklist;
 	}
 
-	/** @return true if whitelist mode */
+	/**
+	 * Checks whether whitelist mode is enabled.
+	 * @return {@code true} if whitelist mode
+	 */
 	public boolean isWhitelist() {
 		return whitelist;
 	}
@@ -457,7 +520,10 @@ public class Bag {
 		this.whitelist = whitelist;
 	}
 
-	/** @return true if ignoring global blacklist */
+	/**
+	 * Checks whether global blacklist is ignored.
+	 * @return {@code true} if ignoring global blacklist
+	 */
 	public boolean isIngoreGlobalBlacklist() {
 		return ignoreglobalblacklist;
 	}
@@ -489,7 +555,10 @@ public class Bag {
 		}
 	}
 
-	/** @return true if magnet feature active */
+	/**
+	 * Checks whether magnet is active.
+	 * @return {@code true} if magnet feature active
+	 */
 	public boolean hasMagnet() {
 		return magnet;
 	}
@@ -503,7 +572,10 @@ public class Bag {
 		this.magnet = magnet;
 	}
 
-	/** @return true if refill feature active */
+	/**
+	 * Checks whether refill is active.
+	 * @return {@code true} if refill feature active
+	 */
 	public boolean hasRefill() {
 		return refill;
 	}
@@ -517,7 +589,10 @@ public class Bag {
 		this.changed = true;
 	}
 
-	/** @return effect string */
+	/**
+	 * Gets the configured effect id.
+	 * @return effect string
+	 */
 	public String getEffect() {
 		return effect;
 	}
@@ -531,7 +606,10 @@ public class Bag {
 		this.changed = true;
 	}
 
-	/** @return tooltip style string */
+	/**
+	 * Gets the tooltip style id.
+	 * @return tooltip style string
+	 */
 	public String getTooltipStyle() {
 		return tooltipStyle;
 	}
@@ -545,7 +623,10 @@ public class Bag {
 		this.changed = true;
 	}
 
-	/** @return true if auto-crafting feature active */
+	/**
+	 * Checks whether auto-crafting is active.
+	 * @return {@code true} if auto-crafting feature active
+	 */
 	public boolean hasAutoCraft() {
 		return autocraft;
 	}
@@ -559,8 +640,11 @@ public class Bag {
 		this.changed = true;
 	}
 
-	/** @return true if bag is bound to an owner */
-	public boolean isBound() { 
+	/**
+	 * Checks whether this bag is currently bound to an owner.
+	 * @return {@code true} if bag is bound to an owner
+	 */
+	public boolean isBound() {
 		return this.owner != null && !this.owner.equalsIgnoreCase("null") && !this.owner.equalsIgnoreCase("");
 	}
 	
@@ -661,6 +745,10 @@ public class Bag {
 
 
 
+	/**
+	 * Checks whether all available slots are filled with non-air items.
+	 * @return {@code true} if the bag has no empty slots
+	 */
 	public boolean isFull() {
 		try {
 			int size = getSize();
@@ -673,6 +761,10 @@ public class Bag {
 		}
 	}
 
+	/**
+	 * Checks whether the bag has no non-air items in content.
+	 * @return {@code true} if the bag is empty
+	 */
 	public boolean isEmpty() {
 		try {
 			int size = getSize();
@@ -685,6 +777,10 @@ public class Bag {
 		}
 	}
 
+	/**
+	 * Calculates the remaining empty slots.
+	 * @return number of empty slots
+	 */
 	public int slotsEmpty() {
 		int size = getSize();
 		List<ItemStack> content = getContent();
@@ -693,6 +789,10 @@ public class Bag {
 		return size - content.size();
 	}
 
+	/**
+	 * Calculates used slot capacity percentage.
+	 * @return used capacity as a percentage in range 0-100+
+	 */
 	public double usedCapacity() {
 		double size = Double.parseDouble(getSize() + ".0");
 		List<ItemStack> used = getContent();

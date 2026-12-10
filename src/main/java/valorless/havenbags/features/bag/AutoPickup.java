@@ -44,10 +44,19 @@ import valorless.valorlessutils.tags.Tags;
 import valorless.valorlessutils.utils.Utils;
 
 //@SuppressWarnings("deprecation")
+/**
+ * Automatic pickup feature that routes dropped items into eligible HavenBags.
+ *
+ * <p>Supports filter-based matching, plugin custom-item identifiers, and
+ * optional inventory scanning hooks.</p>
+ */
 public class AutoPickup implements Listener {
 
 	private static boolean enabled = false;
 
+	/**
+	 * Filter configuration file accessor.
+	 */
 	public static Config filter;
 
 	private static final List<Filter> filters = new ArrayList<>();
@@ -56,6 +65,15 @@ public class AutoPickup implements Listener {
 
 	private static final List<CustomItemTag> customItemTags = new ArrayList<>();
 
+	/**
+	 * Creates an AutoPickup listener.
+	 */
+	public AutoPickup() {
+	}
+
+	/**
+	 * Registers listener/timer behavior for automatic pickup.
+	 */
 	public static void init() {
 		Log.debug("Registering AutoPickup");
 		Main.registerListener(new AutoPickup());
@@ -89,6 +107,9 @@ public class AutoPickup implements Listener {
 				ticks, ticks);
 	}
 
+	/**
+	 * Rebuilds filter/tag caches from filter configuration.
+	 */
 	public static void initiate() {
 		if(!Main.config.getBool("auto-pickup.enabled")) return;
 		filters.clear();
@@ -209,16 +230,32 @@ public class AutoPickup implements Listener {
 		}
 	}
 
+	/**
+	 * Returns all loaded filters, including generated per-material filters.
+	 *
+	 * @return complete filter list
+	 */
 	public static List<Filter> getFilters(){
 		return filters;
 	}
 
-	/** Returns the filters without generated filters for specific items, used for the GUI,
-	 * to prevent lag when opening and bloating the GUI. */
+	/**
+	 * Returns filters excluding auto-generated per-item entries.
+	 *
+	 * <p>Used by GUIs to avoid lag and excessive option lists.</p>
+	 *
+	 * @return list of non-generated filters used for display/editing
+	 */
 	public static List<Filter> getNoGenFilters(){
 		return noGenFilters;
 	}
 
+	/**
+	 * Returns filter keys visible to a specific player based on permission rules.
+	 *
+	 * @param player player to evaluate permissions for; may be {@code null}
+	 * @return list of filter keys allowed for the player context
+	 */
 	public static List<String> getFilterNames(Player player){
 		List<String> filternames = new ArrayList<String>();
 		for(Filter filter : filters) {
@@ -238,6 +275,11 @@ public class AutoPickup implements Listener {
 		return filternames;
 	}
 
+	/**
+	 * Triggers delayed inventory sweep after block-break pickup scenarios.
+	 *
+	 * @param event block break event
+	 */
 	@EventHandler
 	public void onBlockBreak(BlockBreakEvent event) {
 		if(Main.config.getBool("auto-pickup.inventory.enabled")) {
@@ -247,6 +289,11 @@ public class AutoPickup implements Listener {
 		}
 	}
 
+	/**
+	 * Attempts to redirect picked-up arrows/items into bags.
+	 *
+	 * @param event arrow pickup event
+	 */
 	@EventHandler
 	public void onArrowPickup(PlayerPickupArrowEvent event) {
 		Player player = event.getPlayer();
@@ -291,6 +338,11 @@ public class AutoPickup implements Listener {
 		}
 	}
 
+	/**
+	 * Attempts to redirect dropped-item pickups into bags for players.
+	 *
+	 * @param event entity pickup event
+	 */
 	@EventHandler
 	public void onEntityPickupItem(EntityPickupItemEvent event) {
 		if(!enabled) return;
@@ -730,6 +782,13 @@ public class AutoPickup implements Listener {
 				.orElse(null);
 	}
 
+	/**
+	 * Checks whether an item matches the configured entries of a filter key.
+	 *
+	 * @param filter filter key to test against
+	 * @param item item to evaluate
+	 * @return {@code true} when the item belongs to the filter
+	 */
 	@SuppressWarnings("deprecation")
 	public static boolean isItemInFilter(String filter, ItemStack item) {
 		//Log.debug("[DI-175] " + "IsItemInFilter?");
@@ -765,6 +824,13 @@ public class AutoPickup implements Listener {
 	}
 
 	// Check for items from other plugins, like Nexo, Oraxen, etc.
+	/**
+	 * Resolves plugin-specific/custom identifiers against filter entries.
+	 *
+	 * @param entries filter entry values
+	 * @param item item to test
+	 * @return {@code true} when a plugin/custom id matches
+	 */
 	public static Boolean checkPlugins(List<String> entries, ItemStack item) {
 		// Assuming plugins use PDC.
 		List<PluginTags> pluginTags = List.of(
@@ -865,6 +931,12 @@ public class AutoPickup implements Listener {
 
 	}
 
+	/**
+	 * Gets the configured display name for a filter key.
+	 *
+	 * @param filter filter key
+	 * @return display name, or {@code null} if missing
+	 */
 	public static String getFilterDisplayname(String filter) {
 		return filters.stream().filter(f -> f.key.equalsIgnoreCase(filter))
 				.map(f -> f.displayname)
@@ -890,6 +962,13 @@ public class AutoPickup implements Listener {
 		}
 	}
 
+	/**
+	 * Plays pickup particles at a location for visual feedback.
+	 *
+	 * @param player player seeing particles
+	 * @param loc location where particles should appear
+	 * @param item item used for block/item particle fallback
+	 */
 	public static void pickupParticles(Player player, Location loc, ItemStack item) {
 		int count = 10;
 		double force = 0.1;

@@ -36,9 +36,25 @@ import valorless.havenbags.utils.GUI;
 import valorless.havenbags.utils.HeadCreator;
 import valorless.havenbags.utils.TaskUtils;
 
-public class PlayerGUI implements Listener {	
-	public enum GUIType { Main, Restoration, Deletion, Confirmation }
+/**
+ * Player-facing management GUI for self bag restoration and deletion flows.
+ */
+public class PlayerGUI implements Listener {
+	/**
+	 * Supported GUI states used by this screen.
+	 */
+	public enum GUIType {
+		/** Main menu with available actions. */
+		Main,
+		/** Restoration list of recoverable bags. */
+		Restoration,
+		/** Deletion list of removable bags. */
+		Deletion,
+		/** Confirmation screen for destructive actions. */
+		Confirmation
+	}
 
+	/** Plugin instance used for scheduler/listener integrations. */
 	public JavaPlugin plugin;
 	private Inventory inv;
 	private Player player;
@@ -49,6 +65,11 @@ public class PlayerGUI implements Listener {
 	
 	private boolean unused = false;
 	private BukkitTask loading = null;
+	/**
+	 * Creates and opens the player GUI for the given player.
+	 *
+	 * @param player target player
+	 */
 	public PlayerGUI(Player player) {
 		Main.registerListener(this);
 		this.plugin = Main.plugin;
@@ -101,6 +122,11 @@ public class PlayerGUI implements Listener {
 		open();
 	}
 	
+	/**
+	 * Opens the current inventory for a human entity.
+	 *
+	 * @param ent inventory viewer
+	 */
 	public void openInventory(final HumanEntity ent) {
 		ent.openInventory(inv);
 	}
@@ -438,6 +464,12 @@ public class PlayerGUI implements Listener {
 		return buttons;
 	}
 
+	/**
+	 * Applies custom max-stack size to an item on supported server versions.
+	 *
+	 * @param item item to modify
+	 * @param amount max stack amount
+	 */
 	public void modifyMaxStack(ItemStack item, int amount) {
 		if(Server.versionHigherOrEqualTo(Version.v1_20_5)){
 			ItemUtils.SetMaxStackSize(item, amount);

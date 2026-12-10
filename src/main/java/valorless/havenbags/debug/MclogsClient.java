@@ -10,6 +10,9 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * Minimal client for uploading log content to the mclo.gs API.
+ */
 public final class MclogsClient {
     private static final URI CREATE_URI = URI.create("https://api.mclo.gs/1/log");
     private static final Gson GSON = new Gson();
@@ -17,7 +20,14 @@ public final class MclogsClient {
             .connectTimeout(Duration.ofSeconds(10))
             .build();
 
-    /** Resolves to the API's JSON response. Never call .join() on the main thread. */
+    /**
+     * Uploads text content to mclo.gs and resolves with the API JSON response.
+     * Never call {@code join()} on the main server thread.
+     *
+     * @param content full log content to upload
+     * @param source source label included in the upload payload
+     * @return future resolving to the API response json
+     */
     public static CompletableFuture<JsonObject> upload(String content, String source) {
         JsonObject body = new JsonObject();
         body.addProperty("content", content);

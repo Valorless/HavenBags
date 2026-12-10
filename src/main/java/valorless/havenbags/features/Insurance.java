@@ -11,11 +11,25 @@ import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.config.Config;
 import valorless.valorlessutils.json.JsonUtils;
 
+/**
+ * Manages insurance claim cost progression, cooldowns, and persistence.
+ */
 public class Insurance {
+	/**
+	 * Supported insurance cost progression models.
+	 */
 	public enum InsuranceType {
+		/** Increases the next claim cost by adding a fixed value. */
 		ADD,
+		/** Increases the next claim cost by a percentage multiplier. */
 		PERCENT;
 		
+		/**
+		 * Parses a configured insurance type string.
+		 *
+		 * @param str configured insurance type
+		 * @return matching insurance type, or {@link #ADD} when invalid
+		 */
 		public static InsuranceType fromString(String str) {
 			for (InsuranceType type : InsuranceType.values()) {
 				if (type.name().equalsIgnoreCase(str)) {
@@ -37,12 +51,20 @@ public class Insurance {
 	private final double incrementValue;
 	
 	private static Insurance instance;
+	/**
+	 * Gets the active insurance manager instance.
+	 *
+	 * @return active instance, or {@code null} if insurance is not initialized
+	 */
 	public static Insurance getInstance() {
 		return instance;
 	}
 	
 	private final InsuranceType type;
 	
+	/**
+	 * Creates and initializes the insurance manager from configuration.
+	 */
 	public Insurance () {
 		this.data = Main.insurance;
 		if(data.getBool("enabled") == false ) {
@@ -63,6 +85,9 @@ public class Insurance {
 		loadData();
 	}
 	
+	/**
+	 * Saves insurance state for the active instance.
+	 */
 	public static void shutdown() {
 		if (instance != null) {
 			instance.saveData();
@@ -82,21 +107,44 @@ public class Insurance {
 		data.saveConfig();
 	}
 	
+	/**
+	 * Gets the current claim cost for a player.
+	 *
+	 * @param player player to evaluate
+	 * @return current claim cost, or default cost when reset conditions are met
+	 */
 	public double getCurrentInsuranceCost(Player player) {
 		if(shouldReset(player)) return defaultCost;
 		return playerInsuranceCosts.getOrDefault(player, defaultCost);
 	}
 	
+	/**
+	 * Gets the base insurance cost from configuration.
+	 *
+	 * @return default claim cost
+	 */
 	public double getDefaultCost() {
 		return defaultCost;
 	}
 	
+	/**
+	 * Checks whether a player can currently make an insurance claim.
+	 *
+	 * @param player player to check
+	 * @return {@code true} when cooldown has elapsed
+	 */
 	public boolean canClaim(Player player) {
 		long currentTime = System.currentTimeMillis();
 		long lastClaimTime = lastClaimTimes.getOrDefault(player, 0L);
 		return (currentTime - lastClaimTime) >= cooldownMillis;
 	}
 	
+	/**
+	 * Checks whether a player's insurance cost should reset to default.
+	 *
+	 * @param player player to check
+	 * @return {@code true} when reset interval has elapsed
+	 */
 	public boolean shouldReset(Player player) {
 		if(resetTimeMillis <= 0) return false; // Reset disabled
 		long currentTime = System.currentTimeMillis();
@@ -104,7 +152,13 @@ public class Insurance {
 		return (currentTime - lastClaimTime) >= resetTimeMillis;
 	}
 	
-	public boolean claimInsurance(Player player) {		
+	/**
+	 * Attempts to process an insurance claim for a player.
+	 *
+	 * @param player player making the claim
+	 * @return {@code true} when the claim succeeds and funds are withdrawn
+	 */
+	public boolean claimInsurance(Player player) {
 		double currentCost = getCurrentInsuranceCost(player);
 		if(!Eco.canAfford(player.getUniqueId(), currentCost)) return false; // Player cannot afford the insurance cost
 		
@@ -124,6 +178,11 @@ public class Insurance {
 		return true;
 	}
 	
+	/**
+	 * Resets a player's insurance cost tracking to the default value.
+	 *
+	 * @param player player to reset
+	 */
 	public void resetInsurance(Player player) {
 		playerInsuranceCosts.put(player, defaultCost);
 		lastClaimTimes.put(player, System.currentTimeMillis());

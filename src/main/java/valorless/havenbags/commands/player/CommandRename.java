@@ -18,8 +18,18 @@ import valorless.havenbags.datamodels.Placeholder;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.valorlessutils.uuid.UUIDFetcher;
 
+/**
+ * Handles renaming/resetting the display name of the bag in the player's hand.
+ */
 public class CommandRename {
 
+	/**
+	 * Executes the rename command.
+	 *
+	 * @param command parsed command context
+	 * @param permission required permission node
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 

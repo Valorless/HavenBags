@@ -19,16 +19,31 @@ import valorless.havenbags.features.bag.AutoSorter;
 import valorless.havenbags.logging.Log;
 
 
+/**
+ * Inventory GUI wrapper for viewing and editing one ethereal bag.
+ */
 public class EtherealGUI implements Listener {
 	private final String key;
 	private Inventory inv;
+	/** Raw ethereal bag identifier for this GUI session. */
 	public final String bagId;
+	/** Current bag inventory contents being edited in the GUI. */
 	public List<ItemStack> content;
+	/** Owner player of the ethereal bag. */
 	public Player player;
+	/** Slot capacity of the bag inventory. */
 	public int size;
 	
+	/** Mutable per-bag feature settings. */
 	public EtherealBagSettings settings;
 	
+	/**
+	 * Creates an ethereal bag GUI instance and prepares its inventory state.
+	 *
+	 * @param player owner of the ethereal bag
+	 * @param bagId raw ethereal bag id
+	 * @param viewer player who triggered the open action
+	 */
     public EtherealGUI(Player player, String bagId, Player viewer) {
 		this.key = EtherealBags.formatBagId(player.getUniqueId(), bagId);
 		Main.registerListener(this);
@@ -67,6 +82,9 @@ public class EtherealGUI implements Listener {
     	sound.play(player);
     }
     
+	/**
+	 * Populates the GUI inventory with the stored bag content list.
+	 */
 	public void initializeItems() {
 		Log.debug("[EtherealGUI] " + "Attempting to initialize ethereal bag items");
 		for(int i = 0; i < content.size(); i++) {
@@ -74,6 +92,11 @@ public class EtherealGUI implements Listener {
 		}
     }
 
+    /**
+	 * Opens this inventory for the target entity.
+	 *
+	 * @param ent inventory viewer
+	 */
     public void openInventory(final HumanEntity ent) {
     	try {
     		ent.openInventory(inv);
@@ -82,6 +105,11 @@ public class EtherealGUI implements Listener {
     	}
     }
     
+    /**
+	 * Handles clicks in this ethereal bag inventory.
+	 *
+	 * @param e inventory click event
+	 */
     @EventHandler
     public void onInventoryClick(final InventoryClickEvent e) {
         if (!e.getInventory().equals(inv)) return;
@@ -122,12 +150,22 @@ public class EtherealGUI implements Listener {
 
     }
     
+    /**
+	 * Handles inventory close and persists GUI state.
+	 *
+	 * @param e inventory close event
+	 */
     @EventHandler
     public void onInventoryClose(final InventoryCloseEvent e) {
         if (!e.getInventory().equals(inv)) return;
         close(false);
     }
     
+    /**
+	 * Closes this GUI and saves current content to ethereal storage.
+	 *
+	 * @param forced whether closure is forced by plugin logic
+	 */
     public void close(boolean forced) {
     	if(forced) {
     		Log.warning(String.format("[EtherealGUI] %s forcefully closed!", key));

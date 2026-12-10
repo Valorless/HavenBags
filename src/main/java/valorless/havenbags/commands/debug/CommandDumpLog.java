@@ -13,9 +13,18 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
 
+/**
+ * Debug command that uploads the latest server log to mclo.gs.
+ */
 public class CommandDumpLog {
 	private static final int MAX_LINES = 25_000;
 
+	/**
+	 * Executes log upload and reports resulting URL or error.
+	 *
+	 * @param command parsed command context
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command) {
 		if(command.sender instanceof ConsoleCommandSender) {
 			Log.info(Lang.get("prefix") + "Uploading log...");

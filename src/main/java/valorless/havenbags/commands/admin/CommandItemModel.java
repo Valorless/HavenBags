@@ -8,8 +8,18 @@ import valorless.havenbags.Lang;
 import valorless.havenbags.commands.HBCommand;
 import valorless.valorlessutils.items.ItemUtils;
 
+/**
+ * Admin command for setting item model keys on bags.
+ */
 public class CommandItemModel {
 
+	/**
+	 * Executes the itemmodel command.
+	 *
+	 * @param command parsed command context
+	 * @param permission required permission node
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 		

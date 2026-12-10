@@ -15,19 +15,26 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
+
 import valorless.havenbags.Database;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Placeholder;
+import valorless.havenbags.logging.Log;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
-import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.config.Config;
 import valorless.valorlessutils.utils.Utils;
 
+/**
+ * Restores converted Minepacks backpacks to players when they join.
+ */
 public class MinepacksBagRestore implements Listener{
 	
+	/**
+	 * Registers the restore listener.
+	 */
 	public static void init() {
 		Log.debug("Registering MinepacksBagRestore");
 		Main.registerListener(new MinepacksBagRestore());
@@ -35,6 +42,11 @@ public class MinepacksBagRestore implements Listener{
 	
 	Boolean playersRemain = true;
 
+	/**
+	 * Restores a queued bag to a joining player if one exists.
+	 *
+	 * @param event player join event
+	 */
 	@EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
 		playersRemain = playersRemaining();

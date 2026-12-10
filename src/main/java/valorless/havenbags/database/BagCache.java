@@ -23,10 +23,17 @@ import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.nbt.NBT;
 
+/**
+ * Runtime cache of known bag UUIDs to loaded {@link Bag} objects.
+ */
 public class BagCache implements Listener {
 
+	/** In-memory mapping of bag UUID to bag data. */
 	protected static final HashMap<UUID, Bag> cache = new HashMap<>();
-	
+
+	/**
+	 * Rebuilds the cache by scanning inventories of online players.
+	 */
 	public static void reload() {
 		cache.clear();
 		for(Player player : Bukkit.getOnlinePlayers()) {
@@ -34,6 +41,12 @@ public class BagCache implements Listener {
 		}
 	}
 
+	/**
+	 * Removes a cached bag entry by UUID.
+	 *
+	 * @param key bag UUID
+	 * @return {@code true} when removal completes without exception
+	 */
 	public static boolean remove(UUID key) {
 		try {
 			cache.remove(key);
@@ -45,18 +58,42 @@ public class BagCache implements Listener {
 		return true;
 	}
 
+	/**
+	 * Gets a cached bag by UUID.
+	 *
+	 * @param key bag UUID
+	 * @return cached bag, or {@code null} if absent
+	 */
 	public static Bag get(UUID key) {
 		return cache.get(key);
 	}
 
+	/**
+	 * Checks whether a UUID exists in cache.
+	 *
+	 * @param key bag UUID
+	 * @return {@code true} if cache contains the UUID
+	 */
 	public static boolean containsKey(UUID key) {
 		return cache.containsKey(key);
 	}
 
+	/**
+	 * Checks whether a bag instance exists in cache values.
+	 *
+	 * @param data bag data instance
+	 * @return {@code true} if present as cached value
+	 */
 	public static boolean containsData(Bag data) {
 		return cache.containsValue(data);
 	}
 	
+	/**
+	 * Returns all cached bags owned by a player UUID.
+	 *
+	 * @param player player to resolve owner UUID from
+	 * @return list of cached bags for this owner
+	 */
 	public static List<Bag> getAllBags(Player player) {
 	    String uuid = player.getUniqueId().toString();
 	    return cache.values().stream()
@@ -64,6 +101,12 @@ public class BagCache implements Listener {
 	        .toList();
 	}
 	
+	/**
+	 * Returns cached bag objects represented by items currently in a player's inventory.
+	 *
+	 * @param player player whose inventory is scanned
+	 * @return list of cached bags referenced by inventory items
+	 */
 	public static List<Bag> getPlayerBagsFromInventory(Player player) {
 	    ItemStack[] contents = player.getInventory().getContents();
 
@@ -85,6 +128,11 @@ public class BagCache implements Listener {
 	        .toList();
 	}
 	
+	/**
+	 * Returns cached ownerless bags.
+	 *
+	 * @return list of bags whose owner is "ownerless"
+	 */
 	public static List<Bag> getOwnerlessBags() {
 	    return cache.values().stream()
 	        .filter(data -> "ownerless".equalsIgnoreCase(data.getOwner()))
@@ -93,29 +141,61 @@ public class BagCache implements Listener {
 
 	// Events
 
+	/**
+	 * Inventory observer that discovers/refreshes cache entries from item metadata.
+	 */
 	public static class Observer implements Listener {
+		/**
+		 * Creates an observer listener.
+		 */
+		public Observer() {
+		}
+
+		/**
+		 * Registers the observer and performs initial inventory scan.
+		 */
 		public static void init() {
 			Log.debug("Registering BagCache.Observer");
 			Main.registerListener(new Observer());
 			reload();
 		}
 
+		/**
+		 * Scans joining player's inventory for bags/tokens to cache/convert.
+		 *
+		 * @param e join event
+		 */
 		@EventHandler
 		public void onPlayerJoin(PlayerJoinEvent e) {
 			Log.debug("[BagCache] Checking for bags on " + e.getPlayer().getName() + ".");
 			checkInventory(e.getPlayer().getInventory().getContents());
 		}
 
+		/**
+		 * Scans opened inventory for bags/tokens to cache/convert.
+		 *
+		 * @param e inventory open event
+		 */
 		@EventHandler
 		public void onInventoryOpen(InventoryOpenEvent e) {
 			checkInventory(e.getInventory().getContents());
 		}
 
+		/**
+		 * Scans closed inventory for bags/tokens to cache/convert.
+		 *
+		 * @param e inventory close event
+		 */
 		@EventHandler
 		public void onInventoryClose(InventoryCloseEvent e) {
 			checkInventory(e.getInventory().getContents());
 		}
 		
+		/**
+		 * Scans an item array for legacy NBT bags/tokens and PDC bags.
+		 *
+		 * @param content inventory contents to inspect
+		 */
 		public static void checkInventory(ItemStack[] content) {
 			for(ItemStack item : content) {
 				if(item == null) continue;
@@ -135,6 +215,11 @@ public class BagCache implements Listener {
 			}
 		}
 		
+		/**
+		 * Scans a single item for legacy NBT bags/tokens and PDC bags.
+		 *
+		 * @param item item to inspect
+		 */
 		public static void checkItem(ItemStack item) {
 			if(item == null) return;
 			try {
@@ -155,7 +240,21 @@ public class BagCache implements Listener {
 
 	// Bag Converter (NBT -> PDC)
 
+	/**
+	 * Legacy metadata converter from NBT keys to PDC keys.
+	 */
 	public static class Converter {
+		/**
+		 * Creates a converter utility holder.
+		 */
+		public Converter() {
+		}
+
+		/**
+		 * Converts a bag item from legacy NBT keys to modern PDC keys.
+		 *
+		 * @param bag bag item to convert in-place
+		 */
 		public static void convertBag(ItemStack bag) {
 			Log.debug(String.format("[BagCache] Converting Bag NBT => PDC %s", NBT.GetString(bag, "bag-uuid")));
 			if(NBT.Has(bag, "bag-uuid"))
@@ -213,6 +312,11 @@ public class BagCache implements Listener {
 				NBT.Remove(bag, "bag-predefined");
 		}
 
+		/**
+		 * Converts a token item from legacy NBT keys to modern PDC keys.
+		 *
+		 * @param bag token item to convert in-place
+		 */
 		public static void convertToken(ItemStack bag) {
 			Log.debug(String.format("[BagCache] Converting Token NBT => PDC %s", NBT.GetString(bag, "bag-token-type")));
 			if(NBT.Has(bag, "bag-token-skin"))

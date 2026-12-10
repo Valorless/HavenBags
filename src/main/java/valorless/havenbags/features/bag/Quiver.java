@@ -20,17 +20,29 @@ import valorless.havenbags.Main;
 import valorless.havenbags.logging.Log;
 import valorless.havenbags.Database.BagSimple;
 
+/**
+ * Supplies arrows from bags when players use bows or crossbows.
+ */
 public class Quiver implements Listener {
 	
 	List<BagSimple> bags = new ArrayList<>();
 	
-	public static final List<Material> Projectiles = List.of(Material.ARROW, Material.SPECTRAL_ARROW, Material.TIPPED_ARROW);
-	
+  /** Projectile item types that can be drawn from quiver bags. */
+  public static final List<Material> Projectiles = List.of(Material.ARROW, Material.SPECTRAL_ARROW, Material.TIPPED_ARROW);
+
+  /**
+   * Registers this listener.
+   */
 	public static void init() {
 		Log.debug("Registering Quiver");
 		Main.registerListener(new Quiver());
 	}
 	
+  /**
+   * Handles bow/crossbow interaction and inserts projectiles from bags when needed.
+   *
+   * @param event player interact event
+   */
 	@EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
 		if(Main.config.getBool("quiver-bags") == false) return;
@@ -118,8 +130,14 @@ public class Quiver implements Listener {
     	return false;
     }
 
-    @SuppressWarnings("unused")
-	private boolean hasArrowInSpecificQuiver(BagSimple bag) {
+  /**
+   * Checks whether a specific quiver contains at least one standard arrow.
+   *
+   * @param bag quiver bag to inspect
+   * @return {@code true} when at least one arrow is present
+   */
+  @SuppressWarnings("unused")
+	public boolean hasArrowInSpecificQuiver(BagSimple bag) {
     	for(ItemStack item : bag.content) {
     		if(item == null) continue;
     		if(item.getType() == Material.ARROW) return true;
@@ -144,8 +162,14 @@ public class Quiver implements Listener {
     	return false;
     }
 
-    @SuppressWarnings("unused")
-	private boolean hasArrowInQuiver(Player player) {
+  /**
+   * Checks whether any tracked quiver bag for this handler contains a standard arrow.
+   *
+   * @param player player context for the check
+   * @return {@code true} when at least one arrow is present in any bag
+   */
+  @SuppressWarnings("unused")
+	public boolean hasArrowInQuiver(Player player) {
     	for(BagSimple bag : bags) {
     		for(ItemStack item : bag.content) {
         		if(item == null) continue;
@@ -154,8 +178,14 @@ public class Quiver implements Listener {
     	}
     	return false;
     }
-    
-    private boolean hasProjectile(Player player) {
+
+  /**
+   * Checks whether the player already has a valid projectile in inventory.
+   *
+   * @param player player to inspect
+   * @return {@code true} when any supported projectile is found
+   */
+	public boolean hasProjectile(Player player) {
     	for(Material valid : Projectiles) {
     		if(player.getInventory().contains(valid)) {
     			return true;
@@ -163,8 +193,14 @@ public class Quiver implements Listener {
     	}
     	return false;
     }
-    
-    private boolean hasFreeSpace(Player player) {
+
+      /**
+       * Checks whether the player inventory has space for an added projectile.
+       *
+       * @param player player to inspect
+       * @return {@code true} when inventory contains an empty slot
+       */
+	public boolean hasFreeSpace(Player player) {
     	for(ItemStack item : player.getInventory().getContents()) {
     		if(item == null) return true;
     		if(item.getType() == Material.AIR) return true;

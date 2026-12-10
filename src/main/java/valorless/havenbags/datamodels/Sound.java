@@ -37,7 +37,7 @@ public class Sound {
     /**
      * Creates a sound model with the given identifier and playback parameters.
      *
-     * @param sound  the sound key identifier (must not be null)
+     * @param key    the sound key identifier (must not be null)
      * @param volume the desired volume as Double (must not be null); converted to float
      * @param pitch  the desired pitch as Double (must not be null); converted to float
      */
@@ -57,7 +57,6 @@ public class Sound {
      *   <li>If the input does not contain a colon or does not have exactly 3 parts, the entire input is treated as the key and volume/pitch default to 1.0.</li>
      *   <li>If volume or pitch fail to parse as numbers, fall back to defaults (1.0, 1.0).</li>
      * </ul>
-     * </p>
      *
      * @param string the input string to parse
      * @return a constructed Sound model based on the parsed values or sensible defaults

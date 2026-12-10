@@ -24,8 +24,16 @@ import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.config.Config;
 import valorless.valorlessutils.json.JsonUtils;
 
+/**
+ * File-based bag persistence helper for the FILES storage backend.
+ */
 public class Files {
 	
+	/**
+	 * Persists a bag to the file backend.
+	 *
+	 * @param data bag data to save
+	 */
 	public static void saveBag(Bag data) {
 		String uuid = data.getUuid();
     	String owner = data.getOwner();
@@ -72,6 +80,13 @@ public class Files {
 		file.saveConfig();
 	}
 
+	/**
+	 * Loads a bag from the file backend.
+	 *
+	 * @param owner owner UUID string
+	 * @param uuid bag UUID string
+	 * @return loaded bag
+	 */
 	public static Bag loadBag(String owner, String uuid) {
 		Bag data = new Bag(uuid, owner);
 		Config file = new Config(Main.plugin, String.format("/bags/%s/%s.yml", owner, uuid));
@@ -106,11 +121,23 @@ public class Files {
 		return DatabaseUtils.loadContent(file.getString("content"), uuid);
 	}
 	
+	/**
+	 * Deletes a persisted bag file for the given owner and bag UUID.
+	 *
+	 * @param owner owner UUID string
+	 * @param uuid bag UUID string
+	 */
 	public static void deleteFile(String owner, String uuid) {
 		Config file = new Config(Main.plugin, String.format("/bags/%s/%s.yml", owner, uuid));
 		file.getFile().deleteFile();
 	}
 
+	/**
+	 * Lists all bag UUIDs stored for a player in the file backend.
+	 *
+	 * @param playerUUID player UUID string
+	 * @return list of bag UUID strings without file extension
+	 */
 	public static List<String> getBags(@NotNull String playerUUID){
 		Log.debug("[Files] " + playerUUID);
 		try {

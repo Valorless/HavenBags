@@ -3,8 +3,12 @@ package valorless.havenbags.utils;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Utility methods for converting compact duration strings and milliseconds.
+ */
 public interface DurationUtil {
 
+    /** Pattern for tokens like 1y, 2mo, 3d, 4h, 5m, 6s. */
     static final Pattern DURATION_PATTERN = Pattern.compile("(\\d+)(y|mo|d|h|m|s)");
 
     /**

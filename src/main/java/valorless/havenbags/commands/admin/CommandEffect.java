@@ -16,8 +16,18 @@ import valorless.havenbags.datamodels.Placeholder;
 import valorless.havenbags.features.bag.BagEffects;
 import valorless.havenbags.persistentdatacontainer.PDC;
 
+/**
+ * Admin command for assigning/removing configured bag effects.
+ */
 public class CommandEffect {
 
+	/**
+	 * Executes effect selection for the bag in the player's hand.
+	 *
+	 * @param command parsed command context
+	 * @param permission required permission node
+	 * @return command handled state
+	 */
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 		Player player = (Player)command.sender;
