@@ -16,6 +16,7 @@ import valorless.havenbags.database.EtherealBags;
 import valorless.havenbags.datamodels.EtherealBagSettings;
 import valorless.havenbags.datamodels.Sound;
 import valorless.havenbags.features.bag.AutoSorter;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.logging.Log;
 
 
@@ -122,8 +123,8 @@ public class EtherealGUI implements Listener {
         ItemStack clickedItem = e.getCurrentItem();
         ItemStack cursorItem = e.getCursor();
     	
-    	boolean holdingBag = HavenBags.isBag(cursorItem);
-    	boolean clickedBag = HavenBags.isBag(clickedItem);
+    	boolean holdingBag = ItemFactory.isBag(cursorItem);
+    	boolean clickedBag = ItemFactory.isBag(clickedItem);
     	
 		if(e.getRawSlot() < inv.getSize() && holdingBag && !Main.config.getBool("bags-in-bags")){
         	//e.getWhoClicked().closeInventory();

@@ -4,7 +4,7 @@ import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.valorlessutils.ValorlessUtils;
 import valorless.valorlessutils.color.McToAnsi;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;

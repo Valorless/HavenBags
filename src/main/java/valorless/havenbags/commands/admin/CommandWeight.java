@@ -4,9 +4,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.commands.HBCommand;
+import valorless.havenbags.items.ItemFactory;
 
 /**
  * Updates the weight limit of the held bag.
@@ -25,17 +25,17 @@ public class CommandWeight {
 		
 		Player player = (Player)command.sender;
 		ItemStack item = player.getInventory().getItemInMainHand();
-		if(HavenBags.isBag(item)) {
-			if(HavenBags.isOwner(item, player)) {
+		if(ItemFactory.isBag(item)) {
+			if(ItemFactory.isOwner(item, player)) {
 				try {
 					double value = Double.parseDouble(command.args[1]);
-					Database.getBag(HavenBags.getBagUUID(item)).setWeightMax(value);
-					HavenBags.updateBagItem(item, player);
+					Database.getBag(ItemFactory.getBagUUID(item)).setWeightMax(value);
+					ItemFactory.updateBagItem(item, player);
 				} catch (Exception e) {
 					player.sendMessage(Lang.get("prefix") + "§cValue must be a number.");
 					return true;
 				}
-				HavenBags.updateBagLore(item, player);
+				ItemFactory.updateBagLore(item, player);
 			}
 		}
 		return true;

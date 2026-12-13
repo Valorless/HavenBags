@@ -4,10 +4,10 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.enums.TokenType;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.logging.Log;
 
 /**
@@ -38,7 +38,7 @@ public class CommandToken {
 				if(command.args[1].equalsIgnoreCase("texture")) {
 					String value = command.args[2];
 					ItemStack token = null;
-					token = HavenBags.createSkinToken(value, TokenType.Texture);
+					token = ItemFactory.createSkinToken(value, TokenType.Texture);
 					if(token != null) {
 						if(target != null) {
 							if(target.getInventory().firstEmpty() != -1) {
@@ -55,7 +55,7 @@ public class CommandToken {
 					}
 				}
 				else if(command.args[1].equalsIgnoreCase("custommodeldata")) {
-					ItemStack token = HavenBags.createSkinToken(command.args[2], TokenType.ModelData);
+					ItemStack token = ItemFactory.createSkinToken(command.args[2], TokenType.ModelData);
 					if(target != null) {
 						if(target.getInventory().firstEmpty() != -1) {
 							target.getInventory().addItem(token);
@@ -69,7 +69,7 @@ public class CommandToken {
 					//player.getInventory().addItem(HavenBags.CreateToken(command.args[2]));
 				}
 				else if(command.args[1].equalsIgnoreCase("itemmodel")) {
-					ItemStack token = HavenBags.createSkinToken(command.args[2], TokenType.ItemModel);
+					ItemStack token = ItemFactory.createSkinToken(command.args[2], TokenType.ItemModel);
 					if(target != null) {
 						if(target.getInventory().firstEmpty() != -1) {
 							target.getInventory().addItem(token);
@@ -83,7 +83,7 @@ public class CommandToken {
 					//player.getInventory().addItem(HavenBags.CreateToken(command.args[2]));
 				}
 				else if(command.args[1].equalsIgnoreCase("effect")) {
-					ItemStack token = HavenBags.createEffectToken(command.args[2]);
+					ItemStack token = ItemFactory.createEffectToken(command.args[2]);
 					if(target != null) {
 						if(target.getInventory().firstEmpty() != -1) {
 							target.getInventory().addItem(token);

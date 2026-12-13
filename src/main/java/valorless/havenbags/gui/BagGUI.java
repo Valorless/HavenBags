@@ -2,7 +2,6 @@ package valorless.havenbags.gui;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -12,7 +11,6 @@ import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -34,6 +32,7 @@ import valorless.havenbags.events.BagCloseEvent;
 import valorless.havenbags.events.BagOpenEvent;
 import valorless.havenbags.events.HavenEvents;
 import valorless.havenbags.features.BagWeight;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.utils.Utils;
@@ -98,7 +97,7 @@ public class BagGUI implements Listener {
     	this.uuid = PDC.getString(bagItem, "uuid");
     	this.bagMeta = bagMeta;
     	this.player = player;
-    	this.size = HavenBags.findClosestNine(size);
+    	this.size = ItemFactory.findClosestNine(size);
     	try {
     		// Try get owner's name on the server.
     		this.bagOwner = PDC.getString(bagItem, "owner");
@@ -296,8 +295,8 @@ public class BagGUI implements Listener {
         ItemStack cursorItem = e.getCursor();
         
         for(ItemStack item : player.getInventory().getContents()) {
-			if(HavenBags.isBag(item)) {
-				if(uuid.equalsIgnoreCase(HavenBags.getBagUUID(item))) {
+			if(ItemFactory.isBag(item)) {
+				if(uuid.equalsIgnoreCase(ItemFactory.getBagUUID(item))) {
 					bagItem = item;
 				}
 			}
@@ -341,11 +340,11 @@ public class BagGUI implements Listener {
 			return;
 		}
     	
-    	boolean holdingBag = HavenBags.isBag(cursorItem);
-    	boolean clickedBag = HavenBags.isBag(clickedItem);
+    	boolean holdingBag = ItemFactory.isBag(cursorItem);
+    	boolean clickedBag = ItemFactory.isBag(clickedItem);
     	
     	if(e.getRawSlot() < inv.getSize() && holdingBag) {
-    		if(uuid.equalsIgnoreCase(HavenBags.getBagUUID(cursorItem))) {
+    		if(uuid.equalsIgnoreCase(ItemFactory.getBagUUID(cursorItem))) {
     			e.setCancelled(true);
     		}
     	}
@@ -433,8 +432,8 @@ public class BagGUI implements Listener {
     	}
     	
     	for(ItemStack item : player.getInventory().getContents()) {
-			if(HavenBags.isBag(item)) {
-				if(uuid.equalsIgnoreCase(HavenBags.getBagUUID(item))) {
+			if(ItemFactory.isBag(item)) {
+				if(uuid.equalsIgnoreCase(ItemFactory.getBagUUID(item))) {
 					bagItem = item;
 				}
 			}
@@ -455,7 +454,7 @@ public class BagGUI implements Listener {
     		cont.add(inv.getItem(i));
     	}
         
-        Main.scheduleSyncDelayedTask(() -> HavenBags.updateBagItem(bagItem, player), 1L);
+        Main.scheduleSyncDelayedTask(() -> ItemFactory.updateBagItem(bagItem, player), 1L);
 
 		try {
 			Database.updateBag(bagItem, cont);
@@ -501,7 +500,7 @@ public class BagGUI implements Listener {
     public void onItemDrop(PlayerDropItemEvent event) {
         Item droppedItem = event.getItemDrop();
         ItemStack item = droppedItem.getItemStack();
-        if(HavenBags.isBag(item)) {
+        if(ItemFactory.isBag(item)) {
         	if(Database.isBagOpen(item)) {
         		event.setCancelled(true);
         	}

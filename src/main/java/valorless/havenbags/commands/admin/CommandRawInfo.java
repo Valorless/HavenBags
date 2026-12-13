@@ -4,8 +4,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.inventory.ItemStack;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.commands.HBCommand;
+import valorless.havenbags.items.ItemFactory;
 
 /**
  * Admin command that prints raw bag object state for the held bag.
@@ -24,9 +24,9 @@ public class CommandRawInfo {
 		
 		ItemStack hand = Bukkit.getPlayer(command.sender.getName()).getInventory().getItemInMainHand();
 
-		if(HavenBags.isBag(hand)) {
+		if(ItemFactory.isBag(hand)) {
 			String info = "§6## HavenBag Bag Raw Information ##";
-			info = info + "\n  §f" + Database.getBag(HavenBags.getBagUUID(hand)).toString();
+			info = info + "\n  §f" + Database.getBag(ItemFactory.getBagUUID(hand)).toString();
 			command.sender.sendMessage(info);
 			return true;
 		}

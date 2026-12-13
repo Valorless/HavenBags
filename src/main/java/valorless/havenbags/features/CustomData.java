@@ -14,7 +14,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import valorless.havenbags.Main;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.nbt.NBT;
 
 /**

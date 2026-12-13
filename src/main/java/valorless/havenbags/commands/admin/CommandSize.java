@@ -3,9 +3,9 @@ package valorless.havenbags.commands.admin;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.commands.HBCommand;
+import valorless.havenbags.items.ItemFactory;
 import valorless.valorlessutils.utils.Utils;
 
 /**
@@ -29,21 +29,21 @@ public class CommandSize {
 		}
 
 		ItemStack item = player.getInventory().getItemInMainHand();
-		if(HavenBags.isBag(item)) {
-			if(HavenBags.isOwner(item, player)) {
+		if(ItemFactory.isBag(item)) {
+			if(ItemFactory.isOwner(item, player)) {
 				try {
 					if(Database.isBagOpen(item)) {
 						player.sendMessage(Lang.get("prefix") + "§cYou cannot change the size of an open bag.");
 						return true;
 					}
 					int value = Utils.Clamp(Integer.parseInt(command.args[1]), 1, 54);
-					Database.getBag(HavenBags.getBagUUID(item)).setSize(value);
-					HavenBags.updateBagItem(item, player);
+					Database.getBag(ItemFactory.getBagUUID(item)).setSize(value);
+					ItemFactory.updateBagItem(item, player);
 				} catch (Exception e) {
 					player.sendMessage(Lang.get("prefix") + "§cValue must be a number.");
 					return true;
 				}
-				HavenBags.updateBagLore(item, player);
+				ItemFactory.updateBagLore(item, player);
 			}
 		}
 		return true;

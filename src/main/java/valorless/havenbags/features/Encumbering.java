@@ -17,11 +17,11 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.enums.BagState;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.logging.Log;
 
 /**
@@ -157,7 +157,7 @@ public class Encumbering implements Listener {
 		if(e.getItem().getOwner() != null) {
 			if(e.getItem().getOwner() != player.getUniqueId()) return;
 		}
-		if(HavenBags.isBag(e.getItem().getItemStack())) {
+		if(ItemFactory.isBag(e.getItem().getItemStack())) {
 			Main.scheduleSyncDelayedTask(() -> updateWeight(player), 5L);
 		}
 	}
@@ -171,7 +171,7 @@ public class Encumbering implements Listener {
     public void onPlayerDropItem(PlayerDropItemEvent e) {
 		if(!enabled) return;
 		Player player = e.getPlayer();
-		if(HavenBags.isBag(e.getItemDrop().getItemStack())) updateWeight(player);
+		if(ItemFactory.isBag(e.getItemDrop().getItemStack())) updateWeight(player);
 	}
 	
 	
@@ -187,8 +187,8 @@ public class Encumbering implements Listener {
 		}
 		for(ItemStack i : player.getInventory().getContents()) {
 			//Log.Debug(Main.plugin, HavenBags.BagState(i).toString());
-			if(HavenBags.isBag(i) && BagState.getState(i) == BagState.USED) {
-				String uuid = HavenBags.getBagUUID(i);
+			if(ItemFactory.isBag(i) && BagState.getState(i) == BagState.USED) {
+				String uuid = ItemFactory.getBagUUID(i);
 				Bag data = Database.getBag(uuid);
 				Double weight = (data.getWeight() / data.getWeightMax()) * (double)100.0F;
 				Log.debug("[Encumbering] " + uuid + ": " + data.getWeight() + " / " + data.getWeightMax() + " = " + weight);

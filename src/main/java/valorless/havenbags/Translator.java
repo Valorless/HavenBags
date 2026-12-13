@@ -27,8 +27,8 @@ public class Translator extends valorless.valorlessutils.translate.Translator {
      *
      * @param language the {@code Language} to load translations for
      */
-    public Translator(Language language) {
-        super(language);
+    public Translator() {
+        super(Language.getLanguage(Main.config.getString("language")));
         Log.debug("Initializing custom Translator.");
         loadCustomLanguages();
     }

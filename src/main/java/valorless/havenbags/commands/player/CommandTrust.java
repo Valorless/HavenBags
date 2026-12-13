@@ -7,12 +7,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.Placeholder;
+import valorless.havenbags.items.ItemFactory;
 
 /**
  * Handles the trust command used to grant another player access to a held bag.
@@ -36,15 +36,15 @@ public class CommandTrust {
 		}
 		if(command.args.length >= 2) {
 			ItemStack item = player.getInventory().getItemInMainHand();
-			if(HavenBags.isBag(item)) {
-				Bag data = Database.getBag(HavenBags.getBagUUID(item));
-				if(HavenBags.isOwner(item, player)) {
+			if(ItemFactory.isBag(item)) {
+				Bag data = Database.getBag(ItemFactory.getBagUUID(item));
+				if(ItemFactory.isOwner(item, player)) {
 					if(data.isPlayerTrusted(command.args[1])) {
 						return true;
 					}
 					try {
-						Database.getBag(HavenBags.getBagUUID(item)).addTrusted(command.args[1]);
-						HavenBags.updateBagItem(item, player);
+						Database.getBag(ItemFactory.getBagUUID(item)).addTrusted(command.args[1]);
+						ItemFactory.updateBagItem(item, player);
 						
 						List<Placeholder> ph = new ArrayList<>();
 						ph.add(new Placeholder("%trusted%", command.args[1]));

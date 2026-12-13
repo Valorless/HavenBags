@@ -29,6 +29,7 @@ import valorless.havenbags.datamodels.Sound;
 import valorless.havenbags.enums.DatabaseType;
 import valorless.havenbags.features.BagWeight;
 import valorless.havenbags.gui.BagGUI;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.valorlessutils.Server;
 import valorless.havenbags.logging.Log;
@@ -100,7 +101,7 @@ public class BagListener implements Listener{
 			Observer.checkInventory(player.getInventory().getContents());
 
 			//player.sendMessage("Right click");
-			if(HavenBags.isBag(hand)) {
+			if(ItemFactory.isBag(hand)) {
 
 			    long now = System.currentTimeMillis();
 			    long last = interactCooldowns.getOrDefault(uuid, 0L);
@@ -170,7 +171,7 @@ public class BagListener implements Listener{
 					
 					boolean ownerless = !PDC.getBoolean(hand, "binding");
 					
-					int size = HavenBags.findClosestNine(PDC.getInteger(hand, "size"));
+					int size = ItemFactory.findClosestNine(PDC.getInteger(hand, "size"));
 					for(int i = 9; i <= 54; i += 9) {
 						Log.debug("[BagListener] " + "havenbags.open." + i + ": "+ player.hasPermission("havenbags.open." + i));
 						if(size != i) continue;
@@ -265,7 +266,7 @@ public class BagListener implements Listener{
 		PDC.setDouble(bag, "weight", 0.0);
 
 		List<ItemStack> cont = new ArrayList<>();
-		for(int i = 0; i < HavenBags.findClosestNine(PDC.getInteger(bag, "size")); i++) {
+		for(int i = 0; i < ItemFactory.findClosestNine(PDC.getInteger(bag, "size")); i++) {
 			if(i < PDC.getInteger(bag, "size")) {
 				cont.add(null);
 			} else {
@@ -300,7 +301,7 @@ public class BagListener implements Listener{
 	@SuppressWarnings("unused")
 	private void openBag(ItemStack bag, boolean ownerless, Player player, PlayerInteractEvent event) {
 		if(bag.getType() == Material.AIR) return;
-		String uuid = HavenBags.getBagUUID(bag);
+		String uuid = ItemFactory.getBagUUID(bag);
 		Log.debug("[BagListener] " + "Opening " +  uuid);
 		Bag data = Database.getBag(uuid);
 
@@ -336,7 +337,7 @@ public class BagListener implements Listener{
 			try {
 				event.setCancelled(true);
 				BagWeight.hasWeightLimit(bag);
-				HavenBags.updateBagItem(bag, player);
+				ItemFactory.updateBagItem(bag, player);
 				BagGUI gui = new BagGUI(Main.plugin, data.getSize(), player, bag, bag.getItemMeta());
 				Sound sound = new Sound(Main.config.getString("sound.open.key"),
 		    			Main.config.getDouble("sound.open.volume"),
@@ -353,7 +354,7 @@ public class BagListener implements Listener{
 			try {
 				event.setCancelled(true);
 				BagWeight.hasWeightLimit(bag);
-				HavenBags.updateBagItem(bag, player);
+				ItemFactory.updateBagItem(bag, player);
 				BagGUI gui = new BagGUI(Main.plugin, data.getSize(), player, bag, bag.getItemMeta());
 				Sound sound = new Sound(Main.config.getString("sound.open.key"),
 		    			Main.config.getDouble("sound.open.volume"),
@@ -369,7 +370,7 @@ public class BagListener implements Listener{
 			try {
 				event.setCancelled(true);
 				BagWeight.hasWeightLimit(bag);
-				HavenBags.updateBagItem(bag, player);
+				ItemFactory.updateBagItem(bag, player);
 				BagGUI gui = new BagGUI(Main.plugin, data.getSize(), player, bag, bag.getItemMeta());
 				//BagData.MarkBagOpen(uuid, bag, player, gui);
 				Sound sound = new Sound(Main.config.getString("sound.open.key"),
@@ -387,7 +388,7 @@ public class BagListener implements Listener{
 			try {
 				event.setCancelled(true);
 				BagWeight.hasWeightLimit(bag);
-				HavenBags.updateBagItem(bag, player);
+				ItemFactory.updateBagItem(bag, player);
 				BagGUI gui = new BagGUI(Main.plugin, data.getSize(), player, bag, bag.getItemMeta());
 				//BagData.MarkBagOpen(uuid, bag, player, gui);
 				Sound sound = new Sound(Main.config.getString("sound.open.key"),

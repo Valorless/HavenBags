@@ -12,7 +12,6 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -27,9 +26,7 @@ import org.bukkit.profile.PlayerProfile;
 import org.bukkit.scheduler.BukkitTask;
 
 import valorless.havenbags.datamodels.Bag;
-import valorless.havenbags.items.BagItemFactory;
-import valorless.valorlessutils.Server;
-import valorless.valorlessutils.Server.Version;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.items.ItemUtils;
 import valorless.valorlessutils.utils.Utils;
@@ -201,7 +198,7 @@ public class AdminGUI implements Listener {
             });
 			case Confirmation -> content = prepareConfirmation();
 			case Content -> {
-				Bag data = Database.getBag(HavenBags.getBagUUID(selectedBag));
+				Bag data = Database.getBag(ItemFactory.getBagUUID(selectedBag));
 				content = data.getContent();
 			}
 		}
@@ -817,34 +814,7 @@ public class AdminGUI implements Listener {
 		PDC.setString(deleteItem, "bag-action", "delete");
 		buttons.add(deleteItem);
 
-		/*
-		buttons.add(new ItemStack(Material.AIR));
-
-		//Info
-		String infoTexture = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjcwNWZkOTRhMGM0MzE5MjdmYjRlNjM5YjBmY2ZiNDk3MTdlNDEyMjg1YTAyYjQzOWUwMTEyZGEyMmIyZTJlYyJ9fX0=";
-		ItemStack infoItem = HeadCreator.itemFromBase64(infoTexture);
-		ItemMeta infoMeta = infoItem.getItemMeta();
-		infoMeta.setDisplayName(Lang.Get("main-info"));
-		List<String> I_lore = new ArrayList<String>();
-		for(String line : Lang.lang.getStringList("main-info-lore")) {
-			I_lore.add(Lang.Parse(line, targetPlayer));
-		}
-		infoMeta.setLore(I_lore);
-		infoItem.setItemMeta(infoMeta);
-		buttons.add(infoItem);
-		 */
-
 		return buttons;
-	}
-
-	/**
-	 * Applies a temporary custom max stack size to an item.
-	 *
-	 * @param item item to modify
-	 * @param amount max stack size to apply
-	 */
-	public static void modifyMaxStack(ItemStack item, int amount) {
-		ItemUtils.SetMaxStackSize(item, amount);
 	}
 
 	ArrayList<ItemStack> prepareTemplates() {
@@ -852,7 +822,7 @@ public class AdminGUI implements Listener {
 
 		//Bound
 		for(int i = 1; i <= 6; i++) {
-			ItemStack bagItem = BagItemFactory.createBagItem(true, i*9, player);
+			ItemStack bagItem = ItemFactory.createBagItem(true, i*9, player);
 			templates.add(bagItem);
 		}
 
@@ -863,7 +833,7 @@ public class AdminGUI implements Listener {
 
 		//Ownerless
 		for(int i = 1; i <= 6; i++) {
-			ItemStack bagItem = BagItemFactory.createBagItem(false, i*9, player);
+			ItemStack bagItem = ItemFactory.createBagItem(false, i*9, player);
 			templates.add(bagItem);
 		}
 
@@ -1022,16 +992,16 @@ public class AdminGUI implements Listener {
 			PDC.setString(bagItem, "uuid", data.getUuid());
 			// No need to set more, will be added automatically by HavenBags.UpdateBagItem(), which runs HavenBags.UpdateNBT();
 
-			modifyMaxStack(bagItem, 1);
+			ItemFactory.modifyMaxStack(bagItem, 1);
 
 			if(!Utils.IsStringNullOrEmpty(data.getItemmodel())) {
 				ItemUtils.SetItemModel(bagItem, data.getItemmodel());
 			}
 
 			try {
-				HavenBags.updateBagItem(bagItem, targetPlayer);
+				ItemFactory.updateBagItem(bagItem, targetPlayer);
 			}catch(Exception e) {
-				HavenBags.updateBagItem(bagItem, null);
+				ItemFactory.updateBagItem(bagItem, null);
 			}
 
 			bags.add(bagItem);

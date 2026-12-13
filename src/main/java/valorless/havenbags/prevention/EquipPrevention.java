@@ -10,8 +10,8 @@ import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.PlayerInventory;
 
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.logging.Log;
 
 /**
@@ -45,7 +45,7 @@ public class EquipPrevention implements Listener {
 
         // Handle regular clicks
         if (event.getSlot() == 39) {
-            if (event.getCursor() != null && HavenBags.isBag(event.getCursor())) {
+            if (event.getCursor() != null && ItemFactory.isBag(event.getCursor())) {
                 Log.debug("[EquipPrevention] Head!");
                 event.setCancelled(true);
             }
@@ -53,7 +53,7 @@ public class EquipPrevention implements Listener {
         // Handle shift-clicks
         else if (event.getClick() == ClickType.SHIFT_LEFT || event.getClick() == ClickType.SHIFT_RIGHT) {
             Log.debug("[EquipPrevention] Shift Click!");
-            if (event.getCurrentItem() != null && HavenBags.isBag(event.getCurrentItem())) {
+            if (event.getCurrentItem() != null && ItemFactory.isBag(event.getCurrentItem())) {
                 Log.debug("[EquipPrevention] Bag!");
                 Inventory clickedInventory = event.getClickedInventory();
                 Inventory topInventory = event.getView().getTopInventory();

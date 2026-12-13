@@ -9,10 +9,10 @@ import org.bukkit.event.entity.ItemDespawnEvent;
 import org.bukkit.inventory.ItemStack;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.enums.BagState;
 import valorless.havenbags.features.BagHealth;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
 
@@ -40,7 +40,7 @@ public class BagDamagePrevention implements Listener{
 			if(e.getEntity() instanceof Item dropped){
 				ItemStack item = dropped.getItemStack();
 				if(Main.config.getBool("protect-bags.enabled")) {
-					if(HavenBags.isBag(item)) {
+					if(ItemFactory.isBag(item)) {
 						boolean safe = true;
 						boolean protect = false;
 
@@ -85,7 +85,7 @@ public class BagDamagePrevention implements Listener{
 					// Bags that are not protected will be deleted immediately on drop/despawn if hardcore bags is enabled, regardless of their health.
 					// This is to prevent players from dropping unprotected bags and leaving them to despawn, which would allow them to bypass the protection settings.
 					if(Main.config.getBool("hardcore-bags.enabled")) {
-						String bagID = HavenBags.getBagUUID(item);
+						String bagID = ItemFactory.getBagUUID(item);
 						if(Main.config.getBool("hardcore-bags.unbound") && BagState.getState(item) == BagState.NEW &&
 								PDC.getBoolean(item, "binding") == true) {
 							if(PDC.getString(item, "owner").equalsIgnoreCase("null")) {
@@ -131,7 +131,7 @@ public class BagDamagePrevention implements Listener{
 			if(Main.config.getBool("protect-bags.enabled")) {
 			Item dropped = e.getEntity();
 			ItemStack item = dropped.getItemStack();
-				if(HavenBags.isBag(item)) {
+				if(ItemFactory.isBag(item)) {
 					boolean safe = true;
 					boolean protect = false;
 
@@ -177,7 +177,7 @@ public class BagDamagePrevention implements Listener{
 				// Bags that are not protected will be deleted immediately on drop/despawn if hardcore bags is enabled, regardless of their health.
 				// This is to prevent players from dropping unprotected bags and leaving them to despawn, which would allow them to bypass the protection settings.
 				if(Main.config.getBool("hardcore-bags.enabled")) {
-					String bagID = HavenBags.getBagUUID(item);
+					String bagID = ItemFactory.getBagUUID(item);
 					if(Main.config.getBool("hardcore-bags.unbound") && BagState.getState(item) == BagState.NEW &&
 							PDC.getBoolean(item, "binding") == true) {
 						if(PDC.getString(item, "owner").equalsIgnoreCase("null")) {

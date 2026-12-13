@@ -3,7 +3,6 @@ package valorless.havenbags.features;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -15,9 +14,9 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.enums.BagState;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.Base64Validator;
 import valorless.havenbags.utils.HeadCreator;
@@ -61,7 +60,7 @@ public class BagSkin implements Listener{
 		ItemStack skin = null;
 		try {
 			for (ItemStack item : new ArrayList<>(List.of(event.getInventory().getItem(0), event.getInventory().getItem(1)))) {
-				if(HavenBags.isBag(item)) bag = item;
+				if(ItemFactory.isBag(item)) bag = item;
 				if(PDC.has(item, "token-skin")) skin = item;
 			}
 		}
@@ -72,7 +71,7 @@ public class BagSkin implements Listener{
 		//Log.Debug(Main.plugin, bag.toString());
 		//Log.Debug(Main.plugin, skin.toString());
 		
-		if(!HavenBags.isBag(bag)) return;
+		if(!ItemFactory.isBag(bag)) return;
 		Log.debug("[BagSkin] Was bag.");
 		if(PDC.has(bag, "skin")) {
 			if(PDC.getBoolean(bag, "skin") == false) {
@@ -114,7 +113,7 @@ public class BagSkin implements Listener{
 		if(clicked == null || skin == null) return;
 		if(!PDC.has(skin, "token-skin")) return; // If the item in slot 2 isnt a skin token, return.
 		Log.debug("[BagSkin] is bag?");
-		if(HavenBags.isBag(clicked)) {
+		if(ItemFactory.isBag(clicked)) {
 			ItemMeta meta = clicked.getItemMeta();
 			String value = PDC.getString(skin, "token-skin");
 			try {
@@ -131,7 +130,7 @@ public class BagSkin implements Listener{
 					if(BagState.getState(clicked) == BagState.NEW) {
 						HeadCreator.setTextureValue(clicked, texture);
 					}else {
-						Database.getBag(HavenBags.getBagUUID(clicked)).setTexture(texture);
+						Database.getBag(ItemFactory.getBagUUID(clicked)).setTexture(texture);
 					}
 				}else {
 					Log.debug("[BagSkin] Texture Skin.");
@@ -139,7 +138,7 @@ public class BagSkin implements Listener{
 						if(BagState.getState(clicked) == BagState.NEW) {
 							HeadCreator.setTextureValue(clicked, value);
 						}else {
-							Database.getBag(HavenBags.getBagUUID(clicked)).setTexture(value);
+							Database.getBag(ItemFactory.getBagUUID(clicked)).setTexture(value);
 						}
 					}else {
 						Log.debug("[BagSkin] Invalid Skin.");
@@ -147,7 +146,7 @@ public class BagSkin implements Listener{
 					}
 				}
 				Log.debug("[BagSkin] Texture Skin.");
-				Database.getBag(HavenBags.getBagUUID(clicked)).setTexture(value);
+				Database.getBag(ItemFactory.getBagUUID(clicked)).setTexture(value);
 			}
 			Log.debug("[BagSkin] Applied skin!");
 		}

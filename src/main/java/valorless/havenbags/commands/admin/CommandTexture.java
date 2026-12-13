@@ -4,10 +4,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.commands.HBCommand;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.utils.HeadCreator;
 import valorless.valorlessutils.utils.Utils;
 
@@ -29,12 +29,12 @@ public class CommandTexture {
 		Player player = (Player)command.sender;
 		if(command.args.length >= 2) {
 			ItemStack item = player.getInventory().getItemInMainHand();
-			if(HavenBags.isBag(item)) {
-				if(HavenBags.isOwner(item, player) || player.hasPermission("havenbags.bypass")) {
+			if(ItemFactory.isBag(item)) {
+				if(ItemFactory.isOwner(item, player) || player.hasPermission("havenbags.bypass")) {
 					if(command.args[1].chars().count() > 30) {
 						
 						try {
-							Database.getBag(HavenBags.getBagUUID(item)).setTexture(command.args[1]);
+							Database.getBag(ItemFactory.getBagUUID(item)).setTexture(command.args[1]);
 						}catch(Exception e) {} // No data found, just change the texture of the item only.
 						HeadCreator.setTextureValue(item, command.args[1]);
 					}else {
@@ -44,7 +44,7 @@ public class CommandTexture {
 				        	return true;
 				        }
 						try {
-							Database.getBag(HavenBags.getBagUUID(item)).setTexture(texture);
+							Database.getBag(ItemFactory.getBagUUID(item)).setTexture(texture);
 						}catch(Exception e) {} // No data found, just change the texture of the item only.
 						HeadCreator.setTextureValue(item, texture);
 					}

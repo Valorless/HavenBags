@@ -5,9 +5,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.commands.HBCommand;
+import valorless.havenbags.items.ItemFactory;
 
 /**
  * Admin command for setting custom model data values on bags.
@@ -27,8 +27,8 @@ public class CommandModelData {
 		Player player = (Player)command.sender;
 		if(command.args.length >= 2) {
 			ItemStack item = player.getInventory().getItemInMainHand();
-			if(HavenBags.isBag(item)) {
-				if(HavenBags.isOwner(item, player) || player.hasPermission("havenbags.bypass")) {
+			if(ItemFactory.isBag(item)) {
+				if(ItemFactory.isOwner(item, player) || player.hasPermission("havenbags.bypass")) {
 					if(command.args.length >= 3) {
 						try {
 							Material mat = Material.valueOf(command.args[2].toUpperCase());

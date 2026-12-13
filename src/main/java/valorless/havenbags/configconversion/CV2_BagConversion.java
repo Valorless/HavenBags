@@ -7,7 +7,7 @@ import valorless.havenbags.Main;
 import valorless.havenbags.annotations.DoNotCall;
 import valorless.havenbags.annotations.NotNull;
 import valorless.havenbags.logging.Log;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.uuid.UUIDFetcher;
 
 /**

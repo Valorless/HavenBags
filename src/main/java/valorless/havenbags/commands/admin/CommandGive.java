@@ -8,13 +8,12 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.datamodels.Placeholder;
 import valorless.havenbags.features.CustomBags;
-import valorless.havenbags.items.BagItemFactory;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.logging.Log;
 
 /**
@@ -63,9 +62,9 @@ public class CommandGive {
         if(command.args[2].equalsIgnoreCase("ownerless")) {
             if (command.args.length > 3){
                 size = Integer.parseInt(command.args[3]);
-                int slots = HavenBags.findClosestNine(size);
+                int slots = ItemFactory.findClosestNine(size);
 
-                bagItem = BagItemFactory.createBagItem(false, slots, receiver);
+                bagItem = ItemFactory.createBagItem(false, slots, receiver);
                 receiver.getInventory().addItem(bagItem);
                 placeholders.add(new Placeholder("%name%", Lang.get("bag-ownerless-unused")));
                 receiver.sendMessage(Lang.get("prefix") + Lang.parse(Lang.get("bag-given"), placeholders));
@@ -78,9 +77,9 @@ public class CommandGive {
             try{
                 //size = Utils.Clamp(Integer.parseInt(command.args[2]), 1, 6);
                 size = Integer.parseInt(command.args[2]);
-                int slots = HavenBags.findClosestNine(size);
+                int slots = ItemFactory.findClosestNine(size);
 
-                bagItem = BagItemFactory.createBagItem(true, slots, receiver);
+                bagItem = ItemFactory.createBagItem(true, slots, receiver);
 
                 receiver.getInventory().addItem(bagItem);
                 placeholders.add(new Placeholder("%name%", Lang.get("bag-unbound-name")));

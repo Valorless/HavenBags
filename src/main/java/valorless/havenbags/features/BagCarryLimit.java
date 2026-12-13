@@ -14,6 +14,7 @@ import org.bukkit.permissions.PermissionAttachmentInfo;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
 
@@ -42,10 +43,10 @@ public class BagCarryLimit implements Listener {
 		// Prevent hot-swapping bags.
 		if (e.getHotbarButton() != -1) {
             ItemStack swapItem = e.getWhoClicked().getInventory().getItem(e.getHotbarButton());
-            if (swapItem != null && HavenBags.isBag(swapItem)) e.setCancelled(true);
+            if (swapItem != null && ItemFactory.isBag(swapItem)) e.setCancelled(true);
         }
 		
-		boolean holdingBag = HavenBags.isBag(e.getCursor());
+		boolean holdingBag = ItemFactory.isBag(e.getCursor());
 		int limit = getBagCarryLimit(player);
 		//Log.Error(Main.plugin, limit + "");
 		if(limit == 0) return;
@@ -73,7 +74,7 @@ public class BagCarryLimit implements Listener {
 	@EventHandler
     public void onEntityPickupItem(EntityPickupItemEvent e) {
 		if(e.getEntityType() != EntityType.PLAYER) return;
-		if(!HavenBags.isBag(e.getItem().getItemStack())) return;
+		if(!ItemFactory.isBag(e.getItem().getItemStack())) return;
 		Player player = (Player)e.getEntity();
 		int limit = getBagCarryLimit(player);
 		if(limit == 0) return;
@@ -100,7 +101,7 @@ public class BagCarryLimit implements Listener {
 		if(limit == 0) return;
 		if(HavenBags.getBagsInInventoryCarryLimit(player) > limit) {
 			for(ItemStack item : player.getInventory().getContents()) {
-				if(HavenBags.isBag(item)) {
+				if(ItemFactory.isBag(item)) {
 					if(PDC.has(item, "climit") && PDC.getBoolean(item, "climit")) {
 						continue;
 					}

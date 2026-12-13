@@ -8,7 +8,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 import valorless.havenbags.Main;
 import valorless.havenbags.features.CustomBags;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.havenbags.logging.Log;
 
 import java.util.ArrayList;

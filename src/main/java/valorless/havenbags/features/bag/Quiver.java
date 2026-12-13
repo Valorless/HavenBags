@@ -17,6 +17,7 @@ import valorless.havenbags.Database;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.logging.Log;
 import valorless.havenbags.Database.BagSimple;
 
@@ -81,8 +82,8 @@ public class Quiver implements Listener {
     	}
     	
     	if(offhand.getType() != Material.AIR) {
-    		if(HavenBags.isBag(offhand) && !hasProjectile(player)) {
-				BagSimple quiver = new BagSimple(offhand, Database.getBag(HavenBags.getBagUUID(offhand)).getContent());
+    		if(ItemFactory.isBag(offhand) && !hasProjectile(player)) {
+				BagSimple quiver = new BagSimple(offhand, Database.getBag(ItemFactory.getBagUUID(offhand)).getContent());
 				if(quiver != null) {
 					if(hasFreeSpace(player)) {
 						//Log.Info(Main.plugin, "Free space");
@@ -123,7 +124,7 @@ public class Quiver implements Listener {
     			int amount = item.getAmount() -1;
     			item.setAmount(amount);
     			Database.updateBag(bag.item, bag.content);
-    			HavenBags.updateBagLore(bag.item, player);
+    			ItemFactory.updateBagLore(bag.item, player);
     			return true;
     		}
     	}
@@ -154,7 +155,7 @@ public class Quiver implements Listener {
     				int amount = item.getAmount() -1;
     				item.setAmount(amount);
         			Database.updateBag(bag.item, bag.content);
-        			HavenBags.updateBagLore(bag.item, player);
+        			ItemFactory.updateBagLore(bag.item, player);
     				return true;
     			}
     		}
@@ -219,7 +220,7 @@ public class Quiver implements Listener {
     				int amount = item.getAmount() -1;
     				item.setAmount(amount);
     				Database.updateBag(bag.item, bag.content);
-    				HavenBags.updateBagLore(bag.item, player);
+    				ItemFactory.updateBagLore(bag.item, player);
     				//Log.Info(Main.plugin, item.toString());
 
     				clone.setAmount(1);

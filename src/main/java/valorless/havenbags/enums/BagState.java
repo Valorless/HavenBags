@@ -3,7 +3,7 @@ package valorless.havenbags.enums;
 import org.bukkit.inventory.ItemStack;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
+import valorless.havenbags.items.ItemFactory;
 
 /**
  * Represents the persisted state of a bag item.
@@ -24,8 +24,8 @@ public enum BagState {
 	 */
 	public static BagState getState(ItemStack item) {
 		if(item == null) return NULL;
-		if(HavenBags.isBag(item)) {
-			if(!Database.bagExists(HavenBags.getBagUUID(item))) {
+		if(ItemFactory.isBag(item)) {
+			if(!Database.bagExists(ItemFactory.getBagUUID(item))) {
 				return NEW;
 			}else {
 				return USED;

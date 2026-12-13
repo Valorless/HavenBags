@@ -18,7 +18,7 @@ import org.bukkit.profile.PlayerProfile;
 import valorless.havenbags.Database;
 import valorless.havenbags.Main;
 import valorless.havenbags.logging.Log;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.json.JsonUtils;
 
 /**
@@ -83,9 +83,9 @@ public class SkinCache implements Listener {
 						e.printStackTrace();
 					}
 
-					config = new Config(Main.plugin, "/cache/skins.yml");
+					config = new Config("/cache/skins.yml");
 				} else {
-					config = new Config(Main.plugin, "/cache/skins.yml");
+					config = new Config("/cache/skins.yml");
 				}
 
 				config.set("skins", JsonUtils.toJson(cache));
@@ -123,9 +123,9 @@ public class SkinCache implements Listener {
 				e.printStackTrace();
 			}
 		
-			config = new Config(Main.plugin, "/cache/skins.yml");
+			config = new Config("/cache/skins.yml");
 		} else {
-			config = new Config(Main.plugin, "/cache/skins.yml");
+			config = new Config("/cache/skins.yml");
 			cache = JsonUtils.fromJson(config.getString("skins"));
 			if(cache == null) cache = new HashMap<String, PlayerProfile>();
 		}

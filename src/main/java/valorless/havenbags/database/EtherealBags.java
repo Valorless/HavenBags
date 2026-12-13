@@ -20,7 +20,7 @@ import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.EtherealBagSettings;
 import valorless.havenbags.gui.EtherealGUI;
 import valorless.havenbags.logging.Log;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.json.JsonUtils;
 
 /**
@@ -171,9 +171,9 @@ public class EtherealBags {
 				e.printStackTrace();
 			}
 		
-			config = new Config(Main.plugin, "/bags/etherealbags.yml");
+			config = new Config("/bags/etherealbags.yml");
 		} else {
-			config = new Config(Main.plugin, "/bags/etherealbags.yml");
+			config = new Config("/bags/etherealbags.yml");
 			bags = JsonUtils.fromJson(config.getString("bags"));
 			if(bags == null) bags = new HashMap<>();
 			bagData = JsonUtils.fromJson(config.getString("data"));
@@ -216,9 +216,9 @@ public class EtherealBags {
 						e.printStackTrace();
 					}
 
-					config = new Config(Main.plugin, "/bags/etherealbags.yml");
+					config = new Config("/bags/etherealbags.yml");
 				} else {
-					config = new Config(Main.plugin, "/bags/etherealbags.yml");
+					config = new Config("/bags/etherealbags.yml");
 				}
 
 				config.set("bags", JsonUtils.toJson(bags));

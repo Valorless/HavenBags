@@ -10,11 +10,11 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.Placeholder;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.valorlessutils.uuid.UUIDFetcher;
 
@@ -37,9 +37,9 @@ public class CommandRename {
     	placeholders.add(new Placeholder("%bag-content-title%", null));
 		ItemStack hand = Bukkit.getPlayer(command.sender.getName()).getInventory().getItemInMainHand();
 		Bag data = null;
-    	if(HavenBags.isBag(hand)){
-    		if(Database.bagExists(HavenBags.getBagUUID(hand))) {
-    			data = Database.getBag(HavenBags.getBagUUID(hand));
+    	if(ItemFactory.isBag(hand)){
+    		if(Database.bagExists(ItemFactory.getBagUUID(hand))) {
+    			data = Database.getBag(ItemFactory.getBagUUID(hand));
     		}
     	}
     		

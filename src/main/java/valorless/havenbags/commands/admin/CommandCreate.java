@@ -8,12 +8,11 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.datamodels.Placeholder;
-import valorless.havenbags.items.BagItemFactory;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
 
@@ -43,8 +42,8 @@ public class CommandCreate {
 					//int size = Utils.Clamp(Integer.parseInt(command.args[2]), 1, 6);
 					int size = Integer.parseInt(command.args[2]);
 					//int slots = HavenBags.findClosestNine(size);
-					bagItem = BagItemFactory.createBagItem(false, size, (Player)command.sender);
-					if(!HavenBags.isPowerOfNine(size)) {
+					bagItem = ItemFactory.createBagItem(false, size, (Player)command.sender);
+					if(!ItemFactory.isPowerOfNine(size)) {
 						PDC.setBoolean(bagItem, "upgrade", false);
 					}
 					Bukkit.getPlayer(command.sender.getName()).getInventory().addItem(bagItem);
@@ -60,8 +59,8 @@ public class CommandCreate {
 					int size = Integer.parseInt(command.args[1]);
 					//int slots = HavenBags.findClosestNine(size);
 
-					bagItem = BagItemFactory.createBagItem(true, size, (Player)command.sender);
-					if(!HavenBags.isPowerOfNine(size)) {
+					bagItem = ItemFactory.createBagItem(true, size, (Player)command.sender);
+					if(!ItemFactory.isPowerOfNine(size)) {
 						PDC.setBoolean(bagItem, "upgrade", false);
 					}
 					

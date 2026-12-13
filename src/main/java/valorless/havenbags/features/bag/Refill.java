@@ -12,6 +12,7 @@ import valorless.havenbags.Database;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Bag;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.logging.Log;
 import valorless.havenbags.Database.BagSimple;
 
@@ -46,7 +47,7 @@ public class Refill implements Listener {
 	    	if(bags.isEmpty()) return;
 	    	Log.debug("[Refill] Bags! " + bags.size());
 	    	for(BagSimple bag : bags) {
-	    		Bag data = Database.getBag(HavenBags.getBagUUID(bag.item));
+	    		Bag data = Database.getBag(ItemFactory.getBagUUID(bag.item));
 	    		if(!data.hasRefill()) continue;
 				ItemStack block = refill(item, bag, player);
 		        Log.debug("[Refill] block?");
@@ -76,7 +77,7 @@ public class Refill implements Listener {
     			ItemStack clone = item.clone();
 				item.setAmount(0);
 				Database.updateBag(bag.item, bag.content);
-				HavenBags.updateBagLore(bag.item, player);
+				ItemFactory.updateBagLore(bag.item, player);
 
 				return clone;
     		}

@@ -23,7 +23,7 @@ import valorless.havenbags.Database;
 import valorless.havenbags.Main;
 import valorless.havenbags.annotations.DoNotCall;
 import valorless.havenbags.logging.Log;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.json.JsonUtils;
 
 /**
@@ -107,7 +107,7 @@ public class CV4_DataConversion {
     	    				//e.printStackTrace();
     	    			}finally {
     	    				try {
-    	    					Config bagData = new Config(Main.plugin, String.format("/bags/%s/%s.yml", owner, bag));
+    	    					Config bagData = new Config(String.format("/bags/%s/%s.yml", owner, bag));
     	    					bagData.set("uuid", bag);
     	    					bagData.set("owner", owner);
     	    					bagData.set("creator", "null");

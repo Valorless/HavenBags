@@ -16,9 +16,7 @@ import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.Message;
 import valorless.havenbags.enums.BagState;
-import valorless.havenbags.features.BagWeight;
-import valorless.havenbags.persistentdatacontainer.PDC;
-import valorless.havenbags.HavenBags;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.Lang;
 import valorless.havenbags.utils.TextFeatures;
 import valorless.valorlessutils.utils.Utils;
@@ -42,8 +40,8 @@ public class CommandInfo {
 			ItemStack hand = sender.getInventory().getItemInMainHand();
 			ItemMeta meta = sender.getInventory().getItemInMainHand().getItemMeta();
 
-			if(HavenBags.isBag(hand) && BagState.getState(hand) == BagState.USED) {
-				Bag data = Database.getBag(HavenBags.getBagUUID(hand));
+			if(ItemFactory.isBag(hand) && BagState.getState(hand) == BagState.USED) {
+				Bag data = Database.getBag(ItemFactory.getBagUUID(hand));
 
 				String uuid = data.getUuid();
 				String owner = data.getOwner();

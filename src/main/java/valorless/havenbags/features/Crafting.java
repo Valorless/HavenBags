@@ -20,7 +20,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.permissions.Permission;
 
 import valorless.havenbags.logging.Log;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Placeholder;
@@ -35,7 +35,7 @@ import valorless.valorlessutils.utils.Utils;
 public class Crafting implements Listener {
 
 	/** Recipe configuration source. */
-	public static Config config = new Config(Main.plugin, "recipes.yml");
+	public static Config config;
 	/** Registered recipe keys managed by this feature. */
 	public static List<NamespacedKey> Recipes = new ArrayList<>();
 

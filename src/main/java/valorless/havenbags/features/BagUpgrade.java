@@ -15,9 +15,9 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.enums.BagState;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
 import valorless.valorlessutils.Server;
@@ -65,7 +65,7 @@ public class BagUpgrade implements Listener{
 			Log.debug("[BagUpgrade] Checking items.");
 			int i = 0;
 			for (ItemStack item : new ArrayList<>(List.of(event.getInventory().getItem(0), event.getInventory().getItem(1)))) {
-				if(HavenBags.isBag(item)) {
+				if(ItemFactory.isBag(item)) {
 					Log.debug("[BagUpgrade] Bag in slot " + i + ".");
 					bag = item;
 				}
@@ -97,7 +97,7 @@ public class BagUpgrade implements Listener{
 		Log.debug("[BagUpgrade] Is player allowed to open the new size?");
 		if(!event.getView().getPlayer().hasPermission(String.format("havenbags.open.%s", size+9))) return;
 		Log.debug("[BagUpgrade] Is player the owner of the bag, or has bypass?");
-		if(!HavenBags.isOwner(bag, (Player)event.getView().getPlayer())) return;
+		if(!ItemFactory.isOwner(bag, (Player)event.getView().getPlayer())) return;
 
 		String[] split = Main.config.getString(String.format("upgrades.from-%s-to-%s", size, size+9)).split(":");
 		int cmd = 0;
@@ -147,7 +147,7 @@ public class BagUpgrade implements Listener{
 		ItemStack upgrade = null;
 		try {
 			for (ItemStack item : new ArrayList<>(List.of(event.getInventory().getItem(0), event.getInventory().getItem(1)))) {
-				if(HavenBags.isBag(item)) bag = item;
+				if(ItemFactory.isBag(item)) bag = item;
 				else upgrade = item;
 			}
 		}
@@ -155,7 +155,7 @@ public class BagUpgrade implements Listener{
 		if(clicked == null || upgrade == null || bag == null) return;
 		if(PDC.has(upgrade, "token-skin")) return; // If the item in slot 2 is a skin token, return.
 		Log.debug("[BagUpgrade] is bag?");
-		if(HavenBags.isBag(clicked)) {
+		if(ItemFactory.isBag(clicked)) {
 			Log.debug("[BagUpgrade] was bag");
 			int size = PDC.getInteger(bag, "size");
 
@@ -194,25 +194,25 @@ public class BagUpgrade implements Listener{
 			}
 			
 			String owner = PDC.getString(clicked, "owner");
-			Database.getBag(HavenBags.getBagUUID(clicked)).setSize(PDC.getInteger(clicked, "size"));
+			Database.getBag(ItemFactory.getBagUUID(clicked)).setSize(PDC.getInteger(clicked, "size"));
 			//BagData.GetBag(HavenBags.GetBagUUID(clicked), clicked).getData().Set("size", PDC.GetInt(clicked, "bag-size"));
 			Log.debug("[BagUpgrade] Size set to " + PDC.getInteger(clicked, "size"));
 
 			if(Main.weight.getBool("weight-per-size")) {
-				Database.getBag(HavenBags.getBagUUID(clicked)).setWeightMax(Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
+				Database.getBag(ItemFactory.getBagUUID(clicked)).setWeightMax(Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
 				//Database.setWeightMax(HavenBags.getBagUUID(clicked), Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
 				Log.debug("[BagUpgrade] Weight Limit set to " + Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
 			}
 			if(clicked.getType() == Material.PLAYER_HEAD) {
 				if(Main.config.getBool("bag-textures.enabled") && !Main.config.getBool("upgrades.keep-texture")) {
 					if(!owner.equalsIgnoreCase("ownerless")) {
-						Database.getBag(HavenBags.getBagUUID(clicked)).setTexture(Main.config.getString(String.format("bag-textures.size-%s", PDC.getInteger(clicked, "size"))));
+						Database.getBag(ItemFactory.getBagUUID(clicked)).setTexture(Main.config.getString(String.format("bag-textures.size-%s", PDC.getInteger(clicked, "size"))));
 					}else {
-						Database.getBag(HavenBags.getBagUUID(clicked)).setTexture(Main.config.getString(String.format("bag-textures.size-ownerless-%s", PDC.getInteger(clicked, "size"))));
+						Database.getBag(ItemFactory.getBagUUID(clicked)).setTexture(Main.config.getString(String.format("bag-textures.size-ownerless-%s", PDC.getInteger(clicked, "size"))));
 					}
 				}
 			}
-			HavenBags.updateBagLore(clicked, null);
+			ItemFactory.updateBagLore(clicked, null);
 		}
 		
 	}
@@ -256,7 +256,7 @@ public class BagUpgrade implements Listener{
 			if(Main.weight.getBool("weight-per-size")) {
 				PDC.setDouble(item, "weight-limit", Main.weight.getDouble(String.format("weight-size-%s", to)));
 			}
-			HavenBags.updateBagLore(item, null, true);
+			ItemFactory.updateBagLore(item, null, true);
 			if(Main.config.getBool("bag-textures.enabled") && !Main.config.getBool("upgrades.keep-texture")) {
 				if(owner.equalsIgnoreCase("ownerless")) {
 					//BagData.GetBag(HavenBags.GetBagUUID(bag), bag).setTexture(Main.config.GetString(String.format("bag-textures.size-%s", to)));

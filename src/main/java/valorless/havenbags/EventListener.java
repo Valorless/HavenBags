@@ -20,6 +20,7 @@ import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.enums.BagState;
 import valorless.havenbags.gui.FeaturesGUI;
 import valorless.havenbags.gui.UpgradeGUI;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.utils.NoteBlockUtils;
 import valorless.havenbags.logging.Log;
 
@@ -55,7 +56,7 @@ public class EventListener implements Listener {
 		Player player = event.getPlayer();
 		if(HavenBags.inventoryContainsBag(player)) {
 			for(Database.BagSimple bag : HavenBags.getBagsDataInInventory(player)) {
-				HavenBags.updateBagLore(bag.item, player);
+				ItemFactory.updateBagLore(bag.item, player);
 			}
 		}
 
@@ -111,7 +112,7 @@ public class EventListener implements Listener {
 		if(event.getClick() == reqClick) {
 			Player player = (Player) event.getWhoClicked();
 			ItemStack clickedItem = event.getCurrentItem();
-			if (HavenBags.isBag(clickedItem) && BagState.getState(clickedItem) == BagState.USED) {
+			if (ItemFactory.isBag(clickedItem) && BagState.getState(clickedItem) == BagState.USED) {
 				event.setCancelled(true);
 				if(!player.hasPermission("havenbags.use")) {
 					player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("bag-cannot-use"), null));
@@ -122,9 +123,9 @@ public class EventListener implements Listener {
 					FeaturesGUI.OpenGUIs.get(player).close();
 					player.closeInventory();
 					Bukkit.getScheduler().runTaskLater(Main.plugin, () -> {
-						Bag data = HavenBagsAPI.getBag(HavenBags.getBagUUID(clickedItem));
+						Bag data = HavenBagsAPI.getBag(ItemFactory.getBagUUID(clickedItem));
 
-						if(!HavenBags.isOwner(clickedItem, player) && !data.isPlayerTrusted(player.getName())) {
+						if(!ItemFactory.isOwner(clickedItem, player) && !data.isPlayerTrusted(player.getName())) {
 							player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("bag-cannot-use"), player));
 							return;
 						}
@@ -134,9 +135,9 @@ public class EventListener implements Listener {
 					return;
 				}
 
-				Bag data = HavenBagsAPI.getBag(HavenBags.getBagUUID(clickedItem));
+				Bag data = HavenBagsAPI.getBag(ItemFactory.getBagUUID(clickedItem));
 
-				if(!HavenBags.isOwner(clickedItem, player) && !data.isPlayerTrusted(player.getName())) {
+				if(!ItemFactory.isOwner(clickedItem, player) && !data.isPlayerTrusted(player.getName())) {
 					player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("bag-cannot-use"), player));
 					return;
 				}

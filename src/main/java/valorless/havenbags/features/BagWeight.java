@@ -9,9 +9,9 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.yaml.snakeyaml.Yaml;
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.PluginTags;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.logging.Log;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.valorlessutils.tags.TagType;
@@ -83,6 +83,7 @@ public class BagWeight {
         regular.clear();
         custom.clear();
 
+        // Unable to get root keys using my regular methods, so I chose to use org.yaml.snakeyaml.Yaml directly.
         try {
             InputStream inputStream = new FileInputStream(new File(Main.plugin.getDataFolder(), "weight.yml"));
             Yaml yaml = new Yaml();
@@ -121,6 +122,10 @@ public class BagWeight {
         } catch (Exception e) {
             Log.error("[BagWeight] Error loading weights from weight.yml: " + e.getMessage());
         }
+    }
+
+    public static void reload(){
+        init();
     }
 
     /**
@@ -203,8 +208,8 @@ public class BagWeight {
      * @return stored bag weight, or {@code 0.0} when the item is not a HavenBag
      */
     public static Double getWeight(ItemStack bag) {
-        if(HavenBags.isBag(bag)) {
-            return Database.getBag(HavenBags.getBagUUID(bag)).getWeight();
+        if(ItemFactory.isBag(bag)) {
+            return Database.getBag(ItemFactory.getBagUUID(bag)).getWeight();
         }
         return 0.0;
 
@@ -323,16 +328,16 @@ public class BagWeight {
      * @return {@code true} when a max weight already existed; {@code false} when initialized now or not a bag
      */
     public static boolean hasWeightLimit(ItemStack bag) {
-        if(!HavenBags.isBag(bag)) return false;
-        if(Database.getBag(HavenBags.getBagUUID(bag)).getWeightMax() > 0.0) {
+        if(!ItemFactory.isBag(bag)) return false;
+        if(Database.getBag(ItemFactory.getBagUUID(bag)).getWeightMax() > 0.0) {
             return true;
         }else {
             if(Main.weight.getBool("weight-per-size")) {
                 PDC.setDouble(bag, "weight-limit", Main.weight.getDouble("weight-size-" + PDC.getInteger(bag, "size")));
-                Database.getBag(HavenBags.getBagUUID(bag)).setWeightMax(Main.weight.getDouble("weight-size-" + PDC.getInteger(bag, "size")));
+                Database.getBag(ItemFactory.getBagUUID(bag)).setWeightMax(Main.weight.getDouble("weight-size-" + PDC.getInteger(bag, "size")));
             }else {
                 PDC.setDouble(bag, "weight-limit", Main.weight.getDouble("weight-limit"));
-                Database.getBag(HavenBags.getBagUUID(bag)).setWeightMax(Main.weight.getDouble("weight-limit"));
+                Database.getBag(ItemFactory.getBagUUID(bag)).setWeightMax(Main.weight.getDouble("weight-limit"));
             }
         }
         return false;

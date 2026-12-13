@@ -15,16 +15,16 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.annotations.Nullable;
 import valorless.havenbags.datamodels.Bag;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.items.ItemUtils;
 import valorless.valorlessutils.utils.Utils;
 
@@ -42,7 +42,7 @@ public class CustomBags {
 	 * Loads bag templates from disk and refreshes the in-memory cache.
 	 */
 	public static void init() {
-		file = new Config(Main.plugin, "custom-bags.yml");
+		file = new Config("custom-bags.yml");
 		bags.clear();
 
 		//Log.Info(Main.plugin, List().size() + "");
@@ -149,7 +149,7 @@ public class CustomBags {
 			data.setName(PDC.getString(bagItem, "name"));
 		}
 		
-		HavenBags.updateBagLore(bagItem, player);
+		ItemFactory.updateBagLore(bagItem, player);
 		
 		player.getInventory().addItem(bagItem);
 		
@@ -203,7 +203,7 @@ public class CustomBags {
 			data.setName(PDC.getString(bagItem, "name"));
 		}
 
-		HavenBags.updateBagLore(bagItem, player);
+		ItemFactory.updateBagLore(bagItem, player);
 
 		return bagItem;
 	}

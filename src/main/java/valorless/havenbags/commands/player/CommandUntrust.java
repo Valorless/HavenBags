@@ -7,11 +7,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.datamodels.Placeholder;
+import valorless.havenbags.items.ItemFactory;
 
 /**
  * Handles the untrust command used to revoke player access to a held bag.
@@ -35,11 +35,11 @@ public class CommandUntrust {
 		}
 		if(command.args.length >= 2) {
 			ItemStack item = player.getInventory().getItemInMainHand();
-			if(HavenBags.isBag(item)) {
-				if(HavenBags.isOwner(item, player)) {
+			if(ItemFactory.isBag(item)) {
+				if(ItemFactory.isOwner(item, player)) {
 					try {
-						Database.getBag(HavenBags.getBagUUID(item)).removeTrusted(command.args[1]);
-						HavenBags.updateBagItem(item, player);
+						Database.getBag(ItemFactory.getBagUUID(item)).removeTrusted(command.args[1]);
+						ItemFactory.updateBagItem(item, player);
 						
 						List<Placeholder> ph = new ArrayList<>();
 						ph.add(new Placeholder("%trusted%", command.args[1]));

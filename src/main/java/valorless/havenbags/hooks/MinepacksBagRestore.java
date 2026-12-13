@@ -17,14 +17,14 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Placeholder;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.logging.Log;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.utils.Utils;
 
 /**
@@ -53,7 +53,7 @@ public class MinepacksBagRestore implements Listener{
 		if(!playersRemain) return;
         Player player = event.getPlayer();
         Log.debug("[MinepacksBagRestore] " + player.getName());
-        Config config = new Config(Main.plugin, "minepacks/players.yml");
+        Config config = new Config("minepacks/players.yml");
         ConfigurationSection playersSection = config.getConfigurationSection("players");
         
         if(playersSection == null) {
@@ -226,9 +226,9 @@ public class MinepacksBagRestore implements Listener{
 		bagItem.setItemMeta(bagMeta);
 		
 		try {
-			HavenBags.updateBagItem(bagItem, Bukkit.getOfflinePlayer(UUID.fromString(playeruuid)));
+			ItemFactory.updateBagItem(bagItem, Bukkit.getOfflinePlayer(UUID.fromString(playeruuid)));
 		}catch(Exception e) {
-			HavenBags.updateBagItem(bagItem, null);
+			ItemFactory.updateBagItem(bagItem, null);
 		}
 		
 		return bagItem;

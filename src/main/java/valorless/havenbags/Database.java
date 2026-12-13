@@ -31,6 +31,7 @@ import valorless.havenbags.events.BagDeleteEvent;
 import valorless.havenbags.events.HavenEvents;
 import valorless.havenbags.features.BagWeight;
 import valorless.havenbags.gui.BagGUI;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
 import valorless.havenbags.logging.Log;
@@ -458,7 +459,7 @@ public class Database {
 
 			if(Main.config.getBool("capacity-based-textures.enabled")) {
 				bag.setTexture(HavenBags.capacityTexture(bagItem, content));
-				Main.scheduleSyncDelayedTask(() -> HavenBags.updateBagItem(bagItem, bag.getViewer()), 1L);
+				Main.scheduleSyncDelayedTask(() -> ItemFactory.updateBagItem(bagItem, bag.getViewer()), 1L);
 
 			}
 		}catch(Exception e) {
@@ -857,7 +858,7 @@ public class Database {
 	 */
 	public static boolean isBagOpen(ItemStack bagItem) {
 		if(BagState.getState(bagItem) != BagState.USED) return false;
-		String uuid = HavenBags.getBagUUID(bagItem);
+		String uuid = ItemFactory.getBagUUID(bagItem);
 		if("null".equalsIgnoreCase(uuid)) return false;
 
 		try {

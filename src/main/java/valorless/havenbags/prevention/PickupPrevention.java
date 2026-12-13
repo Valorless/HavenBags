@@ -11,6 +11,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import valorless.havenbags.*;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
 
@@ -38,7 +39,7 @@ public class PickupPrevention implements Listener {
 	public void onPlayerDropItem(PlayerDropItemEvent event) {
 		if(!Main.config.getBool("protect-bags-players")) return;
 		ItemStack item = event.getItemDrop().getItemStack();
-		if(!HavenBags.isBag(item)) return;
+		if(!ItemFactory.isBag(item)) return;
 		String owner = PDC.getString(item, "owner");
 		if(owner.equalsIgnoreCase("ownerless") || owner.equalsIgnoreCase("null")) return;
 		try {
@@ -53,11 +54,11 @@ public class PickupPrevention implements Listener {
 	 */
 	@EventHandler
 	public void onHopperPickup(InventoryMoveItemEvent e) {
-		if(e.getDestination().getType() == InventoryType.HOPPER && HavenBags.isBag(e.getItem())) {
+		if(e.getDestination().getType() == InventoryType.HOPPER && ItemFactory.isBag(e.getItem())) {
 			e.setCancelled(true);
 		}
 
-		if(e.getSource().getType() == InventoryType.HOPPER && HavenBags.isBag(e.getItem())) {
+		if(e.getSource().getType() == InventoryType.HOPPER && ItemFactory.isBag(e.getItem())) {
 			e.setCancelled(true);
 		}
 

@@ -13,13 +13,13 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.Filter;
 import valorless.havenbags.enums.GUIAction;
 import valorless.havenbags.features.bag.AutoPickup;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.GUI;
 import valorless.valorlessutils.Server;
@@ -452,7 +452,7 @@ public class FeaturesGUI implements Listener {
 		}
 		updateGUI();
 
-		HavenBags.updateBagLore(bagItem, player);
+		ItemFactory.updateBagLore(bagItem, player);
 	}
 
 	/**

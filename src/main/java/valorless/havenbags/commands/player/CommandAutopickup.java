@@ -8,12 +8,12 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.datamodels.Placeholder;
 import valorless.havenbags.features.bag.AutoPickup;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
 
@@ -39,15 +39,15 @@ public class CommandAutopickup {
 		}
 		if(command.args.length >= 2) {
 			ItemStack item = player.getInventory().getItemInMainHand();
-			if(HavenBags.isBag(item)) {
-				if(HavenBags.isOwner(item, player)) {
+			if(ItemFactory.isBag(item)) {
+				if(ItemFactory.isOwner(item, player)) {
 					if(command.args[1].equalsIgnoreCase("none")) {
 						//PDC.SetString(item, "bag-filter", null);
-						Database.getBag(HavenBags.getBagUUID(item)).resetAutopickup();
+						Database.getBag(ItemFactory.getBagUUID(item)).resetAutopickup();
 						//Database.setAutoPickup(HavenBags.getBagUUID(item), "null");
 						player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("auto-pickup-command").replace("%value%",
 								"none"), player));
-						HavenBags.updateBagItem(item, player);
+						ItemFactory.updateBagItem(item, player);
 						return true;
 					}
 					boolean c = false;
@@ -86,11 +86,11 @@ public class CommandAutopickup {
 								return true;
 							}
 							//Database.setAutoPickup(HavenBags.getBagUUID(item), filter);
-							Database.getBag(HavenBags.getBagUUID(item)).setAutopickup(filter);
+							Database.getBag(ItemFactory.getBagUUID(item)).setAutopickup(filter);
 							player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("auto-pickup-command").replace("%value%",
 									AutoPickup.getFilterDisplayname(filter)), player));
 							//PDC.SetString(item, "bag-filter", args[1]);
-							HavenBags.updateBagItem(item, player);
+							ItemFactory.updateBagItem(item, player);
 							c = true; // Future Valor: why this? // Future Future Valor: I still have no clue.
 							// 2026 Valor: Yea.. idk.
 							return true;
@@ -107,8 +107,8 @@ public class CommandAutopickup {
 			return true;
 		} else {
 			ItemStack item = player.getInventory().getItemInMainHand();
-			if(HavenBags.isBag(item)) {
-				if(HavenBags.isOwner(item, player)) {
+			if(ItemFactory.isBag(item)) {
+				if(ItemFactory.isOwner(item, player)) {
 					//PDC.SetString(item, "bag-filter", null);
 					if(PDC.getString(item, "uuid").equalsIgnoreCase("null")) {
 						PDC.setString(item, "filter", "null");
@@ -121,11 +121,11 @@ public class CommandAutopickup {
 						item.setItemMeta(meta);
 						return true;
 					}
-					Database.getBag(HavenBags.getBagUUID(item)).resetAutopickup();
+					Database.getBag(ItemFactory.getBagUUID(item)).resetAutopickup();
 					//Database.setAutoPickup(HavenBags.getBagUUID(item), "null");
 					player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("auto-pickup-command").replace("%value%",
 							"none"), player));
-					HavenBags.updateBagItem(item, player);
+					ItemFactory.updateBagItem(item, player);
 					//HavenBags.UpdateBagLore(item, player);
 					return true;
 				}else {

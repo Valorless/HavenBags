@@ -4,7 +4,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.havenbags.logging.Log;
 
 import java.io.IOException;
@@ -68,7 +68,7 @@ public final class ConfigValidation2 {
      */
     public static Config validateAndGetConfig(String conf, List<String> ignoredKeys) {
         JavaPlugin plugin = Main.plugin;
-        Config config = new Config(plugin, conf);
+        Config config = new Config(conf);
         InputStream resource = plugin.getResource(conf);
         if (resource == null) {
             Log.warning("Default " + conf +" not found in JAR – skipping validation.");

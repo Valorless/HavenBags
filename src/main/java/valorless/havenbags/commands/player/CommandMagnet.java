@@ -4,10 +4,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.commands.HBCommand;
 import valorless.havenbags.datamodels.Bag;
+import valorless.havenbags.items.ItemFactory;
 
 /**
  * Handles the player command for toggling bag magnet behavior.
@@ -26,9 +26,9 @@ public class CommandMagnet {
 		
 		Player player = (Player)command.sender;
 		ItemStack item = player.getInventory().getItemInMainHand();
-		if(HavenBags.isBag(item)) {
-			if(HavenBags.isOwner(item, player)) {
-				String uuid = HavenBags.getBagUUID(item);
+		if(ItemFactory.isBag(item)) {
+			if(ItemFactory.isOwner(item, player)) {
+				String uuid = ItemFactory.getBagUUID(item);
 				if(command.args.length >= 2) {
 					if(command.args[1].equalsIgnoreCase("on") || command.args[1].equalsIgnoreCase("off")) {
 						boolean value = false;
@@ -36,14 +36,14 @@ public class CommandMagnet {
 						if(command.args[1].equalsIgnoreCase("off")) value = false;
 						Bag data = Database.getBag(uuid);
 						data.setMagnet(value);
-						HavenBags.updateBagItem(item, player);
+						ItemFactory.updateBagItem(item, player);
 						player.sendMessage(Lang.get("prefix") + Lang.get("magnet-command").replace("%value%", command.args[1]));
 						return true;
 					}
 				}else {
 					Bag data = Database.getBag(uuid);
 					data.setMagnet(false);
-					HavenBags.updateBagItem(item, player);
+					ItemFactory.updateBagItem(item, player);
 					player.sendMessage(Lang.get("prefix") + Lang.get("magnet-command").replace("%value%", "off"));
 					return true;
 

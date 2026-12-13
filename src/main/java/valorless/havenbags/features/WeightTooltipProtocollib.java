@@ -19,10 +19,10 @@ import com.comphenix.protocol.events.PacketContainer;
 import com.comphenix.protocol.events.PacketEvent;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Bag;
+import valorless.havenbags.items.ItemFactory;
 import valorless.valorlessutils.logging.Log;
 
 public class WeightTooltipProtocollib {
@@ -85,7 +85,7 @@ public class WeightTooltipProtocollib {
             }
     	}
     	if(!show) return item;
-    	if(HavenBags.isBag(item)) return item;
+    	if(ItemFactory.isBag(item)) return item;
         //double weight = HavenBags.ItemWeight(item);
         DecimalFormat df = new DecimalFormat("#.00");
         double weight = Double.parseDouble(df.format(BagWeight.itemWeight(item) * item.getAmount()));

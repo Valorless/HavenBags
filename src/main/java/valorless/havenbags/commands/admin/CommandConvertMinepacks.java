@@ -19,7 +19,7 @@ import valorless.havenbags.datamodels.Placeholder;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
 import valorless.havenbags.logging.Log;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.utils.Utils;
 
 /**
@@ -42,7 +42,7 @@ public class CommandConvertMinepacks {
 	 * @since 1.26.0
 	 */
 	public static boolean run(HBCommand command) {
-		Config config = new Config(Main.plugin, "minepacks/players.yml");
+		Config config = new Config("minepacks/players.yml");
 		try {
 			Log.info("Attempting to convert Minepacks data to HavenBags.");
 			command.sender.sendMessage(Lang.get("prefix") +  "Attempting to convert Minepacks data to HavenBags.");

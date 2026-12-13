@@ -9,8 +9,8 @@ import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.inventory.ItemStack;
 
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.logging.Log;
 
 /**
@@ -30,7 +30,7 @@ public class CraftPrevention implements Listener {
 	void onPrepareItemCraft(PrepareItemCraftEvent e) {
 		for(ItemStack item : e.getInventory().getContents()) {
 			if(item.isSimilar(e.getInventory().getResult())) return;
-			if(HavenBags.isBag(item)) {
+			if(ItemFactory.isBag(item)) {
 				Log.debug("[CraftPrevention] Trying to craft with bag.");
 				e.getInventory().setResult(null);
 			}
@@ -46,7 +46,7 @@ public class CraftPrevention implements Listener {
 	public void onCraftItem (CraftItemEvent e) {
 		for(ItemStack item : e.getInventory().getContents()) {
 			if(item.isSimilar(e.getInventory().getResult())) return;
-			if(HavenBags.isBag(item)) {
+			if(ItemFactory.isBag(item)) {
 				Log.debug("[CraftPrevention] Trying to craft with bag.");
 				e.setCancelled(true);
 			}
@@ -60,7 +60,7 @@ public class CraftPrevention implements Listener {
 	 */
 	@EventHandler
 	public void onFurnaceBurn (FurnaceBurnEvent e) {
-		if(HavenBags.isBag(e.getFuel())){
+		if(ItemFactory.isBag(e.getFuel())){
 			e.setCancelled(true);
 		}
 	}
@@ -72,7 +72,7 @@ public class CraftPrevention implements Listener {
 	 */
 	@EventHandler
 	public void onFurnaceSmelt (FurnaceSmeltEvent e) {
-		if(HavenBags.isBag(e.getSource())){
+		if(ItemFactory.isBag(e.getSource())){
 			e.setCancelled(true);
 		}
 	}
@@ -86,7 +86,7 @@ public class CraftPrevention implements Listener {
 	public void onPrepareAnvil (PrepareAnvilEvent e) {
 		if(e.getResult() != null) return;
 		for(ItemStack item : e.getInventory().getContents()) {
-			if(HavenBags.isBag(item)) {
+			if(ItemFactory.isBag(item)) {
 				e.setResult(null);
 			}
 		}

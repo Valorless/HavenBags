@@ -21,7 +21,7 @@ import valorless.havenbags.Main;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
 import valorless.havenbags.logging.Log;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.json.JsonUtils;
 
 /**
@@ -51,7 +51,7 @@ public class Files {
 				e.printStackTrace();
 			}
 		
-		Config file = new Config(Main.plugin, String.format("/bags/%s/%s.yml", owner, uuid));
+		Config file = new Config(String.format("/bags/%s/%s.yml", owner, uuid));
 		
 		if(!file.hasKey("uuid")) file.set("uuid", data.getUuid());
 		if(!file.hasKey("owner")) file.set("owner", data.getOwner());
@@ -89,7 +89,7 @@ public class Files {
 	 */
 	public static Bag loadBag(String owner, String uuid) {
 		Bag data = new Bag(uuid, owner);
-		Config file = new Config(Main.plugin, String.format("/bags/%s/%s.yml", owner, uuid));
+		Config file = new Config(String.format("/bags/%s/%s.yml", owner, uuid));
 		
 		data.setCreator(file.getString("creator"));
 		data.setSize(file.getInt("size"));
@@ -128,7 +128,7 @@ public class Files {
 	 * @param uuid bag UUID string
 	 */
 	public static void deleteFile(String owner, String uuid) {
-		Config file = new Config(Main.plugin, String.format("/bags/%s/%s.yml", owner, uuid));
+		Config file = new Config(String.format("/bags/%s/%s.yml", owner, uuid));
 		file.getFile().deleteFile();
 	}
 

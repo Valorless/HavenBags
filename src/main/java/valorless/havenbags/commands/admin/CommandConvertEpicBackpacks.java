@@ -44,7 +44,7 @@ public class CommandConvertEpicBackpacks {
 	 * @since 1.27.0
 	 */
 	public static boolean run(HBCommand command) {
-		Config config = new Config(Main.plugin, "epicbackpacks/players.yml");
+		Config config = new Config("epicbackpacks/players.yml");
 		try {
 			Log.info("Attempting to convert EpicBackpacks data to HavenBags.");
 			command.sender.sendMessage(Lang.get("prefix") +  "Attempting to convert EpicBackpacks data to HavenBags.");

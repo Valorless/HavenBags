@@ -3,7 +3,7 @@ package valorless.havenbags.configconversion;
 import valorless.havenbags.annotations.DoNotCall;
 import valorless.havenbags.annotations.NotNull;
 import valorless.havenbags.logging.Log;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 
 /**
  * Migrates legacy token configuration keys to the current schema when an

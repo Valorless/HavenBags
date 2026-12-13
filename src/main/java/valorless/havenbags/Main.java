@@ -19,8 +19,7 @@ import valorless.valorlessutils.Metrics;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Standalone;
 import valorless.havenbags.logging.Log;
-import valorless.valorlessutils.config.Config;
-import valorless.valorlessutils.translate.Language;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.utils.Utils;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -87,19 +86,20 @@ public final class Main extends JavaPlugin implements Listener {
 	}
 
 	private void validateConfigs() {
-		config = ConfigValidation2.validateAndGetConfig("config.yml", List.of(
+		config = new Config("config.yml").checkValidity(List.of(
 				"custom-data.9.example",
 				"custom-data.9.example2",
 				"custom-data.18.example"
 		));
-		Lang.lang = ConfigValidation2.validateAndGetConfig("lang.yml");
-		AutoPickup.filter = new Config(this, "filtering.yml"); // no validation
-		weight = ConfigValidation2.validateAndGetConfig("weight.yml", List.of(""));
-		blacklist = ConfigValidation2.validateAndGetConfig("blacklist.yml", List.of(""));
-		plugins = ConfigValidation2.validateAndGetConfig("plugins.yml", List.of(""));
-		textures = new Config(this, "textures.yml"); // no validation
-		effects = new Config(this, "effects.yml"); // no validation
-		insurance = ConfigValidation2.validateAndGetConfig("insurance.yml", List.of(""));
+		Lang.lang = new Config("lang.yml").checkValidity();
+		AutoPickup.filter = new Config("filtering.yml");
+		Crafting.config = new Config("recipes.yml");
+		weight = new Config("weight.yml").checkValidity();
+		blacklist = new Config("blacklist.yml").checkValidity();
+		plugins = new Config("plugins.yml").checkValidity();
+		textures = new Config("textures.yml"); // no validation
+		effects = new Config("effects.yml"); // no validation
+		insurance = new Config("insurance.yml").checkValidity();
 
 		//old validation
 		ConfigValidation.validate();
@@ -174,7 +174,7 @@ public final class Main extends JavaPlugin implements Listener {
 		
 		Log.debug("[Main] " + System.currentTimeMillis() / 1000L);
 		
-		translator = new Translator(Language.getLanguage(config.getString("language")));
+		translator = new Translator();
 		
 		validateSizeTextures();
 		
@@ -238,6 +238,35 @@ public final class Main extends JavaPlugin implements Listener {
 		listeners.forEach(HandlerList::unregisterAll);
 		HandlerList.unregisterAll(plugin);
     }
+
+	public static void onReload(boolean forced) {
+
+		Main.closeBags();
+		Main.config.reload();
+		Lang.lang.reload();
+		Main.blacklist.reload();
+		Main.plugins.reload();
+
+		if(forced) Database.forceReload();
+		else Database.reload();
+
+		Crafting.config.reload();
+		Crafting.removeRecipes();
+		Crafting.PrepareRecipes();
+		AutoPickup.filter.reload();
+		AutoPickup.initiate();
+		Main.weight.reload();
+		BagWeight.init();
+		Encumbering.reload();
+		CustomBags.file.reload();
+		CustomBags.init();
+		Main.textures.reload();
+		CustomData.reload();
+		BagHealth.reload();
+		BagWeight.reload();
+
+		Main.translator = new Translator();
+	}
 	
 	/**
 	 * Best-effort cleanup path used by crash shutdown hook.

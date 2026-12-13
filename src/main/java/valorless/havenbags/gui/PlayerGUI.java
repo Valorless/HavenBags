@@ -21,6 +21,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
 import valorless.havenbags.datamodels.Bag;
+import valorless.havenbags.items.ItemFactory;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
 import valorless.havenbags.logging.Log;
@@ -536,9 +537,9 @@ public class PlayerGUI implements Listener {
 			}
 
 			try {
-				HavenBags.updateBagItem(bagItem, player);
+				ItemFactory.updateBagItem(bagItem, player);
 			}catch(Exception e) {
-				HavenBags.updateBagItem(bagItem, null);
+				ItemFactory.updateBagItem(bagItem, null);
 			}
 			
 			Insurance insurance = Insurance.getInstance();	

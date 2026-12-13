@@ -10,9 +10,9 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Bag;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
@@ -30,8 +30,8 @@ public class AutoSorter {
 	 * @param bag bag item to sort
 	 */
 	public static void sortBag(ItemStack bag) {
-		if(!HavenBags.isBag(bag)) return;
-		String uuid = HavenBags.getBagUUID(bag);
+		if(!ItemFactory.isBag(bag)) return;
+		String uuid = ItemFactory.getBagUUID(bag);
 		Bag data = Database.getBag(uuid);
 		
 		if(!data.hasAutoSort()) return;
@@ -40,7 +40,7 @@ public class AutoSorter {
 		List<ItemStack> sorted = sortInventory(data.getContent());
 		OfflinePlayer owner = Bukkit.getOfflinePlayer(UUID.fromString(data.getOwner()));
 		
-		Main.scheduleSyncDelayedTask(() -> HavenBags.updateBagItem(bag, owner), 1L);
+		Main.scheduleSyncDelayedTask(() -> ItemFactory.updateBagItem(bag, owner), 1L);
 	}
 
 	/**

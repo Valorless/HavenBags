@@ -3,7 +3,6 @@ package valorless.havenbags.prevention;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -15,6 +14,7 @@ import org.bukkit.inventory.ItemStack;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.logging.Log;
 
 /**
@@ -62,7 +62,7 @@ public class InventoryListener implements Listener {
 		Log.debug("[InventoryListener] Inventory Click");
 		if (e.getHotbarButton() != -1) {
             ItemStack swapItem = e.getWhoClicked().getInventory().getItem(e.getHotbarButton());
-            if (swapItem != null && HavenBags.isBag(swapItem)) e.setCancelled(true);
+            if (swapItem != null && ItemFactory.isBag(swapItem)) e.setCancelled(true);
         }
 		
 		skulkers(e);
@@ -72,7 +72,7 @@ public class InventoryListener implements Listener {
 	void containers(final InventoryClickEvent e) {
         if(e.getInventory().getType() == InventoryType.SHULKER_BOX) return;
 		Log.debug("[InventoryListener] Container");
-		boolean holdingBag = HavenBags.isBag(e.getCursor());
+		boolean holdingBag = ItemFactory.isBag(e.getCursor());
 		if(e.getClickedInventory() == null) return;
         
         if(e.getClickedInventory().getType() != InventoryType.PLAYER && holdingBag){
@@ -85,7 +85,7 @@ public class InventoryListener implements Listener {
         ItemStack clickedItem = e.getCurrentItem();
         if(clickedItem == null) return;
         
-        if(HavenBags.isBag(clickedItem) && e.isShiftClick()) {
+        if(ItemFactory.isBag(clickedItem) && e.isShiftClick()) {
         	if(!allowedContainers.contains(e.getInventory().getType())) {
         		e.setCancelled(true);
         		return;
@@ -98,7 +98,7 @@ public class InventoryListener implements Listener {
 		Log.debug("[InventoryListener] Shulker");
         if (Main.config.getBool("bags-in-shulkers") == true) return;
 
-        boolean holdingBag = HavenBags.isBag(e.getCursor());
+        boolean holdingBag = ItemFactory.isBag(e.getCursor());
 		if(e.getClickedInventory() == null) return;
         
         if(e.getClickedInventory().getType() != InventoryType.PLAYER && holdingBag){
@@ -110,7 +110,7 @@ public class InventoryListener implements Listener {
         ItemStack clickedItem = e.getCurrentItem();
         if(clickedItem == null) return;
         
-        if(HavenBags.isBag(clickedItem) && e.isShiftClick()) {
+        if(ItemFactory.isBag(clickedItem) && e.isShiftClick()) {
         	e.setCancelled(true);
         	e.getWhoClicked().sendMessage(Lang.get("prefix") + Lang.get("bag-in-shulker-error"));
         }
@@ -130,7 +130,7 @@ public class InventoryListener implements Listener {
     		
     		if(event.getInventory().getContents().length == 0) return;
         	for (ItemStack item : event.getInventory().getContents()) {
-        		if(HavenBags.isBag(item)) {
+        		if(ItemFactory.isBag(item)) {
         			ItemStack Return = item.clone();
         			//event.getInventory().remove(item);
         			HavenBags.returnBag(Return, (Player)event.getPlayer());

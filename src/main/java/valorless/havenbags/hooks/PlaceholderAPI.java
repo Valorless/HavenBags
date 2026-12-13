@@ -14,6 +14,7 @@ import valorless.havenbags.BagListener;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.features.BagCarryLimit;
+import valorless.havenbags.items.ItemFactory;
 
 /**
  * PlaceholderAPI expansion exposing HavenBags values.
@@ -144,7 +145,7 @@ public class PlaceholderAPI extends PlaceholderExpansion{
 			if(player instanceof Player pl) {
 				try {
 					return "" + HavenBags.getBagsDataInInventory(pl).stream()
-							.mapToInt(bag -> Database.getBag(HavenBags.getBagUUID(bag.item)).getSize())
+							.mapToInt(bag -> Database.getBag(ItemFactory.getBagUUID(bag.item)).getSize())
 							.sum();
 				}catch(Exception e) {
 					return "0";

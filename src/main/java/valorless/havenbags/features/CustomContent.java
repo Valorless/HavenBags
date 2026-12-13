@@ -13,7 +13,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import valorless.havenbags.Main;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 
 /**
  * Manages the shared custom-content editor inventory and persistence.
@@ -58,7 +58,7 @@ public class CustomContent implements Listener {
 	 * @return loaded inventory content list
 	 */
 	public static List<ItemStack> load(String name){
-		Config file = new Config(Main.plugin, String.format("/customcontent/%s.yml", name));
+		Config file = new Config(String.format("/customcontent/%s.yml", name));
 		List<ItemStack> content = new ArrayList<>();
 		
 		for(int i = 0; i < getContent().length; i++) {
@@ -88,7 +88,7 @@ public class CustomContent implements Listener {
 				e.printStackTrace();
 			}
 		
-		Config file = new Config(Main.plugin, String.format("/customcontent/%s.yml", name));
+		Config file = new Config(String.format("/customcontent/%s.yml", name));
 		for(int i = 0; i < inv.getContents().length; i++) {
 			String index = ""+i;
 			file.getFile().set(index, inv.getContents()[i]);

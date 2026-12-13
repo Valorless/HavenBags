@@ -23,14 +23,14 @@ import valorless.havenbags.enums.TokenType;
 import valorless.havenbags.features.BagHealth;
 import valorless.havenbags.features.BagWeight;
 import valorless.havenbags.features.CustomBags;
-import valorless.havenbags.items.BagItemFactory;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.Base64Validator;
 import valorless.havenbags.utils.HeadCreator;
 import valorless.havenbags.utils.TextFeatures;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.items.ItemUtils;
 import valorless.valorlessutils.utils.Utils;
 
@@ -73,7 +73,7 @@ public class HavenBagsAPI {
 	 * @return true if the item represents a bag
 	 */
 	public static boolean isBag(@NotNull ItemStack item) {
-		return HavenBags.isBag(item);
+		return ItemFactory.isBag(item);
 	}
 	
 	/**
@@ -82,7 +82,7 @@ public class HavenBagsAPI {
 	 * @return bag UUID string, or null if not a bag
 	 */
 	public static String getBagUUID(@NotNull ItemStack item) {
-		return HavenBags.getBagUUID(item);
+		return ItemFactory.getBagUUID(item);
 	}
 	
 	/**
@@ -101,7 +101,7 @@ public class HavenBagsAPI {
 	 * @return ItemStack representing the bag
 	 */
 	public static ItemStack generateBagItem(@NotNull Bag bagData) {
-		return BagItemFactory.toItemStack(bagData);
+		return ItemFactory.toItemStack(bagData);
 	}
 	
 	/**
@@ -231,7 +231,7 @@ public class HavenBagsAPI {
 	 * @return A new ItemStack representing the bag with the specified properties
 	 */
 	public static ItemStack createBagItem(boolean binding, int size, @Nullable Player player){
-		return BagItemFactory.createBagItem(binding, size, player);
+		return ItemFactory.createBagItem(binding, size, player);
 	}
 
 	/**
@@ -292,7 +292,7 @@ public class HavenBagsAPI {
 	 * @return token item
 	 */
 	public static ItemStack createToken(@NotNull String value, @NotNull TokenType type) {
-		return HavenBags.createSkinToken(value, type);
+		return ItemFactory.createSkinToken(value, type);
 	}
 	
 	/**
@@ -301,7 +301,7 @@ public class HavenBagsAPI {
 	 * @return token item
 	 */
 	public static ItemStack createEffectToken(@NotNull String value) {
-		return HavenBags.createEffectToken(value);
+		return ItemFactory.createEffectToken(value);
 	}
 	
 	/**
@@ -310,7 +310,7 @@ public class HavenBagsAPI {
 	 * @return true if the item is a skin token
 	 */
 	public static boolean isToken(@NotNull ItemStack item) {
-		return HavenBags.isSkinToken(item);
+		return ItemFactory.isSkinToken(item);
 	}
 	
 	/**
@@ -404,7 +404,7 @@ public class HavenBagsAPI {
 	 * </p>
 	 *
 	 * @param bag the bag item to upgrade
-	 * @param player player context forwarded to {@link HavenBags#updateBagLore(ItemStack, Player, boolean...)};
+	 * @param player player context forwarded to {@link ItemFactory#updateBagLore(ItemStack, Player, boolean...)};
 	 *               required for downstream lore/updateNew flows that depend on player data
 	 * @return the same item instance after upgrade, or unchanged when not upgradable
 	 */
@@ -424,7 +424,7 @@ public class HavenBagsAPI {
 		if(Main.weight.getBool("weight-per-size")) {
 			PDC.setDouble(bag, "weight-limit", Main.weight.getDouble(String.format("weight-size-%s", newSize)));
 		}
-		HavenBags.updateBagLore(bag, player);
+		ItemFactory.updateBagLore(bag, player);
 		if(Main.config.getBool("bag-textures.enabled") && !Main.config.getBool("upgrades.keep-texture")) {
 			if(owner.equalsIgnoreCase("ownerless")) {
 				HeadCreator.setTextureValue(bag, Main.config.getString(String.format("bag-textures.size-ownerless-%s", newSize)));
@@ -469,7 +469,7 @@ public class HavenBagsAPI {
 	 */
 	@Deprecated
 	public static void refreshBagLore(@NotNull ItemStack bag) {
-		HavenBags.updateBagLore(bag, null);
+		ItemFactory.updateBagLore(bag, null);
 	}
 	
 	/**
@@ -479,7 +479,7 @@ public class HavenBagsAPI {
 	 * @param player The player used in placeholder parsing.
 	 */
 	public static void refreshBagLore(@NotNull ItemStack bag, @NotNull Player player) {
-		HavenBags.updateBagLore(bag, player);
+		ItemFactory.updateBagLore(bag, player);
 	}
 	
 	/**

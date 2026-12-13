@@ -21,6 +21,7 @@ import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Bag;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.logging.Log;
 
 /**
@@ -236,7 +237,7 @@ public class BagEffects implements Listener {
         int duration = Main.config.getInt("effects.refresh-rate") + 5;
 	    BukkitTask task = Main.runTaskTimer(() -> {
 	        for(BagSimple bag : HavenBags.getBagsDataInInventory(player)) {
-	        	Bag data = Database.getBag(HavenBags.getBagUUID(bag.item));
+	        	Bag data = Database.getBag(ItemFactory.getBagUUID(bag.item));
 	        	if(data.getEffect() == null) continue;
 	        	if(data.getEffect().equalsIgnoreCase("null")) continue;
 	        	

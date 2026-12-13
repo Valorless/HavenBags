@@ -16,9 +16,9 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.ItemStack;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Bag;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.nbt.NBT;
@@ -111,7 +111,7 @@ public class BagCache implements Listener {
 	    ItemStack[] contents = player.getInventory().getContents();
 
 	    return Arrays.stream(contents)
-	        .map(HavenBags::getBagUUID) // returns String or null if not a bag
+	        .map(ItemFactory::getBagUUID) // returns String or null if not a bag
 	        .filter(Objects::nonNull)
 	        .distinct()
 	        .map(uuidStr -> {

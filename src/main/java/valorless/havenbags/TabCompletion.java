@@ -23,6 +23,7 @@ import valorless.havenbags.enums.BagState;
 import valorless.havenbags.features.bag.AutoPickup;
 import valorless.havenbags.features.bag.BagEffects;
 import valorless.havenbags.features.CustomBags;
+import valorless.havenbags.items.ItemFactory;
 
 /**
  * Provides tab completion for HavenBags commands and subcommands.
@@ -180,9 +181,9 @@ public class TabCompletion implements TabCompleter {
 			if (args[0].equalsIgnoreCase("untrust") && sender.hasPermission("havenbags.trust")) {
 				Player player = (Player)sender;
 				ItemStack item = player.getInventory().getItemInMainHand();
-				if(HavenBags.isBag(item)) {
+				if(ItemFactory.isBag(item)) {
 					if(BagState.getState(item) == BagState.USED) {
-						Bag data = Database.getBag(HavenBags.getBagUUID(item));
+						Bag data = Database.getBag(ItemFactory.getBagUUID(item));
 						List<String> list = data.getTrusted();
 						StringUtil.copyPartialMatches(cmd, list, completions);
 					}

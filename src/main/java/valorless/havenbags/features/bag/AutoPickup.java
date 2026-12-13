@@ -35,10 +35,11 @@ import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.Sound;
 import valorless.havenbags.enums.BagState;
 import valorless.havenbags.features.BagWeight;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.TextFeatures;
 import valorless.havenbags.logging.Log;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.tags.TagType;
 import valorless.valorlessutils.tags.Tags;
 import valorless.valorlessutils.utils.Utils;
@@ -313,7 +314,7 @@ public class AutoPickup implements Listener {
 			}
 		}
 		if(!HavenBags.inventoryContainsBag(player)) return;
-		if(HavenBags.isBag(item)) return;
+		if(ItemFactory.isBag(item)) return;
 		Log.debug("[AutoPickup] " + item.getType().toString());
 		boolean cancel = putItemInBag(item, player);
 		Log.debug("[AutoPickup] " + "Cancelled: " + cancel);
@@ -562,7 +563,7 @@ public class AutoPickup implements Listener {
 			}
 		}
 
-		if(HavenBags.isBag(item)) return false;
+		if(ItemFactory.isBag(item)) return false;
 
 		Log.debug("[AutoPickup] " + "PutItemInBag?");
 
@@ -577,7 +578,7 @@ public class AutoPickup implements Listener {
 		Log.debug("[AutoPickup] " + "Checking for bags.");
 		for(ItemStack i : player.getInventory().getContents()) {
 			//Log.debug(HavenBags.BagState(i).toString());
-			if(HavenBags.isBag(i) && BagState.getState(i) == BagState.USED) {
+			if(ItemFactory.isBag(i) && BagState.getState(i) == BagState.USED) {
 				if(PDC.has(i, "filter")) {
 					bags.add(new Database.BagSimple(i, HavenBags.loadBagContentFromServer(i)));
 				}
@@ -587,7 +588,7 @@ public class AutoPickup implements Listener {
 		Log.debug("[AutoPickup] " + "Checking bag filters.");
 		//if(HavenBags.IsItemBlacklisted(item)) return false;
 		for(Database.BagSimple bag : HavenBags.getBagsDataInInventory(player)) {
-			Bag data = Database.getBag(HavenBags.getBagUUID(bag.item));
+			Bag data = Database.getBag(ItemFactory.getBagUUID(bag.item));
 			if(HavenBags.isItemBlacklisted(item, data)) continue;
 			Log.debug("[AutoPickup] " + "bag: " + PDC.getString(bag.item, "uuid"));
 			//if(Database.isBagOpen(PDC.getString(bag.item, "uuid"), bag.item)) continue;
@@ -666,7 +667,7 @@ public class AutoPickup implements Listener {
 						weightMessage.send(player);
 					}
 				}
-				HavenBags.updateBagItem(bag.item, player);
+				ItemFactory.updateBagItem(bag.item, player);
 				//HavenBags.WriteBagToServer(bag.item, bag.content, player);
 				Database.updateBag(bag.item, bag.content);
 				pickupSound(player);
@@ -684,7 +685,7 @@ public class AutoPickup implements Listener {
 						weightMessage.send(player);
 					}
 				}
-				HavenBags.updateBagItem(bag.item, player);
+				ItemFactory.updateBagItem(bag.item, player);
 				//HavenBags.WriteBagToServer(bag.item, bag.content, player);
 				Database.updateBag(bag.item, bag.content);
 				pickupSound(player);

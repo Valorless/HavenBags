@@ -7,6 +7,7 @@ import valorless.havenbags.Database;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.commands.HBCommand;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.logging.Log;
 
 /**
@@ -26,12 +27,12 @@ public class CommandEmpty {
 		
 		Player player = (Player)command.sender;
 		ItemStack item = player.getInventory().getItemInMainHand();
-		if(HavenBags.isBag(item)) {
+		if(ItemFactory.isBag(item)) {
 			if(Database.isBagOpen(item)) {
 				Log.warning("Due to an old bug, this player may be attempting to exploit the empty command while the bag is open: " + player.getName());
 				return true;
 			}
-			if(HavenBags.isOwner(item, player)) {
+			if(ItemFactory.isOwner(item, player)) {
 				HavenBags.emptyBag(item, player);
 			}else {
 				player.sendMessage(Lang.get("prefix") + Lang.get("bag-cannot-use"));

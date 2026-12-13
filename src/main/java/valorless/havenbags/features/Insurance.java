@@ -8,7 +8,7 @@ import valorless.havenbags.Main;
 import valorless.havenbags.hooks.Eco;
 import valorless.havenbags.hooks.VaultHook;
 import valorless.havenbags.logging.Log;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.json.JsonUtils;
 
 /**

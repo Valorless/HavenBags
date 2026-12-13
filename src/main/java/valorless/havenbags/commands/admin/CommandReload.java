@@ -27,45 +27,22 @@ public class CommandReload {
 	public static boolean run(HBCommand command, String permission) {
 		if(!command.sender.hasPermission(permission)) return false;
 		try {
-			Main.closeBags();
-			Main.config.reload();
-			Lang.lang.reload();
-			Main.blacklist.reload();
-			Main.plugins.reload();
-			Database.reload();
-			if (command.args.length >= 2){
-				if(command.args[1].equalsIgnoreCase("force")) {
-					Database.forceReload();
-				}
-			}
-			Crafting.config.reload();
-			Crafting.removeRecipes();
-			Crafting.PrepareRecipes();
-			AutoPickup.filter.reload();
-			AutoPickup.initiate();
-			Main.weight.reload();
-			BagWeight.init();
-			Encumbering.reload();
-			CustomBags.file.reload();
-			CustomBags.init();
-			Main.textures.reload();
-			CustomData.reload();
-			BagHealth.reload();
-			Main.translator = new Translator(Language.getLanguage(Main.config.getString("language")));
-
-			if (command.args.length >= 2){
-				if(!(command.sender instanceof Player)) { 
+			if(command.args.length >= 2 && command.args[1].equalsIgnoreCase("force")){
+				Main.onReload(true);
+				if(!(command.sender instanceof Player)) {
 					Log.info("Reload Forced!");
 				}else {
 					command.sender.sendMessage(Lang.get("prefix") + " §aReload Forced.");
 				}
-			}else {
-				if(!(command.sender instanceof Player)) { 
+			}else{
+				Main.onReload(false);
+				if(!(command.sender instanceof Player)) {
 					Log.info("Reloaded!");
 				}else {
 					command.sender.sendMessage(Lang.get("prefix") + " §aReloaded.");
 				}
 			}
+
 			Log.warning("It is possible that not everything was reloaded, to ensure everything has reloaded, it is recommended to restart or reload the server.");
 			return true;
 		}catch(Exception e) {

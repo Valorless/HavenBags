@@ -1,8 +1,8 @@
 package valorless.havenbags.prevention;
 
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.database.BagCache.Observer;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.logging.Log;
 
 import org.bukkit.Material;
@@ -43,19 +43,19 @@ public class PlacementBlocker implements Listener {
 			Observer.checkItem(event.getItemInHand());
 		}
 		
-		if(HavenBags.isBag(event.getItemInHand())) {
+		if(ItemFactory.isBag(event.getItemInHand())) {
 			event.setCancelled(true); 
 			return;
 		}
 		
 		if(nbt != null) {
 			Log.debug("[PlacementBlocker] " + "Block has ItemMeta.");
-			if(HavenBags.isBag(item)) {
+			if(ItemFactory.isBag(item)) {
 				Log.debug("[PlacementBlocker] " + "Block was bag!");
 				block.setType(Material.AIR);
 				event.setCancelled(true);
 			}
-			if(HavenBags.isSkinToken(item)) {
+			if(ItemFactory.isSkinToken(item)) {
 				Log.debug("[PlacementBlocker] " + "Block was skin token!");
 				block.setType(Material.AIR);
 				event.setCancelled(true);

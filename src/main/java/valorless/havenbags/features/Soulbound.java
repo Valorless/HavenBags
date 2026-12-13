@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import org.bukkit.Bukkit;
 import org.bukkit.GameRule;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -16,8 +15,8 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.ItemStack;
 
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.logging.Log;
 
 /**
@@ -51,7 +50,7 @@ public class Soulbound implements Listener {
         while (iterator.hasNext()) {
             ItemStack item = iterator.next();
 
-            if (HavenBags.isBag(item)) {
+            if (ItemFactory.isBag(item)) {
                 toKeep.add(item.clone()); // Save item for respawn
                 iterator.remove(); // Prevent dropping
             }

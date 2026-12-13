@@ -10,10 +10,10 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.enums.BagState;
 import valorless.havenbags.gui.UpgradeGUI;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.logging.Log;
 
@@ -42,7 +42,7 @@ public class InventoryLock implements Listener {
 		try {
 			Player player = (Player) e.getSource().getViewers().getFirst();
 			ItemStack item = e.getItem();
-			if(HavenBags.isBag(item) && e.getSource() == player.getInventory()) {
+			if(ItemFactory.isBag(item) && e.getSource() == player.getInventory()) {
 				if(Main.config.getBool("inventory-lock.unbound") && BagState.getState(item) == BagState.NEW &&
 						PDC.getBoolean(item, "binding") == true) {
 					if(PDC.getString(item, "owner").equalsIgnoreCase("null")) {
@@ -97,8 +97,8 @@ public class InventoryLock implements Listener {
 		
 		ItemStack clickedItem = e.getCurrentItem();
 		ItemStack cursorItem = e.getCursor();
-		boolean holdingBag = HavenBags.isBag(cursorItem);
-    	boolean clickedBag = HavenBags.isBag(clickedItem);
+		boolean holdingBag = ItemFactory.isBag(cursorItem);
+    	boolean clickedBag = ItemFactory.isBag(clickedItem);
     	
     	if(inv.getType() == InventoryType.ANVIL) return; //Ignore anvils, they can be used for skins and upgrades.
     	
@@ -176,7 +176,7 @@ public class InventoryLock implements Listener {
 		//Log.Error(Main.plugin, e.getEventName());
 		if(!Main.config.getBool("inventory-lock.enabled")) return;
 		ItemStack item = e.getItemDrop().getItemStack();
-		if(HavenBags.isBag(item)) {
+		if(ItemFactory.isBag(item)) {
 			if(Main.config.getBool("inventory-lock.unbound") && BagState.getState(item) == BagState.NEW &&
 					PDC.getBoolean(item, "binding") == true) {
 				if(PDC.getString(item, "owner").equalsIgnoreCase("null")) {

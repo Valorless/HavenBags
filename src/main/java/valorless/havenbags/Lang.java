@@ -1,6 +1,6 @@
 package valorless.havenbags;
 
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 
 import java.util.List;
 import java.util.regex.Matcher;

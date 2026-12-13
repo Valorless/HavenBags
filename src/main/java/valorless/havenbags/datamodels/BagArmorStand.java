@@ -16,6 +16,7 @@ import org.bukkit.util.Vector;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.hooks.EssentialsHook;
+import valorless.havenbags.items.ItemFactory;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
 import valorless.valorlessutils.tags.TagType;
@@ -206,9 +207,9 @@ public class BagArmorStand {
      * @return {@code true} when main-hand bag UUID matches the displayed back bag UUID
      */
     public boolean isHoldingBag() {
-    	String back = HavenBags.getBagUUID((!HavenBags.getBagsDataInInventory(trackedPlayer).isEmpty()) ?
+    	String back = ItemFactory.getBagUUID((!HavenBags.getBagsDataInInventory(trackedPlayer).isEmpty()) ?
                 HavenBags.getBagsDataInInventory(trackedPlayer).getFirst().item.clone() : new ItemStack(Material.AIR));
-    	String hand = HavenBags.getBagUUID(trackedPlayer.getInventory().getItemInMainHand());
+    	String hand = ItemFactory.getBagUUID(trackedPlayer.getInventory().getItemInMainHand());
     	if (back == null || hand == null) return false;
     	return back.equalsIgnoreCase(hand);
     }
