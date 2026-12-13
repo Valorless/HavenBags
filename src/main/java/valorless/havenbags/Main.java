@@ -4,6 +4,7 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.event.HandlerList;
 import org.bukkit.scheduler.BukkitTask;
+import valorless.havenbags.annotations.DoNotCall;
 import valorless.havenbags.commands.CommandListener;
 import valorless.havenbags.configconversion.*;
 import valorless.havenbags.database.*;
@@ -92,8 +93,8 @@ public final class Main extends JavaPlugin implements Listener {
 				"custom-data.18.example"
 		));
 		Lang.lang = new Config("lang.yml").checkValidity();
-		AutoPickup.filter = new Config("filtering.yml");
-		Crafting.config = new Config("recipes.yml");
+		AutoPickup.filter = new Config("filtering.yml"); // no validation
+		Crafting.config = new Config("recipes.yml"); // no validation
 		weight = new Config("weight.yml").checkValidity();
 		blacklist = new Config("blacklist.yml").checkValidity();
 		plugins = new Config("plugins.yml").checkValidity();
@@ -239,8 +240,13 @@ public final class Main extends JavaPlugin implements Listener {
 		HandlerList.unregisterAll(plugin);
     }
 
+	/**
+	 * Reloads the plugin configuration and runtime data.
+	 *
+	 * @param forced if true, forces a full database reload; otherwise, performs a standard reload
+	 */
+	@DoNotCall("Meant to be called by HavenBags itself. IF you must run it, never use forced; always false.")
 	public static void onReload(boolean forced) {
-
 		Main.closeBags();
 		Main.config.reload();
 		Lang.lang.reload();

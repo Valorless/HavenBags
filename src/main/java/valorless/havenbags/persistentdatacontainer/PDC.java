@@ -9,6 +9,7 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import valorless.havenbags.Main;
 import valorless.valorlessutils.tags.Tags;
@@ -114,9 +115,9 @@ public class PDC {
     	try {
     		value = Tags.GetStringList(Main.plugin, item, key);
     	}catch(IllegalArgumentException e) { // In case the data is not a valid json array.
-    		return new ArrayList<String>();
+    		return new ArrayList<>();
     	}
-        return value == null ? new ArrayList<String>() : value;
+        return value == null ? new ArrayList<>() : value;
     }
 
     // ===== INTEGER =====
@@ -170,7 +171,7 @@ public class PDC {
      */
     public static List<Integer> getIntegerList(ItemStack item, String key) {
     	List<Integer> value = Tags.GetIntegerList(Main.plugin, item, key);
-        return value == null ? new ArrayList<Integer>() : value;
+        return value == null ? new ArrayList<>() : value;
     }
 
     // ===== DOUBLE =====
@@ -224,7 +225,7 @@ public class PDC {
      */
     public static List<Double> getDoubleList(ItemStack item, String key) {
     	List<Double> value = Tags.GetDoubleList(Main.plugin, item, key);
-        return value == null ? new ArrayList<Double>() : value;
+        return value == null ? new ArrayList<>() : value;
     }
 
     // ===== FLOAT =====
@@ -278,7 +279,7 @@ public class PDC {
      */
     public static List<Float> getFloatList(ItemStack item, String key) {
     	List<Float> value = Tags.GetFloatList(Main.plugin, item, key);
-        return value == null ? new ArrayList<Float>() : value;
+        return value == null ? new ArrayList<>() : value;
     }
 
     // ===== BOOLEAN =====
@@ -313,6 +314,33 @@ public class PDC {
     	
     	return (Tags.GetInteger(Main.plugin, item, key) != null) ? 
     			Utils.Bool.FromValue(Tags.GetInteger(Main.plugin, item, key)) : null;
+    }
+
+    /**
+     * Stores a boolean value using integer fallback for legacy compatibility.
+     *
+     * @param item item to modify
+     * @param key key name
+     * @param value value to store, or {@code null} to remove key
+     */
+    public static void setBooleanList(ItemStack item, String key, List<Boolean> value) {
+        if(value == null) {
+            remove(item, key);
+            return;
+        }
+        List<Integer> i = value.stream().map(Utils.Bool::ToValue).collect(Collectors.toList());
+        Tags.SetIntegerList(Main.plugin, item, key, i);
+    }
+
+    /**
+     * Gets a list of booleans from persistent data using integer fallback for legacy compatibility.
+     * @param item item to read
+     * @param key key name
+     * @return stored list or an empty list
+     */
+    public static List<Boolean> getBooleanList(ItemStack item, String key) {
+        List<Integer> value = Tags.GetIntegerList(Main.plugin, item, key);
+        return value == null ? new ArrayList<>() : value.stream().map(Utils.Bool::FromValue).collect(Collectors.toList());
     }
 
     // ===== UUID =====

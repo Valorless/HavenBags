@@ -274,6 +274,7 @@ public class BagWeight {
      * @return {@code true} if the resulting weight is less than or equal to the limit
      */
     public static boolean canCarry(ItemStack item, ItemStack bag) {
+        if(item == null) return false;
         Log.debug("[HavenBags] " + "Can carry?");
         hasWeightLimit(bag);
         double maxWeight = PDC.getDouble(bag, "weight-limit");

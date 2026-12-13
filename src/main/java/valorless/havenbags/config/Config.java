@@ -29,6 +29,15 @@ public class Config extends valorless.valorlessutils.config.Config {
     }
 
     /**
+     * Returns the base config wrapper instance for this file.
+     *
+     * @return base config wrapper instance
+     */
+    public valorless.valorlessutils.config.Config getBase(){
+        return this;
+    }
+
+    /**
      * Validates this config by delegating to
      * {@link ConfigValidation2#validateAndGetConfig(String)}.
      * <p>

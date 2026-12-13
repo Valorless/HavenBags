@@ -222,6 +222,8 @@ public class Encumbering implements Listener {
 				//}
 			}
 		}
+
+		if(!enabled) return;
 		
 		if(!encumbered.contains(player)) {
 			if(!isEncumbered(player)) return;
