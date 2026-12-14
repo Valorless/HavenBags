@@ -90,6 +90,9 @@ bag-cant-carry: '&cCannot carry any more items.\n%item% weighs %weight%, but you
 # Note: These values are not validated, so if any are removed, they may cause issues.
 STONE: 2
 
+# Base weight for any items not listed.
+default-weight: 1
+
 ## Want specific CustomModelData to have custom weight?
 # You can do MATERIAL-CMD, like:
 STONE-12345: 100

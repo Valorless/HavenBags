@@ -376,6 +376,7 @@ public class BagGUI implements Listener {
         if(e.getRawSlot() > inv.getSize() && e.isShiftClick()) {
             Log.debug("[BagGUI] " + "within");
         	if(Main.weight.getBool("enabled") == false) return;
+			if(clickedItem == null) return;
             Log.debug("[BagGUI] " + "enabled");
             List<ItemStack> cont = new ArrayList<ItemStack>();
             for(int i = 0; i < inv.getSize(); i++) {

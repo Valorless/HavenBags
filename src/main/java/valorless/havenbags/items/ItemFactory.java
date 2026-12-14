@@ -437,7 +437,7 @@ public final class ItemFactory {
 
         PDC.setString(bag, "owner", data.getOwner());
 
-        PDC.setBoolean(bag, "binding", data.isBound());
+        PDC.setBoolean(bag, "binding", data.isBinding());
 
         if(isPowerOfNine(data.getSize())) {
             PDC.setInteger(bag, "size", data.getSize());
@@ -496,7 +496,7 @@ public final class ItemFactory {
 
         PDC.setString(bag, "owner", data.getOwner());
 
-        PDC.setBoolean(bag, "binding", data.isBound());
+        PDC.setBoolean(bag, "binding", data.isBinding());
 
         if(isPowerOfNine(data.getSize())) {
             PDC.setInteger(bag, "size", data.getSize());

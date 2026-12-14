@@ -67,6 +67,8 @@ public class BagWeight {
             "weight-size-36", "weight-size-45", "weight-size-54", "bar-length"
     );
 
+    static double baseWeight = 1.0;
+
     /**
      * Reloads weight mappings from `weight.yml`.
      *
@@ -82,6 +84,8 @@ public class BagWeight {
     public static void init() {
         regular.clear();
         custom.clear();
+
+        baseWeight = Main.weight.getDouble("default-weight");
 
         // Unable to get root keys using my regular methods, so I chose to use org.yaml.snakeyaml.Yaml directly.
         try {
@@ -132,16 +136,16 @@ public class BagWeight {
      * Resolves the per-item weight for a stack.
      *
      * <p>Resolution order is plugin/custom mapping first, then vanilla material,
-     * then {@code 0.0} when no mapping exists.</p>
+     * then {@code baseWeight} when no mapping exists.</p>
      *
      * @param item item stack to evaluate
-     * @return configured weight for one item in the stack; {@code 0.0} for null or unmapped items
+     * @return configured weight for one item in the stack; {@code baseWeight} for null or unmapped items
      */
     public static double itemWeight(ItemStack item){
-        if(item == null) return 0.0;
+        if(item == null) return baseWeight;
         Double pluginWeight = checkPlugins(item);
         if(pluginWeight != null) return pluginWeight;
-        return regular.getOrDefault(item.getType(), 0.0);
+        return regular.getOrDefault(item.getType(), baseWeight);
     }
 
     /**
@@ -303,6 +307,7 @@ public class BagWeight {
     public static boolean canCarry(ItemStack item, ItemStack bag, List<ItemStack> content) {
         Log.debug("[HavenBags] " + "Can carry?");
         if(bag == null) return false;
+        if(item == null) return false;
         hasWeightLimit(bag);
         double maxWeight = PDC.getDouble(bag, "weight-limit");
         double weight = getWeight(content);

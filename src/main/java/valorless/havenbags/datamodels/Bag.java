@@ -647,6 +647,14 @@ public class Bag {
 	public boolean isBound() {
 		return this.owner != null && !this.owner.equalsIgnoreCase("null") && !this.owner.equalsIgnoreCase("");
 	}
+
+	/**
+	 * Checks whether this bag is bound to a specific owner.
+	 * @return {@code true} if bag has a specific owner
+	 */
+	public boolean isBinding(){
+		return !owner.equalsIgnoreCase("ownerless");
+	}
 	
 	/**
 	 * String representation for debugging/logging.
