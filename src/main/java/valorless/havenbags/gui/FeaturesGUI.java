@@ -487,20 +487,22 @@ public class FeaturesGUI implements Listener {
 		String enabled = Main.config.getString(enabledKey);
 		String disabled = Main.config.getString(disabledKey);
 
-		ItemStack enabledItem = enabled.startsWith("nexo:") ?
-				NexoItems.itemFromId(enabled.replace("nexo:", "")).build() :
-				enabled.startsWith("oraxen:") ?
-						OraxenItems.getItemById(enabled.replace("oraxen:", "")).build() :
-						enabled.startsWith("craftengine:") ?
-								CraftEngineItems.byId(enabled.replace("craftengine:", "")).buildBukkitItem() :
-								new ItemStack(Material.valueOf(enabled.toUpperCase()));
-		ItemStack disabledItem = disabled.startsWith("nexo:") ?
-				NexoItems.itemFromId(disabled.replace("nexo:", "")).build() :
-				disabled.startsWith("oraxen:") ?
-						OraxenItems.getItemById(disabled.replace("oraxen:", "")).build() :
-						disabled.startsWith("craftengine:") ?
-								CraftEngineItems.byId(disabled.replace("craftengine:", "")).buildBukkitItem() :
-								new ItemStack(Material.valueOf(disabled.toUpperCase()));
+		ItemStack enabledItem = Main.config.getCustomItem(enabledKey, Material.LIME_WOOL);
+		ItemStack disabledItem = Main.config.getCustomItem(disabledKey, Material.RED_WOOL);
+		//ItemStack enabledItem = enabled.startsWith("nexo:") ?
+		//		NexoItems.itemFromId(enabled.replace("nexo:", "")).build() :
+		//		enabled.startsWith("oraxen:") ?
+		//				OraxenItems.getItemById(enabled.replace("oraxen:", "")).build() :
+		//				enabled.startsWith("craftengine:") ?
+		//						CraftEngineItems.byId(enabled.replace("craftengine:", "")).buildBukkitItem() :
+		//						new ItemStack(Material.valueOf(enabled.toUpperCase()));
+		//ItemStack disabledItem = disabled.startsWith("nexo:") ?
+		//		NexoItems.itemFromId(disabled.replace("nexo:", "")).build() :
+		//		disabled.startsWith("oraxen:") ?
+		//				OraxenItems.getItemById(disabled.replace("oraxen:", "")).build() :
+		//				disabled.startsWith("craftengine:") ?
+		//						CraftEngineItems.byId(disabled.replace("craftengine:", "")).buildBukkitItem() :
+		//						new ItemStack(Material.valueOf(disabled.toUpperCase()));
 
 		ItemMeta emeta = enabledItem.getItemMeta();
 		emeta.setDisplayName(Lang.parse(Main.config.getString(String.format("features-gui.slots.%s.name", key)), player));
@@ -531,14 +533,16 @@ public class FeaturesGUI implements Listener {
 	public List<ItemStack> autoPickupFilters(){
 		List<ItemStack> filters = new ArrayList<>();
 
-		String nullMat = AutoPickup.filter.getString("gui.reset-filter.icon");
-		ItemStack nullEntry = nullMat.startsWith("nexo:") ?
-				NexoItems.itemFromId(nullMat.replace("nexo:", "")).build() :
-				nullMat.startsWith("oraxen:") ?
-						OraxenItems.getItemById(nullMat.replace("oraxen:", "")).build() :
-						nullMat.startsWith("craftengine:") ?
-								CraftEngineItems.byId(nullMat.replace("craftengine:", "")).buildBukkitItem() :
-								new ItemStack(Material.valueOf(nullMat.toUpperCase()));
+		ItemStack nullEntry = AutoPickup.filter.getCustomItem("gui.reset-filter.icon", Material.BARRIER);
+
+		//String nullMat = AutoPickup.filter.getString("gui.reset-filter.icon");
+		//ItemStack nullEntry = nullMat.startsWith("nexo:") ?
+		//		NexoItems.itemFromId(nullMat.replace("nexo:", "")).build() :
+		//		nullMat.startsWith("oraxen:") ?
+		//				OraxenItems.getItemById(nullMat.replace("oraxen:", "")).build() :
+		//				nullMat.startsWith("craftengine:") ?
+		//						CraftEngineItems.byId(nullMat.replace("craftengine:", "")).buildBukkitItem() :
+		//						new ItemStack(Material.valueOf(nullMat.toUpperCase()));
 		ItemMeta nullMeta = nullEntry.getItemMeta();
 		nullMeta.setDisplayName(Lang.parse(AutoPickup.filter.getString("gui.reset-filter.displayname"), player));
 
@@ -553,13 +557,14 @@ public class FeaturesGUI implements Listener {
 
 		for(Filter filter : AutoPickup.getNoGenFilters()){
 			if(!filter.guiShow) continue;
-			ItemStack guiEntry = filter.guiIcon.startsWith("nexo:") ?
-					NexoItems.itemFromId(filter.guiIcon.replace("nexo:", "")).build() :
-					filter.guiIcon.startsWith("oraxen:") ?
-							OraxenItems.getItemById(filter.guiIcon.replace("oraxen:", "")).build() :
-							filter.guiIcon.startsWith("craftengine:") ?
-									CraftEngineItems.byId(filter.guiIcon.replace("craftengine:", "")).buildBukkitItem() :
-									new ItemStack(Material.valueOf(filter.guiIcon.toUpperCase()));
+			ItemStack guiEntry = ItemFactory.parseCustomItem(filter.guiIcon, Material.STONE);
+			//ItemStack guiEntry = filter.guiIcon.startsWith("nexo:") ?
+			//		NexoItems.itemFromId(filter.guiIcon.replace("nexo:", "")).build() :
+			//		filter.guiIcon.startsWith("oraxen:") ?
+			//				OraxenItems.getItemById(filter.guiIcon.replace("oraxen:", "")).build() :
+			//				filter.guiIcon.startsWith("craftengine:") ?
+			//						CraftEngineItems.byId(filter.guiIcon.replace("craftengine:", "")).buildBukkitItem() :
+			//						new ItemStack(Material.valueOf(filter.guiIcon.toUpperCase()));
 			ItemMeta meta = guiEntry.getItemMeta();
 			meta.setDisplayName(Lang.parse(filter.displayname, player));
 
@@ -575,13 +580,14 @@ public class FeaturesGUI implements Listener {
 				if(i >= cap) break;
 
                 try {
-					ItemStack ent = entry.startsWith("nexo:") ?
-							NexoItems.itemFromId(entry.replace("nexo:", "")).build() :
-							entry.startsWith("oraxen:") ?
-									OraxenItems.getItemById(entry.replace("oraxen:", "")).build() :
-									entry.startsWith("craftengine:") ?
-											CraftEngineItems.byId(entry.replace("craftengine:", "")).buildBukkitItem() :
-											null;
+					ItemStack ent = ItemFactory.parseCustomItem(entry, null);
+					//ItemStack ent = entry.startsWith("nexo:") ?
+					//		NexoItems.itemFromId(entry.replace("nexo:", "")).build() :
+					//		entry.startsWith("oraxen:") ?
+					//				OraxenItems.getItemById(entry.replace("oraxen:", "")).build() :
+					//				entry.startsWith("craftengine:") ?
+					//						CraftEngineItems.byId(entry.replace("craftengine:", "")).buildBukkitItem() :
+					//						null;
 
 					if(ent != null){
 						lore.add(Lang.parse(String.format(lineFormat, Main.translator.translate(itemName(ent))), player));

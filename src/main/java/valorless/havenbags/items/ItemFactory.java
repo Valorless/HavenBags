@@ -938,4 +938,19 @@ public final class ItemFactory {
     public static void modifyMaxStack(ItemStack item, int amount) {
         ItemUtils.SetMaxStackSize(item, amount);
     }
+
+    public static ItemStack parseCustomItem(String value, @Nullable Material defaultValue) {
+        try {
+            return value.startsWith("nexo:") ?
+                    NexoItems.itemFromId(value.replace("nexo:", "")).build() :
+                    value.startsWith("oraxen:") ?
+                            OraxenItems.getItemById(value.replace("oraxen:", "")).build() :
+                            value.startsWith("craftengine:") ?
+                                    CraftEngineItems.byId(value.replace("craftengine:", "")).buildBukkitItem() :
+                                    new ItemStack(Material.valueOf(value.toUpperCase()));
+        }catch (Exception e) {
+            e.printStackTrace();
+            return defaultValue == null ? null : new ItemStack(defaultValue);
+        }
+    }
 }

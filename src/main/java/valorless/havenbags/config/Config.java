@@ -103,6 +103,7 @@ public class Config extends valorless.valorlessutils.config.Config {
                                     CraftEngineItems.byId(value.replace("craftengine:", "")).buildBukkitItem() :
                                     new ItemStack(Material.valueOf(value.toUpperCase()));
         }catch (Exception e) {
+            e.printStackTrace();
             return defaultValue == null ? null : new ItemStack(defaultValue);
         }
     }

@@ -76,12 +76,12 @@ public final class Main extends JavaPlugin implements Listener {
 		if(standalone){
 			standalone = true;
 			Standalone.onLoad(this);
+			Log.info("Detected server version: " + Server.resolveVersion());
 		}else {
 			// Check if a correct version of ValorlessUtils is in use, otherwise don't run the rest of the code.
 			if (!valorlessUtils()) return;
 		}
 
-		Server.resolveVersion();
 
 		validateConfigs();
 	}

@@ -317,14 +317,19 @@ public class BagGUI implements Listener {
         			}
         			//Log.Debug(Main.plugin, HavenBags.CanCarry(clickedItem, bagItem, cont) + "");
         			if(!BagWeight.canCarry(cursorItem, bagItem, cont)) {
+						ItemStack clone = cursorItem.clone();
         				e.setCancelled(true);
-        				//e.getWhoClicked().sendMessage(Lang.Get("prefix") + Lang.Parse(Main.weight.GetString("bag-cant-carry")));
-        				List<Placeholder> placeholders = new ArrayList<Placeholder>();
-        				placeholders.add(new Placeholder("%item%", Main.translator.translate(cursorItem.getTranslationKey())));
-        				placeholders.add(new Placeholder("%weight%",  BagWeight.itemWeight(cursorItem) * cursorItem.getAmount() + ""));
-        				placeholders.add(new Placeholder("%remaining%", (PDC.getDouble(bagItem, "weight-limit") - BagWeight.getWeight(cont)) + ""));
-        				e.getWhoClicked().sendMessage(Lang.get("prefix") + Lang.parse(Main.weight.getString("bag-cant-carry"), placeholders, player));
-        				return;
+						try {
+							//e.getWhoClicked().sendMessage(Lang.Get("prefix") + Lang.Parse(Main.weight.GetString("bag-cant-carry")));
+							List<Placeholder> placeholders = new ArrayList<Placeholder>();
+							placeholders.add(new Placeholder("%item%", Main.translator.translate(clone.getTranslationKey())));
+							placeholders.add(new Placeholder("%weight%", BagWeight.itemWeight(clone) * clone.getAmount() + ""));
+							placeholders.add(new Placeholder("%remaining%", (PDC.getDouble(bagItem, "weight-limit") - BagWeight.getWeight(cont)) + ""));
+							e.getWhoClicked().sendMessage(Lang.get("prefix") + Lang.parse(Main.weight.getString("bag-cant-carry"), placeholders, player));
+							return;
+						}catch (Exception ex) {
+							return;
+						}
         			}
         		}
         	}
@@ -384,14 +389,19 @@ public class BagGUI implements Listener {
         	}
             //Log.Debug(Main.plugin, HavenBags.CanCarry(clickedItem, bagItem, cont) + "");
         	if(!BagWeight.canCarry(clickedItem, bagItem, cont)) {
+				ItemStack clone = clickedItem.clone();
         		e.setCancelled(true);
-            	//e.getWhoClicked().sendMessage(Lang.Get("prefix") + Lang.Parse(Main.weight.GetString("bag-cant-carry")));
-            	List<Placeholder> placeholders = new ArrayList<Placeholder>();
-            	placeholders.add(new Placeholder("%item%", Main.translator.translate(clickedItem.getTranslationKey())));
-            	placeholders.add(new Placeholder("%weight%",  BagWeight.itemWeight(clickedItem) + ""));
-            	placeholders.add(new Placeholder("%remaining%", (PDC.getDouble(bagItem, "weight-limit") - BagWeight.getWeight(cont)) + ""));
-            	e.getWhoClicked().sendMessage(Lang.get("prefix") + Lang.parse(Main.weight.getString("bag-cant-carry"), placeholders, player));
-        		return;
+				try {
+					//e.getWhoClicked().sendMessage(Lang.Get("prefix") + Lang.Parse(Main.weight.GetString("bag-cant-carry")));
+					List<Placeholder> placeholders = new ArrayList<Placeholder>();
+					placeholders.add(new Placeholder("%item%", Main.translator.translate(clone.getTranslationKey())));
+					placeholders.add(new Placeholder("%weight%", BagWeight.itemWeight(clone) * clone.getAmount() + ""));
+					placeholders.add(new Placeholder("%remaining%", (PDC.getDouble(bagItem, "weight-limit") - BagWeight.getWeight(cont)) + ""));
+					e.getWhoClicked().sendMessage(Lang.get("prefix") + Lang.parse(Main.weight.getString("bag-cant-carry"), placeholders, player));
+					return;
+				}catch (Exception ex) {
+					return;
+				}
         	}
         }
     }
