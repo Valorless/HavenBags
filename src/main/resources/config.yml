@@ -278,9 +278,8 @@ effects:
   refresh-rate: 100 # How often the task should run. 100 ticks = 5s.
 
 # Bag Upgrades
-# If enabled, remember to allow "ANVIL" in 'allowed-containers'.
 upgrades:
-  # Can players upgrade bags in Anvils?
+  # Can players upgrade bags?
   enabled: false
   # Should bags keep their texture or upgrade to the next bag size?
   # (Ignored if 'bag-textures' is disabled)
@@ -340,9 +339,6 @@ token:
       - '&7Effect: &e%effect%'
       # You can add extra lore in-game, with things such as effect effects.
 
-# Should upgrades and skins be applied through an anvil?
-bag-upgrades-anvil: false
-
 # Custom GUI used to upgrade and skin bags.
 upgrade-gui:
   enabled: true
@@ -374,7 +370,6 @@ allowed-containers:
   - BARREL
   - SHULKER_BOX
   - MERCHANT
-  - ANVIL
 
 # Specify if bags should not work in specific worlds.
 # Worlds do not include _nether or _the_end.

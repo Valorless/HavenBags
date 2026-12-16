@@ -28,6 +28,7 @@ import valorless.havenbags.enums.BagState;
 import valorless.havenbags.enums.DatabaseType;
 import valorless.havenbags.events.BagCreateEvent;
 import valorless.havenbags.events.BagDeleteEvent;
+import valorless.havenbags.events.BagUpdateEvent;
 import valorless.havenbags.events.HavenEvents;
 import valorless.havenbags.features.BagWeight;
 import valorless.havenbags.gui.BagGUI;
@@ -466,6 +467,8 @@ public class Database {
 			Log.error(String.format("Failed to update bag '%s'.", uuid));
 			e.printStackTrace();
 		}
+
+		HavenEvents.callEvent(new BagUpdateEvent(bagItem, bag));
 	}
 
 	/**

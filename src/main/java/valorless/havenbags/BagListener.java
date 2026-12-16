@@ -333,6 +333,11 @@ public class BagListener implements Listener{
 		}
 		if(data.getOwner().equalsIgnoreCase(player.getUniqueId().toString())) {
 			Log.debug("[BagListener] " + "Attempting to open bag");
+
+			if(EventCommands.onBagOpen(player).cancelled){
+				event.setCancelled(true);
+				return;
+			}
 			
 			try {
 				event.setCancelled(true);
@@ -351,6 +356,12 @@ public class BagListener implements Listener{
 		}
 		else if(ownerless) {
 			Log.debug("[BagListener] " + "Attempting to open ownerless bag");
+
+			if(EventCommands.onBagOpen(player).cancelled){
+				event.setCancelled(true);
+				return;
+			}
+
 			try {
 				event.setCancelled(true);
 				BagWeight.hasWeightLimit(bag);
@@ -367,6 +378,12 @@ public class BagListener implements Listener{
 			return;
 		}
 		else if (player.hasPermission("havenbags.bypass") && !ownerless) {
+
+			if(EventCommands.onBagOpen(player).cancelled){
+				event.setCancelled(true);
+				return;
+			}
+
 			try {
 				event.setCancelled(true);
 				BagWeight.hasWeightLimit(bag);
@@ -385,6 +402,12 @@ public class BagListener implements Listener{
 			return;
 		}
 		else if(data.isPlayerTrusted(player.getName()) && !ownerless) {
+
+			if(EventCommands.onBagOpen(player).cancelled){
+				event.setCancelled(true);
+				return;
+			}
+
 			try {
 				event.setCancelled(true);
 				BagWeight.hasWeightLimit(bag);

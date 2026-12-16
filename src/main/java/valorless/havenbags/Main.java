@@ -56,6 +56,7 @@ public final class Main extends JavaPlugin implements Listener {
 	public static Config effects;
 	/** Insurance feature configuration. */
 	public static Config insurance;
+	public static Config eventCommands;
 	static PlaceholderAPI papi;
 	Boolean uptodate = true;
 	int newupdate = 9999999;
@@ -101,6 +102,7 @@ public final class Main extends JavaPlugin implements Listener {
 		textures = new Config("textures.yml"); // no validation
 		effects = new Config("effects.yml"); // no validation
 		insurance = new Config("insurance.yml").checkValidity();
+		eventCommands = new Config("event-commands.yml");
 
 		//old validation
 		ConfigValidation.validate();
@@ -338,8 +340,8 @@ public final class Main extends JavaPlugin implements Listener {
 		Crafting.init();
 		AutoPickup.init();
 		Encumbering.init();
-		BagUpgrade.init();
-		BagSkin.init();
+		//BagUpgrade.init();
+		//BagSkin.init();
 		MinepacksBagRestore.init();
 		EpicBackpacksBagRestore.init();
 		Quiver.init();

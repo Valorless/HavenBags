@@ -15,6 +15,8 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import valorless.havenbags.Database;
 import valorless.havenbags.Main;
+import valorless.havenbags.annotations.MarkedForRemoval;
+import valorless.havenbags.annotations.Unused;
 import valorless.havenbags.enums.BagState;
 import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
@@ -26,6 +28,7 @@ import valorless.valorlessutils.items.ItemUtils;
 /**
  * Handles applying skin tokens to bags through anvil interactions.
  */
+@Deprecated @MarkedForRemoval @Unused("Kept for reference; functionality moved to UpgradeGUI.")
 public class BagSkin implements Listener{
 	
 	/**

@@ -130,18 +130,9 @@ public final class ItemFactory {
     public static ItemStack createBagItem(boolean binding, int size, @Nullable Player player){
         List<Placeholder> placeholders = new ArrayList<Placeholder>(); // Old and stupid
         String bagTexture = Main.config.getString("bag.texture");
-        ItemStack bagItem = new ItemStack(Material.AIR);
+        ItemStack bagItem = Main.config.getCustomItem("bag.material", null);
 
-        if(Main.config.getString("bag.material").startsWith("nexo:")){
-            String nexoId = Main.config.getString("bag.material").substring(5);
-            bagItem = NexoItems.exists(nexoId) ? NexoItems.itemFromId(nexoId).build() : new ItemStack(Material.PLAYER_HEAD);
-        }else if(Main.config.getString("bag.material").startsWith("oraxen:")){
-            String oraxenId = Main.config.getString("bag.material").substring(7);
-            bagItem = OraxenItems.exists(oraxenId) ? OraxenItems.getItemById(oraxenId).build() : new ItemStack(Material.PLAYER_HEAD);
-        }else if(Main.config.getString("bag.material").startsWith("craftengine:")){
-            String craftId = Main.config.getString("bag.material").substring(12);
-            bagItem = CraftEngineItems.byId(craftId).buildBukkitItem();
-        }else {
+        if(bagItem == null) {
             if (Main.config.getString("bag.type").equalsIgnoreCase("HEAD")) {
                 if (Main.config.getBool("bag-textures.enabled")) {
                     for (int s = 9; s <= 54; s += 9) {
@@ -939,6 +930,13 @@ public final class ItemFactory {
         ItemUtils.SetMaxStackSize(item, amount);
     }
 
+    /**
+     * Parses a custom item string into an ItemStack, supporting Nexo, Oraxen, CraftEngine, and vanilla materials.
+     *
+     * @param value custom item identifier
+     * @param defaultValue fallback material if parsing fails
+     * @return resolved ItemStack or fallback
+     */
     public static ItemStack parseCustomItem(String value, @Nullable Material defaultValue) {
         try {
             return value.startsWith("nexo:") ?

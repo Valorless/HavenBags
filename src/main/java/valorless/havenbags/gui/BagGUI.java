@@ -481,6 +481,7 @@ public class BagGUI implements Listener {
 		Main.unregisterListener(this);
 		
 		HavenEvents.callEvent(new BagCloseEvent(inv, player, bagItem, Database.getBag(uuid), forced));
+		EventCommands.onBagClose(player);
 		
 		//UpdateTimestamp();
 		return true;
