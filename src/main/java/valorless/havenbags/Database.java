@@ -359,6 +359,19 @@ public class Database {
 	}
 
 	/**
+	 * Retrieves a clone of a loaded {@link Bag} by UUID.<br>
+	 * Any modifications to this clone will not affect the original bag in memory.
+	 *
+	 * <p>Returns {@code null} and logs a debug message if the bag is not found.</p>
+	 *
+	 * @param uuid the bag UUID string
+	 * @return a clone of the {@link Bag} instance, or {@code null} if not found
+	 */
+	public static Bag getBagClone(@NotNull String uuid) {
+		return getbag(uuid) != null ? getbag(uuid).clone() : null;
+	}
+
+	/**
 	 * Updates a bag's content by UUID and marks it dirty for the next save cycle.
 	 *
 	 * <p>If {@code source} is {@link UpdateSource#PLAYER}, the bag is also marked
@@ -531,11 +544,21 @@ public class Database {
 		if(PDC.has(bag, "tooltip")) {
 			dat.setTooltipStyle(PDC.getString(bag, "tooltip"));
 		}else {
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_3)) {
-				if(bag.getItemMeta().hasTooltipStyle()) {
-					dat.setTooltipStyle(bag.getItemMeta().getTooltipStyle().toString());
-				}
+			if(bag.getItemMeta().hasTooltipStyle()) {
+				dat.setTooltipStyle(bag.getItemMeta().getTooltipStyle().toString());
 			}
+		}
+
+		if(PDC.has(bag, "autosort")) {
+			dat.setAutoSort(PDC.getBoolean(bag, "autosort"));
+		}
+
+		if(PDC.has(bag, "autocraft")) {
+			dat.setAutoCraft(PDC.getBoolean(bag, "autocraft"));
+		}
+
+		if(PDC.has(bag, "guititle")) {
+			dat.setGuiTitle(PDC.getString(bag, "guititle"));
 		}
 
 		dat.setChanged(true);
@@ -545,7 +568,7 @@ public class Database {
 				getMysql().saveBag(dat);
 			});
 		}
-		Log.debug("[DI-30] " + "New bag data created: " + owner + "/" + uuid);
+		Log.debug("[Database] " + "New bag data created: " + owner + "/" + uuid);
 		HavenEvents.callEvent(new BagCreateEvent(creator, bag, dat));
 		return dat;
 	}

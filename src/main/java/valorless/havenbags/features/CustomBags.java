@@ -113,7 +113,10 @@ public class CustomBags {
 			PDC.setString(item, "filter", file.getString(String.format("bags.%s.properties.autopickup", key)));
 			PDC.setBoolean(item, "climit", file.getBool(String.format("bags.%s.properties.carry-limit", key)));
 			PDC.setString(item, "tooltip", file.getString(String.format("bags.%s.tooltip", key)));
-			
+			PDC.setBoolean(item, "autosort", file.getBool(String.format("bags.%s.properties.autosort", key)));
+			PDC.setBoolean(item, "autocraft", file.getBool(String.format("bags.%s.properties.autocraft", key)));
+			PDC.setString(item, "guititle", file.getString(String.format("bags.%s.properties.gui-title", key)));
+
 			bags.put(key, item);
 		}
 		

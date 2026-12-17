@@ -34,6 +34,9 @@ bags:
    whitelist: true # Should we treat the blacklist as a whitelist?
    ignoreglobalblacklist: true # Should we ignore the blacklist from blacklist.yml?
    carry-limit: true # Should this bag ignore the carry limit?
+   autosort: true # Should this bag auto-sort its contents?
+   autocraft: true # Should this bag auto-craft its contents?
+   gui-title: '&6Special Bag 2 :O' # Should this bag have a custom GUI title?
    
  special_bag_3:
   displayname: '&6Special Bag 3 :O'

@@ -71,6 +71,8 @@ public class Bag {
 	private String tooltipStyle = null;
 	/** Auto-crafting feature enabled flag */
 	private boolean autocraft = false;
+	/** Custom GUI title for the bag */
+	private String guiTitle = null;
 	
 	/** Indicates if the data has changed since last save */
 	boolean changed = false;
@@ -684,6 +686,7 @@ public class Bag {
 					", refill=" + refill +
 					", effect=" + effect +
 					", autocraft=" + autocraft +
+					", guititle=" + guiTitle +
 					", changed=" + changed +
 					", isOpen=" + isOpen +
 					", viewer=" + (viewer != null ? viewer.getName() : "null") +
@@ -729,6 +732,7 @@ public class Bag {
 		copy.setAutoCraft(this.autocraft);
 	    copy.setEffect(this.effect);
 		copy.setTooltipStyle(this.tooltipStyle);
+		copy.setGuiTitle(this.guiTitle);
 
 	    // Deep copy ItemStacks
 	    if (this.content != null) {
@@ -808,4 +812,20 @@ public class Bag {
 		used.removeIf(item -> item.getType() == Material.AIR);
 		return (used.size()/size)*100;
 	}
+
+	/**
+	 * Gets the custom GUI title for the bag.
+	 * @return the custom GUI title, or {@code null} if not set
+	 */
+    public String getGuiTitle() {
+        return guiTitle;
+    }
+
+    /**
+     * Sets the custom GUI title for the bag.
+     * @param guiTitle the custom GUI title to set
+     */
+    public void setGuiTitle(String guiTitle) {
+        this.guiTitle = guiTitle;
+    }
 }

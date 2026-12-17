@@ -74,7 +74,8 @@ public class Files {
 		file.set("refill", data.hasRefill());
 		file.set("effect", data.getEffect());
 		file.set("tooltip-style", data.getTooltipStyle());
-		file.set("autosort", data.hasAutoCraft());
+		file.set("autocraft", data.hasAutoCraft());
+		file.set("gui-title", data.getGuiTitle());
 		
 		file.set("content", JsonUtils.toJson(data.getContent()).replace("'", "◊"));
 		file.saveConfig();
@@ -112,6 +113,7 @@ public class Files {
 		data.setEffect(file.getString("effect"));
 		data.setTooltipStyle(file.getString("tooltip-style"));
 		data.setAutoCraft(file.getBool("autocraft"));
+		data.setGuiTitle(file.getString("gui-title"));
 		
 		return data;
 	}

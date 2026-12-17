@@ -111,27 +111,36 @@ public class BagGUI implements Listener {
     	}
 
     	if(!this.preview) checkInstances(); // Check for multiple of the same bags
-    	
-    	if(Lang.lang.getBool("per-size-title")) {
-    		for(int i = 9; i <= 54; i += 9) {
-				if(this.size != i) continue;
-				String title = Lang.parse(Lang.get("bag-inventory-title-" + String.valueOf(i)), player);
-    			inv = Bukkit.createInventory(player, this.size, title.replace("%name%", bagMeta.getDisplayName()));
-			}
-    		if(inv == null) {
-				if(!Utils.IsStringNullOrEmpty(Lang.get("bag-inventory-title"))) {
-					inv = Bukkit.createInventory(player, this.size, Lang.parse(Lang.get("bag-inventory-title"), player));
+
+		Bag data = Database.getBagClone(uuid);
+		String title = data.getGuiTitle();
+
+		if(title == null) {
+			if (Lang.lang.getBool("per-size-title")) {
+				boolean d = false;
+				for (int i = 9; i <= 54; i += 9) {
+					if (this.size != i) continue;
+					String t = Lang.parse(Lang.get("bag-inventory-title-" + i), player);
+					title = t.replace("%name%", bagMeta.getDisplayName());
+					d = true;
+				}
+				if (!d) {
+					if (!Utils.IsStringNullOrEmpty(Lang.get("bag-inventory-title"))) {
+						title = Lang.parse(Lang.get("bag-inventory-title"), player);
+					} else {
+						title = bagMeta.getDisplayName();
+					}
+				}
+			} else {
+				if (!Utils.IsStringNullOrEmpty(Lang.get("bag-inventory-title"))) {
+					title = Lang.parse(Lang.get("bag-inventory-title"), player);
 				} else {
-					inv = Bukkit.createInventory(player, this.size, bagMeta.getDisplayName());
+					title = bagMeta.getDisplayName();
 				}
 			}
-    	}else {
-    		if(!Utils.IsStringNullOrEmpty(Lang.get("bag-inventory-title"))) {
-    			inv = Bukkit.createInventory(player, this.size, Lang.parse(Lang.get("bag-inventory-title"), player));
-    		} else {
-    			inv = Bukkit.createInventory(player, this.size, bagMeta.getDisplayName());
-    		}
-    	}
+		}
+
+		inv = Bukkit.createInventory(player, this.size, title);
 		
 		Database.markBagOpen(uuid, bagItem, player, this);
 

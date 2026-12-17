@@ -168,7 +168,11 @@ public class DatabaseUtils {
 		text += String.format(", effect:%s", data.getEffect());
 		text += String.format(", tooltip:%s", formatNamespacedKey(data.getTooltipStyle()));
 		text += String.format(", autocraft:%s", data.hasAutoCraft());
-		
+		if(!Utils.IsStringNullOrEmpty(data.getGuiTitle())) {
+			String safe = "\"" + data.getGuiTitle().replace("\"", "\\\"") + "\"";
+			text += String.format(", guititle:%s", safe);
+		}
+
 		text += "}";
 		//Log.Info(Main.plugin, text);
 		return text;
@@ -193,6 +197,7 @@ public class DatabaseUtils {
         if(extra.containsKey("effect")) data.setEffect((String) extra.get("effect"));
         if(extra.containsKey("tooltip")) data.setTooltipStyle(parseNamespacedKey((String) extra.get("tooltip")));
 		if(extra.containsKey("autocraft")) data.setAutoCraft((Boolean) extra.get("autocraft"));
+		if(extra.containsKey("guititle")) data.setGuiTitle((String) extra.get("guititle"));
 	}
 	
 	/**
