@@ -31,19 +31,6 @@ site:
           content:
             directory: ./changelog
     - type: section
-      key: section-5
-      title: Help Center
-      path: help-center
-      icon: life-ring
-      children:
-        - type: space
-          key: space-5
-          title: Help Center
-          path: help-center
-          default: true
-          content:
-            directory: ./help-center
-    - type: section
       key: section-6
       title: HavenBags
       path: havenbagss
