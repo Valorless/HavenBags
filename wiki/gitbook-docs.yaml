@@ -4,14 +4,15 @@ site:
   structure:
     - type: section
       key: section-2
-      title: ValorlessUtils
-      path: valorlessutils
+      title: Home
+      path: havenbags
       description: ""
-      icon: book-blank
+      icon: house
+      default: true
       children:
         - type: space
           key: space-2
-          title: ValorlessUtils
+          title: Home
           path: documentation
           default: true
           content:
@@ -21,7 +22,6 @@ site:
       title: Changelog
       path: changelog
       icon: clock-rotate-left
-      default: true
       children:
         - type: space
           key: space-4
