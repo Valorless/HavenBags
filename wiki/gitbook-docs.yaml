@@ -72,7 +72,8 @@ site:
     - type: section
       key: section-6
       title: HavenBags
-      path: havenbags
+      path: havenbagss
+      description: ""
       children:
         - type: space
           key: space-6
