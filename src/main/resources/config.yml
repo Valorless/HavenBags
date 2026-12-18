@@ -125,7 +125,7 @@ bag-textures:
   size-ownerless-45: ''
   size-ownerless-54: ''
 
-# Should we change the bag's texture regarless of other settings,
+# Should we change the bag's texture regardless of other settings,
 # based on how full the bag is?
 capacity-based-textures:
   enabled: false
@@ -157,7 +157,7 @@ sound:
     pitch: 1.0
 
 # The max amount of bags a player can create.
-# Note that is they lose a bag, they'll need it restored, 
+# Note that if they lose a bag, they'll need it restored, 
 # or their max-bags would essentially be 8. (if 9)
 # (Ownerless bags do not count, set 0 for unlimited)
 max-bags: 9

@@ -56,7 +56,7 @@ public class CommandListener implements CommandExecutor {
 				return true;
 			}
 			switch(subCommand) {
-				// Player
+				//region Player Commands
 				case "help": return CommandHelp.run(cmd);
 				case "rename": return CommandRename.run(cmd, "havenbags.rename");
 				case "open": return CommandOpen.run(cmd, "havenbags.ethereal");
@@ -71,8 +71,9 @@ public class CommandListener implements CommandExecutor {
 				case "untrust": return CommandUntrust.run(cmd, "havenbags.trust");
 				case "autopickup": return CommandAutopickup.run(cmd, "havenbags.autopickup");
 				case "empty": return CommandEmpty.run(cmd, "havenbags.empty");
+				//endregion
 
-				//Admin
+				//region Admin Commands
 				case "create": return CommandCreate.run(cmd, "havenbags.create");
 				case "give": return CommandGive.run(cmd, "havenbags.give");
 				case "info": return CommandInfo.run(cmd, "havenbags.info");
@@ -87,6 +88,8 @@ public class CommandListener implements CommandExecutor {
 				case "effect": return CommandEffect.run(cmd, "havenbags.effects");
 				case "size": return CommandSize.run(cmd, "havenbags.size");
 				case "upgradegui": return CommandUpgradeGUI.run(cmd, "havenbags.upgradegui");
+				case "guititle": return CommandGuititle.run(cmd, "havenbags.guititle");
+				//endregion
 			}
 
 			if(sender.isOp()) {

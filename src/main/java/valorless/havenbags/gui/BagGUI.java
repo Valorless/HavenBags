@@ -113,7 +113,7 @@ public class BagGUI implements Listener {
     	if(!this.preview) checkInstances(); // Check for multiple of the same bags
 
 		Bag data = Database.getBagClone(uuid);
-		String title = data.getGuiTitle();
+		String title = Lang.parse(data.getGuiTitle());
 
 		if(title == null) {
 			if (Lang.lang.getBool("per-size-title")) {
