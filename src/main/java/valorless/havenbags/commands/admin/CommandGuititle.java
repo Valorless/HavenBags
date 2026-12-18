@@ -5,8 +5,9 @@ import org.bukkit.inventory.ItemStack;
 import valorless.havenbags.Database;
 import valorless.havenbags.Lang;
 import valorless.havenbags.commands.HBCommand;
+import valorless.havenbags.enums.BagState;
 import valorless.havenbags.items.ItemFactory;
-import valorless.valorlessutils.utils.Utils;
+import valorless.havenbags.persistentdatacontainer.PDC;
 
 import java.util.Arrays;
 
@@ -35,18 +36,25 @@ public class CommandGuititle {
 		ItemStack item = player.getInventory().getItemInMainHand();
 		if(ItemFactory.isBag(item)) {
 			if(ItemFactory.isOwner(item, player)) {
-				try {
-					if(Database.isBagOpen(item)) {
-						player.sendMessage(Lang.get("prefix") + "§cYou cannot change the title of an open bag.");
-						return true;
-					}
+				BagState state = BagState.getState(item);
+				switch (state){
+					case NEW -> PDC.setString(item, "guititle", title);
+					case USED -> {
+						try {
+							if(Database.isBagOpen(item)) {
+								player.sendMessage(Lang.get("prefix") + "§cYou cannot change the title of an open bag.");
+								return true;
+							}
 
-					Database.getBag(ItemFactory.getBagUUID(item)).setGuiTitle(title);
-				} catch (Exception e) {
-					player.sendMessage(Lang.get("prefix") + "§cSomething went wrong.");
-					player.sendMessage(e.getMessage());
-					return true;
+							Database.getBag(ItemFactory.getBagUUID(item)).setGuiTitle(title);
+						} catch (Exception e) {
+							player.sendMessage(Lang.get("prefix") + "§cSomething went wrong.");
+							player.sendMessage(e.getMessage());
+							return true;
+						}
+					}
 				}
+
 				ItemFactory.updateBagLore(item, player);
 			}
 		}
