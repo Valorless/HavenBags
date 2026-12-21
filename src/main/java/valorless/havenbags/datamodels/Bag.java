@@ -44,7 +44,7 @@ public class Bag {
 	/** Item model identifier string */
 	String itemmodel;
 	/** List of trusted player UUIDs */
-	List<String> trusted = new ArrayList<String>();
+	List<String> trusted = new ArrayList<>();
 	/** Autopickup mode string */
 	String autopickup = "null";
 	/** Current weight of the bag */
@@ -52,11 +52,11 @@ public class Bag {
 	/** Maximum weight capacity of the bag */
 	double weightMax;
 	/** List of ItemStacks representing bag contents */
-	List<ItemStack> content = new ArrayList<ItemStack>();
+	List<ItemStack> content = new ArrayList<>();
 	/** Auto-sort enabled flag */
 	private boolean autosort = false;
 	/** Blacklist entries */
-	private List<String> blacklist = new ArrayList<String>();
+	private List<String> blacklist = new ArrayList<>();
 	/** Whitelist mode flag */
 	private boolean whitelist = false;
 	/** Ignore global blacklist flag */
@@ -73,6 +73,8 @@ public class Bag {
 	private boolean autocraft = false;
 	/** Custom GUI title for the bag */
 	private String guiTitle = null;
+
+	private List<ItemStack> voided = new ArrayList<>();
 	
 	/** Indicates if the data has changed since last save */
 	boolean changed = false;
@@ -827,5 +829,15 @@ public class Bag {
      */
     public void setGuiTitle(String guiTitle) {
         this.guiTitle = guiTitle;
+		this.changed = true;
+    }
+
+    public List<ItemStack> getVoided() {
+        return voided;
+    }
+
+    public void setVoided(List<ItemStack> voided) {
+        this.voided = voided;
+		this.changed = true;
     }
 }

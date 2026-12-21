@@ -152,6 +152,9 @@ public class FeaturesGUI implements Listener {
 	int refillingSlot;
 	ToggleButton refilling;
 
+	int voidSlot;
+	ToggleButton voided;
+
 	String filler = "GRAY_STAINED_GLASS_PANE";
 
 	int page = 1;
@@ -194,6 +197,9 @@ public class FeaturesGUI implements Listener {
 
 		this.autoCraftSlot = Main.config.getInt("features-gui.slots.auto-craft.slot");
 		this.autoCraft = createButton("auto-craft");
+
+		this.voidSlot = Main.config.getInt("features-gui.slots.void.slot");
+		this.voided = createButton("void");
 
 		//this.inv = Bukkit.createInventory(player, invSize, Lang.Parse(Main.config.getString("features-gui.title"), player));
 
@@ -305,6 +311,8 @@ public class FeaturesGUI implements Listener {
 				inv.setItem(refillingSlot, data.hasRefill() ? refilling.enabled : refilling.disabled);
 			if (autoCraftSlot != -1)
 				inv.setItem(autoCraftSlot, data.hasAutoCraft() ? autoCraft.enabled : autoCraft.disabled);
+			if (voidSlot != -1)
+				inv.setItem(voidSlot, !data.getVoided().isEmpty() ? voided.enabled : voided.disabled);
 		}
 	}
 
@@ -377,6 +385,7 @@ public class FeaturesGUI implements Listener {
 					event.getRawSlot() != autoSortSlot &&
 					event.getRawSlot() != refillingSlot &&
 					event.getRawSlot() != autoCraftSlot &&
+					event.getRawSlot() != voidSlot &&
 					event.getRawSlot() < invSize) {
 				event.setCancelled(true);
 				return;
@@ -416,6 +425,14 @@ public class FeaturesGUI implements Listener {
 			} else if (event.getRawSlot() == refillingSlot) {
 				if (player.hasPermission("havenbags.refill")) {
 					data.setRefill(!data.hasRefill());
+				} else {
+					player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("no-permission"), player));
+					return;
+				}
+			} else if (event.getRawSlot() == voidSlot) {
+				if (player.hasPermission("havenbags.void")) {
+					new VoidGUI(player, data, bagItem);
+					return;
 				} else {
 					player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("no-permission"), player));
 					return;

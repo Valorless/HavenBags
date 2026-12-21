@@ -777,6 +777,13 @@ public final class ItemFactory {
         }
         placeholders.add(new Placeholder("%bag-autocraft%", Lang.parse(Lang.get("bag-autocraft"), placeholders, player)));
 
+        if(!data.getVoided().isEmpty()) {
+            placeholders.add(new Placeholder("%void%", Lang.parse(Lang.get("bag-void-on"), placeholders, player)));
+        }else {
+            placeholders.add(new Placeholder("%void%", Lang.parse(Lang.get("bag-void-off"), placeholders, player)));
+        }
+        placeholders.add(new Placeholder("%bag-void%", Lang.parse(Lang.get("bag-void"), placeholders, player)));
+
         for(String line : Lang.lang.getStringList("bag-lore-add")) {
             if(line.contains("%bound-to%") && !PDC.getBoolean(bag, "binding")) continue;
             if(line.contains("%bag-effect%")) {
@@ -791,6 +798,7 @@ public final class ItemFactory {
             if(line.contains("%bag-autocraft%") && Lang.lang.getBool("bag-autocraft-off-hide")) continue;
             if(line.contains("%bag-magnet%") && Lang.lang.getBool("bag-magnet-off-hide")) continue;
             if(line.contains("%bag-refill%") && Lang.lang.getBool("bag-refill-off-hide")) continue;
+            if(line.contains("%bag-void%") && Lang.lang.getBool("bag-void-off-hide")) continue;
             lore.add(Lang.parse(line, placeholders, player));
         }
 

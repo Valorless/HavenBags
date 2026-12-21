@@ -631,8 +631,18 @@ public class AutoPickup implements Listener {
 			}
 
 			if(!isItemInFilter(PDC.getString(bag.item, "filter"), item)) {
-				Log.debug("[AutoPickup] " + "Item " + item.getType().toString() + " is not in the filter. Skipping.");
+				Log.debug("[AutoPickup] " + "Item " + item.getType() + " is not in the filter. Skipping.");
 				continue;
+			}
+
+			for(ItemStack v : data.getVoided()){
+				if(v == null) continue;
+				if(v.isSimilar(item)) {
+					Log.debug("[AutoPickup] " + "Item " + item.getType() + " is voided in bag. Destroying.");
+					item.setType(Material.AIR);
+					item.setAmount(0);
+					return true;
+				}
 			}
 
 			List<Placeholder> placeholders = new ArrayList<>();

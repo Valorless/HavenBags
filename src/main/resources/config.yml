@@ -274,6 +274,11 @@ magnet:
   instant: false # This will teleport the items to the player instantly,
   # instead of moving them over time.
 
+# Should bags be able to automatically void items picked up?
+# Based on what is in the bag's void list.
+auto-void:
+  enabled: true
+
 effects:
   refresh-rate: 100 # How often the task should run. 100 ticks = 5s.
 
@@ -475,7 +480,7 @@ features-gui:
         - '&7Automatically craft items in the bag.'
         - '&8Will attempt to craft any 3x3 recipe.'
     magnet:
-      slot: 13
+      slot: 12
       material:
         enabled: LIME_WOOL
         disabled: RED_WOOL
@@ -483,7 +488,7 @@ features-gui:
       lore:
         - '&7Nearby drops will move towards the player.'
     auto-sort:
-      slot: 15
+      slot: 13
       material:
         enabled: LIME_WOOL
         disabled: RED_WOOL
@@ -491,13 +496,21 @@ features-gui:
       lore:
         - '&7Automatically sort items in the bag.'
     refilling:
-      slot: 17
+      slot: 14
       material:
         enabled: LIME_WOOL
         disabled: RED_WOOL
       name: '&eAuto-Refill'
       lore:
         - '&7Automatically refill stacks in the inventory from the bag.'
+    void:
+      slot: 15
+      material:
+        enabled: LIME_WOOL
+        disabled: RED_WOOL
+      name: '&eAuto-Void'
+      lore:
+        - '&7Automatically trash items picked up.'
   pages-customization:
     # "rows" of 6 means 5 rows of items, and 1 row of buttons.
     # The buttons are always in the bottom row.

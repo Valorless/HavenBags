@@ -170,6 +170,7 @@ public class DatabaseUtils {
 			String safe = "\"" + data.getGuiTitle().replace("\"", "\\\"") + "\"";
 			text += String.format(", guititle:%s", safe);
 		}
+		text += String.format(", voided:%s", JsonUtils.toJson(data.getVoided()));
 
 		text += "}";
 		//Log.Info(Main.plugin, text);
@@ -196,6 +197,7 @@ public class DatabaseUtils {
         if(extra.containsKey("tooltip")) data.setTooltipStyle(parseNamespacedKey((String) extra.get("tooltip")));
 		if(extra.containsKey("autocraft")) data.setAutoCraft((Boolean) extra.get("autocraft"));
 		if(extra.containsKey("guititle")) data.setGuiTitle((String) extra.get("guititle"));
+		if(extra.containsKey("voided")) data.setVoided(loadContent(extra.get("voided").toString(), data.getUuid()));
 	}
 	
 	/**

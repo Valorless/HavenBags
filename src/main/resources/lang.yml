@@ -197,6 +197,8 @@ bag-lore:
 # %bag-trusted%
 # %bag-autosort%
 # %bag-magnet%
+# %bag-refill%
+# %bag-void%
 # %bag-weight% ------- Uses the 'weight-lore' from weight.yml.
 ## Extra
 # %slots-used% - How many used slots in the bag.
@@ -211,6 +213,7 @@ bag-lore-add:
  - '%bag-autosort%'
  - '%bag-magnet%'
  - '%bag-refill%'
+ - '%bag-void%'
  - '%bag-weight%'
  # Bag content will always be at the bottom.
 
@@ -297,6 +300,18 @@ bag-autocraft-off: '&cOff'
 
 # Should the be hidden if 'off' ?
 bag-autocraft-off-hide: false
+
+# If the bag has void enabled.
+# %void% - bag-void-on or bag-void-off, depending on on/off.
+bag-void: '&7Auto-Void: %void%'
+bag-void-on: '&aOn'
+bag-void-off: '&cOff'
+
+# Should the be hidden if 'off' ?
+bag-void-off-hide: false
+
+# Title for the auto-void GUI.
+void-title: 'Auto-Void'
 
 ############################################################
 # +------------------------------------------------------+ #
