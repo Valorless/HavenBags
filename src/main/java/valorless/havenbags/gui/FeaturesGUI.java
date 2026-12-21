@@ -2,7 +2,6 @@ package valorless.havenbags.gui;
 
 import com.nexomc.nexo.api.NexoItems;
 import io.th0rgal.oraxen.api.OraxenItems;
-import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -153,7 +152,10 @@ public class FeaturesGUI implements Listener {
 	ToggleButton refilling;
 
 	int voidSlot;
-	ToggleButton voided;
+	ToggleButton autoVoid;
+
+	int foodSlot;
+	ToggleButton autoFood;
 
 	String filler = "GRAY_STAINED_GLASS_PANE";
 
@@ -198,8 +200,11 @@ public class FeaturesGUI implements Listener {
 		this.autoCraftSlot = Main.config.getInt("features-gui.slots.auto-craft.slot");
 		this.autoCraft = createButton("auto-craft");
 
-		this.voidSlot = Main.config.getInt("features-gui.slots.void.slot");
-		this.voided = createButton("void");
+		this.voidSlot = Main.config.getInt("features-gui.slots.auto-void.slot");
+		this.autoVoid = createButton("auto-void");
+
+		this.foodSlot = Main.config.getInt("features-gui.slots.auto-eat.slot");
+		this.autoFood = createButton("auto-eat");
 
 		//this.inv = Bukkit.createInventory(player, invSize, Lang.Parse(Main.config.getString("features-gui.title"), player));
 
@@ -312,7 +317,9 @@ public class FeaturesGUI implements Listener {
 			if (autoCraftSlot != -1)
 				inv.setItem(autoCraftSlot, data.hasAutoCraft() ? autoCraft.enabled : autoCraft.disabled);
 			if (voidSlot != -1)
-				inv.setItem(voidSlot, !data.getVoided().isEmpty() ? voided.enabled : voided.disabled);
+				inv.setItem(voidSlot, data.hasVoided() ? autoVoid.enabled : autoVoid.disabled);
+			if (foodSlot != -1)
+				inv.setItem(foodSlot, data.hasFood() ? autoFood.enabled : autoFood.disabled);
 		}
 	}
 
@@ -386,6 +393,7 @@ public class FeaturesGUI implements Listener {
 					event.getRawSlot() != refillingSlot &&
 					event.getRawSlot() != autoCraftSlot &&
 					event.getRawSlot() != voidSlot &&
+					event.getRawSlot() != foodSlot &&
 					event.getRawSlot() < invSize) {
 				event.setCancelled(true);
 				return;
@@ -430,8 +438,16 @@ public class FeaturesGUI implements Listener {
 					return;
 				}
 			} else if (event.getRawSlot() == voidSlot) {
-				if (player.hasPermission("havenbags.void")) {
+				if (player.hasPermission("havenbags.autovoid")) {
 					new VoidGUI(player, data, bagItem);
+					return;
+				} else {
+					player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("no-permission"), player));
+					return;
+				}
+			} else if (event.getRawSlot() == foodSlot) {
+				if (player.hasPermission("havenbags.autoeat")) {
+					new FoodGUI(player, data, bagItem);
 					return;
 				} else {
 					player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("no-permission"), player));

@@ -198,7 +198,8 @@ bag-lore:
 # %bag-autosort%
 # %bag-magnet%
 # %bag-refill%
-# %bag-void%
+# %bag-autovoid%
+# %bag-autoeat%
 # %bag-weight% ------- Uses the 'weight-lore' from weight.yml.
 ## Extra
 # %slots-used% - How many used slots in the bag.
@@ -213,7 +214,8 @@ bag-lore-add:
  - '%bag-autosort%'
  - '%bag-magnet%'
  - '%bag-refill%'
- - '%bag-void%'
+ - '%bag-autovoid%'
+ - '%bag-autoeat%'
  - '%bag-weight%'
  # Bag content will always be at the bottom.
 
@@ -267,7 +269,7 @@ bag-trusted: '&7Trusted: %trusted%'
 
 # If the bag has auto-sort enabled.
 # %sorting% - bag-autosort-on or bag-autosort-off, depending on on/off.
-bag-autosort: '&7Auto-Sort: %sorting%'
+bag-autosort: '&7Auto Sort: %sorting%'
 bag-autosort-on: '&aOn'
 bag-autosort-off: '&cOff'
 
@@ -294,7 +296,7 @@ bag-refill-off-hide: false
 
 # If the bag has auto-craft enabled.
 # %crafting% - bag-autocraft-on or bag-autocraft-off, depending on on/off.
-bag-autocraft: '&7Auto-Craft: %crafting%'
+bag-autocraft: '&7Auto Craft: %crafting%'
 bag-autocraft-on: '&aOn'
 bag-autocraft-off: '&cOff'
 
@@ -302,16 +304,28 @@ bag-autocraft-off: '&cOff'
 bag-autocraft-off-hide: false
 
 # If the bag has void enabled.
-# %void% - bag-void-on or bag-void-off, depending on on/off.
-bag-void: '&7Auto-Void: %void%'
-bag-void-on: '&aOn'
-bag-void-off: '&cOff'
+# %void% - bag-autovoid-on or bag-autovoid-off, depending on on/off.
+bag-autovoid: '&7Auto Void: %void%'
+bag-autovoid-on: '&aOn'
+bag-autovoid-off: '&cOff'
 
 # Should the be hidden if 'off' ?
-bag-void-off-hide: false
+bag-autovoid-off-hide: false
 
 # Title for the auto-void GUI.
-void-title: 'Auto-Void'
+autovoid-title: 'Auto-Void'
+
+# If the bag has food enabled.
+# %food% - bag-autoeat-on or bag-autoeat-off, depending on on/off.
+bag-autoeat: '&7Auto Eat: %food%'
+bag-autoeat-on: '&aOn'
+bag-autoeat-off: '&cOff'
+
+# Should the be hidden if 'off' ?
+bag-autoeat-off-hide: false
+
+# Title for the auto-eat GUI.
+autoeat-title: 'Auto-Eat'
 
 ############################################################
 # +------------------------------------------------------+ #

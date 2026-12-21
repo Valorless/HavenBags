@@ -279,6 +279,18 @@ magnet:
 # Based on what is in the bag's void list.
 auto-void:
   enabled: true
+  # InventoryType used for the GUI. Must be a valid InventoryType.
+  # Ideally use either HOPPER or DISPENSER/DROPPER, as they are small and simple.
+  size: HOPPER
+
+# Should bags be able to automatically eat food in the bag?
+# Based on what is in the bag's food list.
+auto-eat:
+  enabled: true
+  # InventoryType used for the GUI. Must be a valid InventoryType.
+  # Ideally use either HOPPER or DISPENSER/DROPPER, as they are small and simple.
+  size: DISPENSER
+  sound: true # Should we play the eating sound when eating food from the bag?
 
 effects:
   refresh-rate: 100 # How often the task should run. 100 ticks = 5s.
@@ -460,7 +472,7 @@ features-gui:
   # Slot can also be set to -1 to disable.
   slots:
     auto-pickup:
-      slot: 9
+      slot: 10
       material:
         # Supports Nexo by doing 'nexo:id'.
         # nexo:nexo-id
@@ -504,7 +516,7 @@ features-gui:
       name: '&eAuto-Refill'
       lore:
         - '&7Automatically refill stacks in the inventory from the bag.'
-    void:
+    auto-void:
       slot: 15
       material:
         enabled: LIME_WOOL
@@ -512,6 +524,14 @@ features-gui:
       name: '&eAuto-Void'
       lore:
         - '&7Automatically trash items picked up.'
+    auto-eat:
+      slot: 16
+      material:
+        enabled: LIME_WOOL
+        disabled: RED_WOOL
+      name: '&eAuto-Eat'
+      lore:
+        - '&7Automatically eat food from the bag.'
   pages-customization:
     # "rows" of 6 means 5 rows of items, and 1 row of buttons.
     # The buttons are always in the bottom row.

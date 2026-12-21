@@ -74,8 +74,11 @@ public class Bag {
 	/** Custom GUI title for the bag */
 	private String guiTitle = null;
 
+	/** Item filters configured for the bag's Auto-Void feature. */
 	private List<ItemStack> voided = new ArrayList<>();
-	
+	/** Food stacks configured for the bag's Auto-Eat feature. */
+	private List<ItemStack> food = new ArrayList<>();
+
 	/** Indicates if the data has changed since last save */
 	boolean changed = false;
 	/** Indicates if the bag is currently open */
@@ -832,12 +835,61 @@ public class Bag {
 		this.changed = true;
     }
 
-    public List<ItemStack> getVoided() {
+	/**
+	 * Gets the mutable list of item filters configured for Auto-Void.
+	 *
+	 * @return Auto-Void item filters
+	 */
+	public List<ItemStack> getVoided() {
         return voided;
     }
 
+	/**
+	 * Checks whether at least one valid item filter is configured for Auto-Void.
+	 * Null and air entries are ignored.
+	 *
+	 * @return {@code true} if the list contains a non-null, non-air item
+	 */
+	public boolean hasVoided() {
+		return voided.stream().anyMatch(item -> item != null && item.getType() != Material.AIR);
+	}
+
+	/**
+	 * Replaces the item filters configured for Auto-Void.
+	 *
+	 * @param voided new Auto-Void item filters
+	 */
     public void setVoided(List<ItemStack> voided) {
         this.voided = voided;
 		this.changed = true;
     }
+
+	/**
+	 * Gets the mutable list of food stacks configured for Auto-Eat.
+	 *
+	 * @return Auto-Eat food stacks
+	 */
+	public List<ItemStack> getFood() {
+		return food;
+	}
+
+	/**
+	 * Replaces the food stacks configured for Auto-Eat.
+	 *
+	 * @param food new Auto-Eat food stacks
+	 */
+	public void setFood(List<ItemStack> food) {
+		this.food = food;
+		this.changed = true;
+	}
+
+	/**
+	 * Checks whether at least one valid food stack is configured for Auto-Eat.
+	 * Null and air entries are ignored.
+	 *
+	 * @return {@code true} if the list contains a non-null, non-air item
+	 */
+	public boolean hasFood() {
+		return food.stream().anyMatch(item -> item != null && item.getType() != Material.AIR);
+	}
 }

@@ -171,6 +171,7 @@ public class DatabaseUtils {
 			text += String.format(", guititle:%s", safe);
 		}
 		text += String.format(", voided:%s", JsonUtils.toJson(data.getVoided()));
+		text += String.format(", food:%s", JsonUtils.toJson(data.getFood()));
 
 		text += "}";
 		//Log.Info(Main.plugin, text);
@@ -198,6 +199,7 @@ public class DatabaseUtils {
 		if(extra.containsKey("autocraft")) data.setAutoCraft((Boolean) extra.get("autocraft"));
 		if(extra.containsKey("guititle")) data.setGuiTitle((String) extra.get("guititle"));
 		if(extra.containsKey("voided")) data.setVoided(loadContent(extra.get("voided").toString(), data.getUuid()));
+		if(extra.containsKey("food")) data.setFood(loadContent(extra.get("food").toString(), data.getUuid()));
 	}
 	
 	/**

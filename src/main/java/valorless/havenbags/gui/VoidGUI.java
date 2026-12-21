@@ -21,11 +21,26 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+/**
+ * Inventory interface for configuring which items a bag automatically voids.
+ * <p>
+ * Each slot accepts one item as a filter. The configured list is saved to the
+ * bag when the inventory closes.
+ * </p>
+ */
 public class VoidGUI implements Listener {
 
+	/** Describes whether the clicked slot and cursor currently contain items. */
 	public enum State {
 		ClickCursor, ClickNoCursor, NoClickCursor, NoClickNoCursor;
 
+		/**
+		 * Determines the click state from the clicked item and cursor item.
+		 *
+		 * @param clicked item in the clicked slot, or {@code null}
+		 * @param cursor item on the cursor, or {@code null}
+		 * @return the corresponding click state
+		 */
 		public static State get(ItemStack clicked, ItemStack cursor){
 
 			if(clicked == null || clicked.getType().isAir()){
@@ -45,16 +60,16 @@ public class VoidGUI implements Listener {
 	}
 
 	/**
-	 * Static class to keep track of all open UpgradeGUIs.
+	 * Tracks currently open void GUIs.
 	 * Used to close all open GUIs when the server stops or the plugin is disabled.
 	 */
 	public static class OpenGUIs {
 
-		// Static map of Players -> their open UpgradeGUI
+		// Static map of Players -> their open VoidGUI
 		private static final HashMap<Player, VoidGUI> guis = new HashMap<>();
 
 		/**
-		 * Registers an opened features GUI for a player.
+		 * Registers an opened void GUI for a player.
 		 *
 		 * @param player player that owns the open GUI
 		 * @param gui open GUI instance
@@ -112,18 +127,29 @@ public class VoidGUI implements Listener {
 		}
 
 		/**
-		 * Closes every tracked features GUI.
+		 * Closes every tracked void GUI.
 		 */
 		public static void closeAll() {
 			guis.forEach((player, gui) -> gui.close());
 		}
 	}
 
+	/** Inventory displayed for editing the bag's void filters. */
 	private final Inventory inv;
+	/** Bag data whose void filters are being edited. */
 	public Bag data;
+	/** Player editing the void filters. */
 	public Player player;
+	/** Bag item associated with the edited data. */
 	public ItemStack bagItem;
 
+	/**
+	 * Creates and opens a void-filter editor for a bag.
+	 *
+	 * @param player player editing the filters
+	 * @param data bag data to edit
+	 * @param bagItem item representing the bag
+	 */
 	public VoidGUI(Player player, Bag data, ItemStack bagItem) {
 		Main.registerListener(this);
 
@@ -131,8 +157,9 @@ public class VoidGUI implements Listener {
 		this.bagItem = bagItem;
 		this.data = data;
 
-		String title = Lang.parse(Lang.get("void-title"));
-		inv = Bukkit.createInventory(player, InventoryType.HOPPER, title);
+		String title = Lang.parse(Lang.get("autovoid-title"));
+		InventoryType type = InventoryType.valueOf(Main.config.getString("auto-void.size").toUpperCase());
+		inv = Bukkit.createInventory(player, type, title);
 
 		inv.setMaxStackSize(1);
 		inv.setStorageContents(data.getVoided().toArray(new ItemStack[0]));
@@ -140,6 +167,12 @@ public class VoidGUI implements Listener {
 		player.openInventory(inv);
 	}
 
+	/**
+	 * Handles clicks in the editor, allowing single-item filter entries while
+	 * preventing shift-click transfers.
+	 *
+	 * @param e inventory click event
+	 */
 	@EventHandler
 	public void onInventoryClick(InventoryClickEvent e) {
 		if (!e.getInventory().equals(inv)) return;
@@ -182,18 +215,33 @@ public class VoidGUI implements Listener {
 
 	}
 
+	/**
+	 * Prevents dragging items across the editor inventory.
+	 *
+	 * @param e inventory drag event
+	 */
 	@EventHandler
 	public void onInventoryDrag(InventoryDragEvent e) {
 		if (!e.getInventory().equals(inv)) return;
 		e.setCancelled(true);
 	}
 
+	/**
+	 * Saves the edited void filters when this editor is closed.
+	 *
+	 * @param e inventory close event
+	 */
 	@EventHandler
 	public void onInventoryClose(final InventoryCloseEvent e) {
 		if (!e.getInventory().equals(inv)) return;
 		close();
 	}
 
+	/**
+	 * Saves the editor contents, refreshes the bag display, and unregisters this listener.
+	 *
+	 * @return {@code true} after the editor is closed and saved
+	 */
 	public boolean close() {
 		List<ItemStack> voided = new ArrayList<>();
 		for(int i = 0; i < inv.getSize(); i++) {
@@ -202,8 +250,7 @@ public class VoidGUI implements Listener {
 
 		data.setVoided(voided);
 
-		ItemFactory.updateUsed(bagItem, data, player);
-
+		Main.runTaskLater(() -> ItemFactory.updateBagLore(bagItem, player), 1);
 
 		Log.debug("[VoidGUI] Unregistering listener for " + player.getName());
 		//Unregister this GUI from listening to events.

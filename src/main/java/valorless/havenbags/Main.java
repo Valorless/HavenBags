@@ -11,6 +11,7 @@ import valorless.havenbags.database.*;
 import valorless.havenbags.features.*;
 import valorless.havenbags.features.bag.*;
 import valorless.havenbags.gui.FeaturesGUI;
+import valorless.havenbags.gui.FoodGUI;
 import valorless.havenbags.gui.UpgradeGUI;
 import valorless.havenbags.gui.VoidGUI;
 import valorless.havenbags.hooks.*;
@@ -239,6 +240,7 @@ public final class Main extends JavaPlugin implements Listener {
     	Insurance.shutdown(); // Save insurance data.
 		FeaturesGUI.OpenGUIs.closeAll(); // Close all open features GUIs.
 		VoidGUI.OpenGUIs.closeAll(); // Close all open void GUIs.
+		FoodGUI.OpenGUIs.closeAll(); // Close all open food GUIs.
 
 		listeners.forEach(HandlerList::unregisterAll);
 		HandlerList.unregisterAll(plugin);
@@ -295,6 +297,7 @@ public final class Main extends JavaPlugin implements Listener {
     	BagEffects.shutdown();
     	UpgradeGUI.OpenGUIs.closeAll();
 		VoidGUI.OpenGUIs.closeAll();
+		FoodGUI.OpenGUIs.closeAll();
     	SkinCache.shutdown();
     	EtherealBags.shutdown();
     	Insurance.shutdown();
@@ -358,6 +361,7 @@ public final class Main extends JavaPlugin implements Listener {
 		BagEffects.init();
 		BagCache.Observer.init();
 		SkinCache.init();
+		AutoEat.init();
 
 		registerListener(this);
 		registerListener(new NoteBlockUtils());

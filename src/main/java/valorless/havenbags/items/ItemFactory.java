@@ -777,12 +777,19 @@ public final class ItemFactory {
         }
         placeholders.add(new Placeholder("%bag-autocraft%", Lang.parse(Lang.get("bag-autocraft"), placeholders, player)));
 
-        if(!data.getVoided().isEmpty()) {
-            placeholders.add(new Placeholder("%void%", Lang.parse(Lang.get("bag-void-on"), placeholders, player)));
+        if(data.hasVoided()) {
+            placeholders.add(new Placeholder("%void%", Lang.parse(Lang.get("bag-autovoid-on"), placeholders, player)));
         }else {
-            placeholders.add(new Placeholder("%void%", Lang.parse(Lang.get("bag-void-off"), placeholders, player)));
+            placeholders.add(new Placeholder("%void%", Lang.parse(Lang.get("bag-autovoid-off"), placeholders, player)));
         }
-        placeholders.add(new Placeholder("%bag-void%", Lang.parse(Lang.get("bag-void"), placeholders, player)));
+        placeholders.add(new Placeholder("%bag-autovoid%", Lang.parse(Lang.get("bag-autovoid"), placeholders, player)));
+
+        if(data.hasFood()) {
+            placeholders.add(new Placeholder("%food%", Lang.parse(Lang.get("bag-autoeat-on"), placeholders, player)));
+        }else {
+            placeholders.add(new Placeholder("%food%", Lang.parse(Lang.get("bag-autoeat-off"), placeholders, player)));
+        }
+        placeholders.add(new Placeholder("%bag-autoeat%", Lang.parse(Lang.get("bag-autoeat"), placeholders, player)));
 
         for(String line : Lang.lang.getStringList("bag-lore-add")) {
             if(line.contains("%bound-to%") && !PDC.getBoolean(bag, "binding")) continue;
@@ -798,7 +805,8 @@ public final class ItemFactory {
             if(line.contains("%bag-autocraft%") && Lang.lang.getBool("bag-autocraft-off-hide")) continue;
             if(line.contains("%bag-magnet%") && Lang.lang.getBool("bag-magnet-off-hide")) continue;
             if(line.contains("%bag-refill%") && Lang.lang.getBool("bag-refill-off-hide")) continue;
-            if(line.contains("%bag-void%") && Lang.lang.getBool("bag-void-off-hide")) continue;
+            if(line.contains("%bag-autovoid%") && Lang.lang.getBool("bag-autovoid-off-hide")) continue;
+            if(line.contains("%bag-autoeat%") && Lang.lang.getBool("bag-autoeat-off-hide")) continue;
             lore.add(Lang.parse(line, placeholders, player));
         }
 

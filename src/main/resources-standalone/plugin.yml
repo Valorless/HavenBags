@@ -58,6 +58,8 @@ permissions:
       havenbags.magnet: true
       havenbags.refill: true
       havenbags.ethereal: true
+      havenbags.autovoid: true
+      havenbags.autoeat: true
   havenbags.admin:
     description: Gives access to all admin commands.
     children:
@@ -214,5 +216,11 @@ permissions:
     default: op
   havenbags.upgradegui:
     description: Allows you to open the Upgrade GUI for a specific player.
+    default: op
+  havenbags.autovoid:
+    description: Allows you to use the auto-void feature.
+    default: op
+  havenbags.autoeat:
+    description: Allows you to use the auto-eat feature.
     default: op
 
