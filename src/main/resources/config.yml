@@ -271,8 +271,9 @@ magnet:
   vertical: false # Should drops ignore gravity to move vertically towards the player?
   require-autopickup: false
   only-autopickup-items: false
-  instant: false # This will teleport the items to the player instantly,
+  # This will teleport the items to the player instantly,
   # instead of moving them over time.
+  instant: false
 
 # Should bags be able to automatically void items picked up?
 # Based on what is in the bag's void list.

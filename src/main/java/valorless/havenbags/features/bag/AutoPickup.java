@@ -635,13 +635,15 @@ public class AutoPickup implements Listener {
 				continue;
 			}
 
-			for(ItemStack v : data.getVoided()){
-				if(v == null) continue;
-				if(v.isSimilar(item)) {
-					Log.debug("[AutoPickup] " + "Item " + item.getType() + " is voided in bag. Destroying.");
-					item.setType(Material.AIR);
-					item.setAmount(0);
-					return true;
+			if(Main.config.getBool("auto-void.enabled")) {
+				for (ItemStack v : data.getVoided()) {
+					if (v == null) continue;
+					if (v.isSimilar(item)) {
+						Log.debug("[AutoPickup] " + "Item " + item.getType() + " is voided in bag. Destroying.");
+						item.setType(Material.AIR);
+						item.setAmount(0);
+						return true;
+					}
 				}
 			}
 
