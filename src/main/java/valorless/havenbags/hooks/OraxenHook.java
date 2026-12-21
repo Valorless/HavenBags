@@ -1,10 +1,15 @@
 package valorless.havenbags.hooks;
 
+import io.th0rgal.oraxen.api.OraxenBlocks;
+import io.th0rgal.oraxen.api.OraxenItems;
 import io.th0rgal.oraxen.api.events.OraxenItemsLoadedEvent;
 import org.bukkit.Bukkit;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import valorless.havenbags.Main;
 import valorless.havenbags.config.Config;
@@ -124,6 +129,70 @@ public class OraxenHook implements Listener {
 		}
 
 		return list;
+	}
+
+	/** Checks if the given item is a Oraxen custom item. */
+	public static Boolean isOraxenItem(ItemStack item) {
+		if (!isHooked()) {
+			return false;
+		}
+		return OraxenItems.exists(item);
+	}
+
+	public static String getItemId(ItemStack item) {
+		if (!isHooked()) {
+			return null;
+		}
+		return OraxenItems.getIdByItem(item);
+	}
+
+	/** Checks if the given item is a Oraxen custom block. */
+	public static Boolean isOraxenBlock(ItemStack item) {
+		if (!isHooked()) {
+			return false;
+		}
+		return OraxenBlocks.isOraxenBlock(getItemId(item));
+	}
+
+	/** Checks if the given block is a Oraxen custom block. */
+	public static Boolean isOraxenBlock(Block block) {
+		if (!isHooked()) {
+			return false;
+		}
+		return OraxenBlocks.isOraxenBlock(block);
+	}
+
+	/** Returns a Oraxen item ItemStack from its id. */
+	public static ItemStack getItem(String id) {
+		if (!isHooked()) {
+			return null;
+		}
+		return OraxenItems.getItemById(id).build();
+	}
+
+	/** Returns BlockData for a Oraxen block id. */
+	public static BlockData getBlockData(String id) {
+		if (!isHooked()) {
+			return null;
+		}
+		return OraxenBlocks.getOraxenBlockData(id);
+	}
+
+	/** Returns the place sound key for a Oraxen note block mechanic id. */
+	@SuppressWarnings("deprecation")
+	public static String getBlockPlaceSound(String id) {
+		if (!isHooked()) {
+			return null;
+		}
+		return OraxenBlocks.getOraxenBlockData(id).getSoundGroup().getPlaceSound().getKey().toString();
+	}
+
+	/** Places a Oraxen block at the specified location. */
+	public static void placeBlock(String id, Block block) {
+		if (!isHooked()) {
+			return;
+		}
+		OraxenBlocks.place(id, block.getLocation());
 	}
 
 }

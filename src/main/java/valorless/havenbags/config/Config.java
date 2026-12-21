@@ -94,6 +94,7 @@ public class Config extends valorless.valorlessutils.config.Config {
      */
     public ItemStack getCustomItem(String key, @Nullable Material defaultValue) {
         String value = getString(key);
+        // Replace with a switch
         try {
             return value.startsWith("nexo:") ?
                     NexoItems.itemFromId(value.replace("nexo:", "")).build() :

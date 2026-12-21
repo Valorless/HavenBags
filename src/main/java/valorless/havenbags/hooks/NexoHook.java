@@ -1,10 +1,15 @@
 package valorless.havenbags.hooks;
 
+import com.nexomc.nexo.api.NexoBlocks;
+import com.nexomc.nexo.api.NexoItems;
 import com.nexomc.nexo.api.events.NexoItemsLoadedEvent;
 import org.bukkit.Bukkit;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import valorless.havenbags.Main;
 import valorless.havenbags.features.CustomBags;
@@ -126,6 +131,69 @@ public class NexoHook implements Listener {
 		}
 
 		return list;
+	}
+
+	/** Checks if the given item is a Nexo custom item. */
+	public static Boolean isNexoItem(ItemStack item) {
+		if (!isHooked()) {
+			return false;
+		}
+		return NexoItems.idFromItem(item) != null;
+	}
+
+	public static String getItemId(ItemStack item) {
+		if (!isHooked()) {
+			return null;
+		}
+		return NexoItems.idFromItem(item);
+	}
+
+	/** Checks if the given item is a Nexo custom block. */
+	public static Boolean isNexoBlock(ItemStack item) {
+		if (!isHooked()) {
+			return false;
+		}
+		return NexoBlocks.isCustomBlock(item);
+	}
+
+	/** Checks if the given block is a Nexo custom block. */
+	public static Boolean isNexoBlock(Block block) {
+		if (!isHooked()) {
+			return false;
+		}
+		return NexoBlocks.isCustomBlock(block);
+	}
+
+	/** Returns a Nexo item ItemStack from its id. */
+	public static ItemStack getItem(String id) {
+		if (!isHooked()) {
+			return null;
+		}
+		return NexoItems.itemFromId(id).build();
+	}
+
+	/** Returns BlockData for a Nexo block id. */
+	public static BlockData getBlockData(String id) {
+		if (!isHooked()) {
+			return null;
+		}
+		return NexoBlocks.blockData(id);
+	}
+
+	/** Returns the place sound key for a Nexo note block mechanic id. */
+	public static String getBlockPlaceSound(String id) {
+		if (!isHooked()) {
+			return null;
+		}
+		return NexoBlocks.noteBlockMechanic(id).getBlockSounds().getPlaceSound();
+	}
+
+	/** Places a Nexo block at the specified location. */
+	public static void placeBlock(String id, Block block) {
+		if (!isHooked()) {
+			return;
+		}
+		NexoBlocks.place(id, block.getLocation());
 	}
 
 }

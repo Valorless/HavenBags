@@ -150,11 +150,6 @@ sound:
     key: 'ITEM_BUNDLE_DROP_CONTENTS'
     volume: 1.0
     pitch: 1.0
-  # Sound played when a bag is dropped due to the inventory being full.
-  inventory-full:
-    key: 'ENTITY_VILLAGER_NO'
-    volume: 1.0
-    pitch: 1.0
 
 # The max amount of bags a player can create.
 # Note that if they lose a bag, they'll need it restored, 
