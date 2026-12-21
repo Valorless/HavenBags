@@ -1,16 +1,11 @@
 package valorless.havenbags.config;
 
-import com.nexomc.nexo.api.NexoItems;
-import io.th0rgal.oraxen.api.OraxenItems;
-import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import valorless.havenbags.ConfigValidation2;
 import valorless.havenbags.Main;
 import valorless.havenbags.annotations.Nullable;
-import valorless.havenbags.datamodels.pairs.Pair;
-import valorless.havenbags.enums.CustomItem;
-import valorless.havenbags.hooks.ItemsAdderHook;
+import valorless.havenbags.items.ItemFactory;
 
 import java.util.List;
 
@@ -96,19 +91,6 @@ public class Config extends valorless.valorlessutils.config.Config {
      * @return resolved item stack or fallback stack when provided
      */
     public ItemStack getCustomItem(String key, @Nullable Material defaultValue) {
-        String value = getString(key);
-        Pair<CustomItem, String> custom = CustomItem.fromKeyAsPair(value);
-        try {
-            return switch (custom.getKey()) {
-                case Nexo -> NexoItems.itemFromId(custom.getValue()).build();
-                case Oraxen -> OraxenItems.getItemById(custom.getValue()).build();
-                case ItemsAdder -> ItemsAdderHook.getItem(custom.getValue());
-                case CraftEngine -> CraftEngineItems.byId(custom.getValue()).buildBukkitItem();
-                default -> new ItemStack(Material.valueOf(value.toUpperCase()));
-            };
-        } catch (Exception e) {
-            e.printStackTrace();
-            return defaultValue == null ? null : new ItemStack(defaultValue);
-        }
+        return ItemFactory.parseCustomItem(getString(key), defaultValue);
     }
 }

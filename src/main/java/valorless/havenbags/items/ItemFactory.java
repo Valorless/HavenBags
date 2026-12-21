@@ -957,8 +957,8 @@ public final class ItemFactory {
      * @return resolved ItemStack or fallback
      */
     public static ItemStack parseCustomItem(String value, @Nullable Material defaultValue) {
-        Pair<CustomItem, String> custom = CustomItem.fromKeyAsPair(value);
         try {
+            Pair<CustomItem, String> custom = CustomItem.fromKeyAsPair(value);
             return switch (custom.getKey()) {
                 case Nexo -> NexoItems.itemFromId(custom.getValue()).build();
                 case Oraxen -> OraxenItems.getItemById(custom.getValue()).build();
