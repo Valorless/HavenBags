@@ -79,6 +79,7 @@ public class AutoEat implements Listener {
 								}
 								FoodLevelChangeEvent again = new FoodLevelChangeEvent(player, player.getFoodLevel(), item);
 								Bukkit.getServer().getPluginManager().callEvent(again);
+								player.swingMainHand();
 							}, 1L);
 							item.setAmount(item.getAmount() - 1);
 							ate = true;
