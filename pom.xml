@@ -107,10 +107,10 @@
                             </resources>
                         </configuration>
                     </execution>
-                    <!-- Copy & filter the standalone plugin.yml (no depend: ValorlessUtils) -->
+                    <!-- Copy and filter the canonical plugin.yml for standalone packaging. -->
                     <execution>
                         <id>copy-standalone-resources</id>
-                        <phase>prepare-package</phase>
+                        <phase>test</phase>
                         <goals>
                             <goal>copy-resources</goal>
                         </goals>
@@ -118,8 +118,11 @@
                             <outputDirectory>${project.build.directory}/classes-standalone</outputDirectory>
                             <resources>
                                 <resource>
-                                    <directory>src/main/resources-standalone</directory>
+                                    <directory>src/main/resources</directory>
                                     <filtering>true</filtering>
+                                    <includes>
+                                        <include>plugin.yml</include>
+                                    </includes>
                                 </resource>
                             </resources>
                         </configuration>
@@ -198,6 +201,26 @@
             <artifactId>maven-antrun-plugin</artifactId>
             <version>3.1.0</version>
             <executions>
+                <execution>
+                    <id>prepare-standalone-plugin-yml</id>
+                    <phase>prepare-package</phase>
+                    <goals>
+                        <goal>run</goal>
+                    </goals>
+                    <configuration>
+                        <target>
+                            <replace file="${project.build.directory}/classes-standalone/plugin.yml"
+                                     token="version: version-number"
+                                     value="version: ${project.version}.${buildNumber}"/>
+                            <replace file="${project.build.directory}/classes-standalone/plugin.yml"
+                                     token="standalone: false"
+                                     value="standalone: true"/>
+                            <replace file="${project.build.directory}/classes-standalone/plugin.yml"
+                                     token="depend: [ValorlessUtils]"
+                                     value=""/>
+                        </target>
+                    </configuration>
+                </execution>
                 <execution>
                     <id>delete-original-jar</id>
                     <phase>verify</phase>
