@@ -282,6 +282,12 @@ auto-void:
   # InventoryType used for the GUI. Must be a valid InventoryType.
   # Ideally use either HOPPER or DISPENSER/DROPPER, as they are small and simple.
   size: HOPPER
+  # Should we play the void sound when voiding items from the bag?
+  sound:
+    enabled: true
+    key: 'BLOCK_LAVA_EXTINGUISH'
+    volume: 0.3
+    pitch: 1.0
 
 # Should bags be able to automatically eat food in the bag?
 # Based on what is in the bag's food list.

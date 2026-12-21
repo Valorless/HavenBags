@@ -642,6 +642,13 @@ public class AutoPickup implements Listener {
 						Log.debug("[AutoPickup] " + "Item " + item.getType() + " is voided in bag. Destroying.");
 						item.setType(Material.AIR);
 						item.setAmount(0);
+						if(Main.config.getBool("auto-void.sound.enabled")) {
+							Sound s = new Sound(
+									Main.config.getString("auto-void.sound.key"),
+									Main.config.getDouble("auto-void.sound.volume"),
+									Main.config.getDouble("auto-void.sound.pitch"));
+							s.play(player);
+						}
 						return true;
 					}
 				}
