@@ -11,6 +11,10 @@ import org.yaml.snakeyaml.Yaml;
 import valorless.havenbags.Database;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.PluginTags;
+import valorless.havenbags.hooks.CraftEngineHook;
+import valorless.havenbags.hooks.ItemsAdderHook;
+import valorless.havenbags.hooks.NexoHook;
+import valorless.havenbags.hooks.OraxenHook;
 import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.logging.Log;
 import valorless.havenbags.persistentdatacontainer.PDC;
@@ -159,39 +163,20 @@ public class BagWeight {
      */
     // Check for items from other plugins, like Nexo, Oraxen, etc.
     public static Double checkPlugins(ItemStack item) {
-        // Assuming plugins use PDC.
-        List<PluginTags> pluginTags = List.of(
-                new PluginTags("Nexo", "nexo:", "id"),
-                new PluginTags("Oraxen", "oraxen:", "id")
-        );
-
-        for(PluginTags plugin : pluginTags) {
-            if(Main.plugins.getBool("plugins." + plugin.name + ".enabled")) {
-                if(Bukkit.getPluginManager().getPlugin(plugin.name) != null) {
-                    JavaPlugin jplugin = (JavaPlugin)Bukkit.getPluginManager().getPlugin(plugin.name);
-                    try {
-                        return custom.get((plugin.namespace + ":" + Tags.Get(jplugin, item.getItemMeta().getPersistentDataContainer(), plugin.pdcKey, TagType.STRING)).toLowerCase(Locale.ROOT));
-                    }catch (Exception e) {} // Ignore. Faster than checking if it has the itemmeta or tag first.
-                }
-            }
+        if(NexoHook.isNexoItem(item) || NexoHook.isNexoBlock(item)) {
+            return custom.get(("nexo:" + NexoHook.getItemId(item)).toLowerCase(Locale.ROOT));
         }
 
-        if(Main.plugins.getBool("plugins.ItemsAdder.enabled")) {
-            if(Bukkit.getPluginManager().getPlugin("ItemsAdder") != null) {
-                CustomStack citem = CustomStack.byItemStack(item);
-                if(citem != null) {
-                    return custom.get(("itemsadder:" + citem.getId()).toLowerCase(Locale.ROOT));
-                }
-            }
+        if(OraxenHook.isOraxenItem(item) || OraxenHook.isOraxenBlock(item)) {
+            return custom.get(("oraxen:" + OraxenHook.getItemId(item)).toLowerCase(Locale.ROOT));
         }
 
-        if(Main.plugins.getBool("plugins.CraftEngine.enabled")) {
-            if(Bukkit.getPluginManager().getPlugin("CraftEngine") != null) {
-                BukkitItemDefinition citem = CraftEngineItems.byItemStack(item);
-                if(citem != null) {
-                    return custom.get(("craftengine:" + citem.id().toString()).toLowerCase(Locale.ROOT));
-                }
-            }
+        if(ItemsAdderHook.isItemsAdderItem(item) || ItemsAdderHook.isItemsAdderBlock(item)) {
+            return custom.get(("itemsadder:" + ItemsAdderHook.getItemId(item)).toLowerCase(Locale.ROOT));
+        }
+
+        if(CraftEngineHook.isCraftEngineItem(item)) {
+            return custom.get(("craftengine:" + CraftEngineHook.getItemId(item)).toLowerCase(Locale.ROOT));
         }
 
         if(item.hasItemMeta() && item.getItemMeta().hasCustomModelData()) {

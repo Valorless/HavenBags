@@ -1,9 +1,6 @@
 package valorless.havenbags.features.bag;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import net.momirealms.craftengine.bukkit.item.BukkitItemDefinition;
@@ -35,6 +32,10 @@ import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.Sound;
 import valorless.havenbags.enums.BagState;
 import valorless.havenbags.features.BagWeight;
+import valorless.havenbags.hooks.CraftEngineHook;
+import valorless.havenbags.hooks.ItemsAdderHook;
+import valorless.havenbags.hooks.NexoHook;
+import valorless.havenbags.hooks.OraxenHook;
 import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.TextFeatures;
@@ -852,6 +853,23 @@ public class AutoPickup implements Listener {
 	 * @return {@code true} when a plugin/custom id matches
 	 */
 	public static Boolean checkPlugins(List<String> entries, ItemStack item) {
+		if(NexoHook.isNexoItem(item) || NexoHook.isNexoBlock(item)) {
+			return entries.contains("nexo:" + NexoHook.getItemId(item).toLowerCase(Locale.ROOT));
+		}
+
+		if(OraxenHook.isOraxenItem(item) || OraxenHook.isOraxenBlock(item)) {
+			return entries.contains("oraxen:" + OraxenHook.getItemId(item).toLowerCase(Locale.ROOT));
+		}
+
+		if(ItemsAdderHook.isItemsAdderItem(item) || ItemsAdderHook.isItemsAdderBlock(item)) {
+			return entries.contains("itemsadder:" + ItemsAdderHook.getItemId(item).toLowerCase(Locale.ROOT));
+		}
+
+		if(CraftEngineHook.isCraftEngineItem(item)) {
+			return entries.contains("craftengine:" + CraftEngineHook.getItemId(item).toLowerCase(Locale.ROOT));
+		}
+
+		/*
 		// Assuming plugins use PDC.
 		List<PluginTags> pluginTags = List.of(
 				new PluginTags("Nexo", "nexo:", "id"),
@@ -890,8 +908,8 @@ public class AutoPickup implements Listener {
 				}
 			}
 		}
-		
-		/*
+
+
 		if(Main.plugins.GetBool("plugins.Oraxen.enabled")) {
 			if(Bukkit.getPluginManager().getPlugin("Oraxen") != null) {
 				JavaPlugin oraxen = (JavaPlugin)Bukkit.getPluginManager().getPlugin("Oraxen");
