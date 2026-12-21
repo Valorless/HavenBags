@@ -4,7 +4,6 @@ import java.util.*;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
-import com.nexomc.nexo.api.NexoItems;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -174,20 +173,18 @@ public class HavenBags {
 	 * @return configured bag display item, or {@code null} for invalid config
 	 */
 	public static ItemStack getDisplayBagItem() {
-		ItemStack bagItem;
 		String bagTexture = Main.config.getString("bag.texture");
 
-		if(Main.config.getString("bag.type.material").startsWith("nexo:")){
-			String nexoId = Main.config.getString("bag.type.material").substring(5);
-			return NexoItems.exists(nexoId) ? NexoItems.itemFromId(nexoId).build() : new ItemStack(Material.PLAYER_HEAD);
-		}
-		if(Main.config.getString("bag.type").equalsIgnoreCase("HEAD")){
-			bagItem = HeadCreator.itemFromBase64(bagTexture);
-		} else if(Main.config.getString("bag.type").equalsIgnoreCase("ITEM")) {
-			bagItem = new ItemStack(Main.config.getMaterial("bag.material"));
-		} else {
-			Log.error(Lang.get("prefix") + "&cbag.type must be either HEAD or ITEM.");
-			return null;
+		ItemStack bagItem = Main.config.getCustomItem("bag.type.material", null);
+		if(bagItem == null){
+			if(Main.config.getString("bag.type").equalsIgnoreCase("HEAD")){
+				bagItem = HeadCreator.itemFromBase64(bagTexture);
+			} else if(Main.config.getString("bag.type").equalsIgnoreCase("ITEM")) {
+				bagItem = new ItemStack(Main.config.getMaterial("bag.material"));
+			} else {
+				Log.error(Lang.get("prefix") + "&cbag.type must be either HEAD or ITEM.");
+				return null;
+			}
 		}
 		return bagItem;
 	}

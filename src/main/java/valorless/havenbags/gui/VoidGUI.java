@@ -130,7 +130,7 @@ public class VoidGUI implements Listener {
 		 * Closes every tracked void GUI.
 		 */
 		public static void closeAll() {
-			guis.forEach((player, gui) -> gui.close());
+			guis.forEach((player, gui) -> gui.close(true));
 		}
 	}
 
@@ -234,7 +234,7 @@ public class VoidGUI implements Listener {
 	@EventHandler
 	public void onInventoryClose(final InventoryCloseEvent e) {
 		if (!e.getInventory().equals(inv)) return;
-		close();
+		close(false);
 	}
 
 	/**
@@ -242,7 +242,7 @@ public class VoidGUI implements Listener {
 	 *
 	 * @return {@code true} after the editor is closed and saved
 	 */
-	public boolean close() {
+	public boolean close(boolean forced) {
 		List<ItemStack> voided = new ArrayList<>();
 		for(int i = 0; i < inv.getSize(); i++) {
 			voided.add(inv.getItem(i));
@@ -255,6 +255,8 @@ public class VoidGUI implements Listener {
 		Log.debug("[VoidGUI] Unregistering listener for " + player.getName());
 		//Unregister this GUI from listening to events.
 		Main.unregisterListener(this);
+
+		if (!forced) Main.runTaskLater(() -> new FeaturesGUI(player, bagItem, data), 1);
 
 		return true;
 	}

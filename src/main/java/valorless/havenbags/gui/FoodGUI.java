@@ -129,7 +129,7 @@ public class FoodGUI implements Listener {
 		 * Closes every tracked food configuration GUI.
 		 */
 		public static void closeAll() {
-			guis.forEach((player, gui) -> gui.close());
+			guis.forEach((player, gui) -> gui.close(true));
 		}
 	}
 
@@ -233,7 +233,7 @@ public class FoodGUI implements Listener {
 	@EventHandler
 	public void onInventoryClose(final InventoryCloseEvent e) {
 		if (!e.getInventory().equals(inv)) return;
-		close();
+		close(false);
 	}
 
 	/**
@@ -241,7 +241,7 @@ public class FoodGUI implements Listener {
 	 *
 	 * @return {@code true} after the editor is closed and saved
 	 */
-	public boolean close() {
+	public boolean close(boolean forced) {
 		List<ItemStack> food = new ArrayList<>();
 		for(int i = 0; i < inv.getSize(); i++) {
 			food.add(inv.getItem(i));
@@ -255,6 +255,8 @@ public class FoodGUI implements Listener {
 		Log.debug("[FoodGUI] Unregistering listener for " + player.getName());
 		//Unregister this GUI from listening to events.
 		Main.unregisterListener(this);
+
+		if (!forced) Main.runTaskLater(() -> new FeaturesGUI(player, bagItem, data), 1);
 
 		return true;
 	}

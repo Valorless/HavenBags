@@ -49,21 +49,8 @@ public class CustomBags {
 		//Log.Info(Main.plugin, file.getConfigurationSection("bags").getKeys(false).toString());
 
 		for (String key : list()) {
-			ItemStack item;
-			String material = file.getString(String.format("bags.%s.material", key));
-			if(material.startsWith("nexo:")){
-				String nexoId = material.substring(5);
-				item = NexoItems.exists(nexoId) ? NexoItems.itemFromId(nexoId).build() : new ItemStack(Material.PLAYER_HEAD);
-			}
-			else if(material.startsWith("oraxen:")){
-				String oraxenId = material.substring(7);
-				item = OraxenItems.getItemById(oraxenId).build();
-			}
-			else if(material.startsWith("craftengine:")){
-				String craftengineId = material.substring(12);
-				item = CraftEngineItems.byId(craftengineId).buildBukkitItem();
-			}
-			else {
+			ItemStack item = file.getCustomItem(String.format("bags.%s.material", key), null);
+			if(item == null){
 				Material mat = file.getMaterial(String.format("bags.%s.material", key));
 				if (mat == Material.PLAYER_HEAD) {
 					String texture = file.getString(String.format("bags.%s.texture", key));
@@ -81,6 +68,7 @@ public class CustomBags {
 					item = new ItemStack(mat);
 				}
 			}
+
 			ItemMeta meta = item.getItemMeta();
 			if(file.hasKey(String.format("bags.%s.displayname", key)))
 				meta.setDisplayName(Lang.parse(file.getString(String.format("bags.%s.displayname", key)), null));

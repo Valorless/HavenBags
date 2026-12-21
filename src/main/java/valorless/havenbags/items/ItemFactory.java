@@ -19,7 +19,9 @@ import valorless.havenbags.Main;
 import valorless.havenbags.annotations.Nullable;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.Placeholder;
+import valorless.havenbags.datamodels.pairs.Pair;
 import valorless.havenbags.enums.BagState;
+import valorless.havenbags.enums.CustomItem;
 import valorless.havenbags.enums.TokenType;
 import valorless.havenbags.features.BagWeight;
 import valorless.havenbags.features.CustomData;
@@ -27,6 +29,7 @@ import valorless.havenbags.features.bag.AutoCraft;
 import valorless.havenbags.features.bag.AutoPickup;
 import valorless.havenbags.features.bag.AutoSorter;
 import valorless.havenbags.features.bag.BagEffects;
+import valorless.havenbags.hooks.ItemsAdderHook;
 import valorless.havenbags.mods.HavenBagsPreview;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.Base64Validator;
@@ -954,15 +957,16 @@ public final class ItemFactory {
      * @return resolved ItemStack or fallback
      */
     public static ItemStack parseCustomItem(String value, @Nullable Material defaultValue) {
+        Pair<CustomItem, String> custom = CustomItem.fromKeyAsPair(value);
         try {
-            return value.startsWith("nexo:") ?
-                    NexoItems.itemFromId(value.replace("nexo:", "")).build() :
-                    value.startsWith("oraxen:") ?
-                            OraxenItems.getItemById(value.replace("oraxen:", "")).build() :
-                            value.startsWith("craftengine:") ?
-                                    CraftEngineItems.byId(value.replace("craftengine:", "")).buildBukkitItem() :
-                                    new ItemStack(Material.valueOf(value.toUpperCase()));
-        }catch (Exception e) {
+            return switch (custom.getKey()) {
+                case Nexo -> NexoItems.itemFromId(custom.getValue()).build();
+                case Oraxen -> OraxenItems.getItemById(custom.getValue()).build();
+                case ItemsAdder -> ItemsAdderHook.getItem(custom.getValue());
+                case CraftEngine -> CraftEngineItems.byId(custom.getValue()).buildBukkitItem();
+                default -> new ItemStack(Material.valueOf(value.toUpperCase()));
+            };
+        } catch (Exception e) {
             e.printStackTrace();
             return defaultValue == null ? null : new ItemStack(defaultValue);
         }

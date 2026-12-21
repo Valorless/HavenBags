@@ -281,13 +281,8 @@ public class FeaturesGUI implements Listener {
 		for(int i = 0; i < f.length; i++) {
 			String slot = String.valueOf(f[i]);
 			String customFiller = Main.config.getString(String.format("features-gui.custom-filler.%s", slot));
-			ItemStack customFillerItem;
-
-			if(customFiller.startsWith("nexo:")){
-				customFillerItem = NexoItems.itemFromId(filler.replace("nexo:", "")).build();
-			}else if(customFiller.startsWith("oraxen:")){
-				customFillerItem = OraxenItems.getItemById(filler.replace("oraxen:", "")).build();
-			}else{
+			ItemStack customFillerItem = ItemFactory.parseCustomItem(customFiller, null);
+			if(customFillerItem == null){
 				customFillerItem = new ItemStack(Material.valueOf(customFiller.toUpperCase()));
 				if(fillerItem.getType() != Material.AIR) {
 					ItemMeta fillMeta = customFillerItem.getItemMeta();

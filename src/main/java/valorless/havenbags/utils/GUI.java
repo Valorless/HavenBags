@@ -14,7 +14,9 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import valorless.havenbags.Lang;
+import valorless.havenbags.Main;
 import valorless.havenbags.enums.GUIAction;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.valorlessutils.utils.Utils;
 
@@ -271,14 +273,13 @@ public class GUI {
     }
 
     private static ItemStack createCustomButton(GUIAction action, GUIButton guiButton) {
-        ItemStack button = guiButton.material.startsWith("nexo:") ?
-                NexoItems.itemFromId(guiButton.material.replace("nexo:", "")).build() :
-                guiButton.material.startsWith("oraxen:") ?
-                        OraxenItems.getItemById(guiButton.material.replace("oraxen:", "")).build() :
-                        guiButton.material.equalsIgnoreCase("default") ?
-                                createButton(action, action.equals(GUIAction.NEXT_PAGE) ?
-                                        NEXT_TEXTURE : action.equals(GUIAction.PREV_PAGE) ? PREV_TEXTURE : RETURN_TEXTURE) :
-                                new ItemStack(Material.valueOf(guiButton.material.toUpperCase()));
+        ItemStack button = ItemFactory.parseCustomItem(guiButton.material, null);
+        if(button == null){
+            button = guiButton.material.equalsIgnoreCase("default") ?
+                    createButton(action, action.equals(GUIAction.NEXT_PAGE) ?
+                            NEXT_TEXTURE : action.equals(GUIAction.PREV_PAGE) ? PREV_TEXTURE : RETURN_TEXTURE) :
+                    new ItemStack(Material.valueOf(guiButton.material.toUpperCase()));
+        }
 
         ItemMeta meta = button.getItemMeta();
         meta.setDisplayName(Lang.parse(guiButton.name));
@@ -297,13 +298,12 @@ public class GUI {
     }
 
     private static ItemStack createCustomPageButton(int page, GUIButton guiButton) {
-        ItemStack button = guiButton.material.startsWith("nexo:") ?
-                NexoItems.itemFromId(guiButton.material.replace("nexo:", "")).build() :
-                guiButton.material.startsWith("oraxen:") ?
-                        OraxenItems.getItemById(guiButton.material.replace("oraxen:", "")).build() :
-                        guiButton.material.equalsIgnoreCase("default") ?
-                                createPageButton(page) :
-                                new ItemStack(Material.valueOf(guiButton.material.toUpperCase()));
+        ItemStack button = ItemFactory.parseCustomItem(guiButton.material, null);
+        if(button == null){
+            button = guiButton.material.equalsIgnoreCase("default") ?
+                    createPageButton(page) :
+                    new ItemStack(Material.valueOf(guiButton.material.toUpperCase()));
+        }
 
         ItemMeta meta = button.getItemMeta();
         meta.setDisplayName(Lang.parse(guiButton.name.replace("%page%", String.valueOf(page))));

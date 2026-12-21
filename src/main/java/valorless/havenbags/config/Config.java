@@ -8,6 +8,9 @@ import org.bukkit.inventory.ItemStack;
 import valorless.havenbags.ConfigValidation2;
 import valorless.havenbags.Main;
 import valorless.havenbags.annotations.Nullable;
+import valorless.havenbags.datamodels.pairs.Pair;
+import valorless.havenbags.enums.CustomItem;
+import valorless.havenbags.hooks.ItemsAdderHook;
 
 import java.util.List;
 
@@ -33,7 +36,7 @@ public class Config extends valorless.valorlessutils.config.Config {
      *
      * @return base config wrapper instance
      */
-    public valorless.valorlessutils.config.Config getBase(){
+    public valorless.valorlessutils.config.Config getBase() {
         return this;
     }
 
@@ -49,7 +52,7 @@ public class Config extends valorless.valorlessutils.config.Config {
      *
      * @return validated and reloaded config instance for this file
      */
-    public Config checkValidity(){
+    public Config checkValidity() {
         return ConfigValidation2.validateAndGetConfig(file);
     }
 
@@ -66,7 +69,7 @@ public class Config extends valorless.valorlessutils.config.Config {
      * @param ignoredKeys key paths to exclude from strict validation checks
      * @return validated and reloaded config instance for this file
      */
-    public Config checkValidity(List<String> ignoredKeys){
+    public Config checkValidity(List<String> ignoredKeys) {
         return ConfigValidation2.validateAndGetConfig(file, ignoredKeys);
 
     }
@@ -77,7 +80,7 @@ public class Config extends valorless.valorlessutils.config.Config {
      * @param key config key to read
      * @return resolved item stack, or {@code null} when parsing fails
      */
-    public ItemStack getCustomItem(String key){
+    public ItemStack getCustomItem(String key) {
         return getCustomItem(key, null);
     }
 
@@ -88,22 +91,22 @@ public class Config extends valorless.valorlessutils.config.Config {
      * {@code craftengine:...}) and Bukkit material names.
      * </p>
      *
-     * @param key config key to read
+     * @param key          config key to read
      * @param defaultValue fallback material when parsing fails; {@code null} returns {@code null}
      * @return resolved item stack or fallback stack when provided
      */
     public ItemStack getCustomItem(String key, @Nullable Material defaultValue) {
         String value = getString(key);
-        // Replace with a switch
+        Pair<CustomItem, String> custom = CustomItem.fromKeyAsPair(value);
         try {
-            return value.startsWith("nexo:") ?
-                    NexoItems.itemFromId(value.replace("nexo:", "")).build() :
-                    value.startsWith("oraxen:") ?
-                            OraxenItems.getItemById(value.replace("oraxen:", "")).build() :
-                            value.startsWith("craftengine:") ?
-                                    CraftEngineItems.byId(value.replace("craftengine:", "")).buildBukkitItem() :
-                                    new ItemStack(Material.valueOf(value.toUpperCase()));
-        }catch (Exception e) {
+            return switch (custom.getKey()) {
+                case Nexo -> NexoItems.itemFromId(custom.getValue()).build();
+                case Oraxen -> OraxenItems.getItemById(custom.getValue()).build();
+                case ItemsAdder -> ItemsAdderHook.getItem(custom.getValue());
+                case CraftEngine -> CraftEngineItems.byId(custom.getValue()).buildBukkitItem();
+                default -> new ItemStack(Material.valueOf(value.toUpperCase()));
+            };
+        } catch (Exception e) {
             e.printStackTrace();
             return defaultValue == null ? null : new ItemStack(defaultValue);
         }
