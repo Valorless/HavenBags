@@ -163,6 +163,8 @@ public final class Main extends JavaPlugin implements Listener {
 		}
 		new NexoHook();
 		new OraxenHook();
+		CraftEngineHook.Hook();
+		ItemsAdderHook.Hook();
 		PvPManagerHook.hook();
 		//if(ProtocolLibHook.hook()) {
 		//	WeightTooltipProtocollib.registerTooltipListener(this);
