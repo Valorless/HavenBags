@@ -1,8 +1,6 @@
 package valorless.havenbags.database;
 
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import com.google.gson.JsonObject;
@@ -231,19 +229,18 @@ public class DatabaseUtils {
 	// So I had AI do some grunt work, and I did some touch-ups to make sure it works.
 	
 	/**
-	 * Parses the custom {@code extra{...}} payload into key/value entries.
+	 * Parses the custom {@code extra{...}} payload into key/value entries. Nested
+	 * objects and arrays are preserved as part of their values.
 	 *
 	 * @param input serialized extra payload
-	 * @return map of parsed values; empty map if payload is missing or invalid
+	 * @return map of parsed values; empty map if the payload is missing or unclosed
 	 */
 	public static Map<String, Object> ParseExtra(String input) {
         Map<String, Object> extraData = new HashMap<>();
+		if(input == null) return extraData;
 
-        // Match `extra{...}` block
-        Matcher extraMatcher = Pattern.compile("extra\\{(.*?)}").matcher(input);
-        if (!extraMatcher.find()) return extraData; // No "extra{}" found
-
-        String content = extraMatcher.group(1); // Extract content inside extra{}
+		String content = extractExtraContent(input);
+		if(content == null) return extraData;
 
 		// Split key/value pairs on commas, but only when outside quoted strings.
 		List<String> tokens = splitPairs(content);
@@ -267,7 +264,50 @@ public class DatabaseUtils {
     }
 
 	/**
-	 * Splits comma-separated key/value pairs while respecting quoted segments.
+	 * Extracts the contents of the first balanced {@code extra{...}} block,
+	 * ignoring braces inside quoted strings.
+	 *
+	 * @param input serialized text containing extra metadata
+	 * @return block contents, or {@code null} if no complete block is found
+	 */
+	private static String extractExtraContent(String input) {
+		int start = input.indexOf("extra{");
+		if(start < 0) return null;
+
+		int depth = 1;
+		boolean inQuotes = false;
+		boolean escaping = false;
+		for(int i = start + "extra{".length(); i < input.length(); i++) {
+			char c = input.charAt(i);
+
+			if(inQuotes) {
+				if(escaping) {
+					escaping = false;
+					continue;
+				}
+				if(c == '\\') {
+					escaping = true;
+					continue;
+				}
+				if(c == '"') inQuotes = false;
+				continue;
+			}
+
+			if(c == '"') {
+				inQuotes = true;
+			}else if(c == '{') {
+				depth++;
+			}else if(c == '}' && --depth == 0) {
+				return input.substring(start + "extra{".length(), i);
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Splits comma-separated key/value pairs while respecting quoted segments,
+	 * nested objects, and arrays.
 	 *
 	 * @param content text inside the {@code extra{...}} block
 	 * @return list of raw key/value pair tokens
@@ -277,6 +317,8 @@ public class DatabaseUtils {
 		StringBuilder current = new StringBuilder();
 		boolean inQuotes = false;
 		boolean escaping = false;
+		int braceDepth = 0;
+		int bracketDepth = 0;
 
 		for (int i = 0; i < content.length(); i++) {
 			char c = content.charAt(i);
@@ -299,7 +341,12 @@ public class DatabaseUtils {
 				continue;
 			}
 
-			if (c == ',' && !inQuotes) {
+			if(c == '{') braceDepth++;
+			else if(c == '}' && braceDepth > 0) braceDepth--;
+			else if(c == '[') bracketDepth++;
+			else if(c == ']' && bracketDepth > 0) bracketDepth--;
+
+			if (c == ',' && braceDepth == 0 && bracketDepth == 0) {
 				String token = current.toString().trim();
 				if (!token.isEmpty()) pairs.add(token);
 				current.setLength(0);
