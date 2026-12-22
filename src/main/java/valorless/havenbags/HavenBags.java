@@ -365,27 +365,31 @@ public class HavenBags {
 				if(whitelist) Log.debug("[HavenBags] " + "Treating blacklist as whitelist!");
 				for(String entry : data.getBlacklist()) {
 					Log.debug(entry);
-					Material mat = null;
-					int cmd = 0;
-					if(entry.contains(":")) {
-						mat = Material.valueOf(entry.split(":")[0]);
-						cmd = Integer.parseInt(entry.split(":")[1]);
-					}else if(entry.contains("-")) {
-						mat = Material.valueOf(entry.split("-")[0]);
-						cmd = Integer.parseInt(entry.split("-")[1]);
-					}
-					else {
-						mat = Material.valueOf(entry);
-					}
-					if(item.getType() == mat) {
-						Log.debug("[HavenBags] " + "Material blacklisted!");
-						return !whitelist;
-					}
-					if(item.hasItemMeta()) {
-						if(item.getItemMeta().hasCustomModelData()) {
-							if(cmd == item.getItemMeta().getCustomModelData()) {
-								Log.debug("[HavenBags] " + "CustomModelData blacklisted!");
-								return !whitelist;
+					ItemStack c = ItemFactory.parseCustomItem(entry, null);
+					if(c != null){
+						if(c.isSimilar(item)) return !whitelist;
+					}else {
+						Material mat = null;
+						int cmd = 0;
+						if (entry.contains(":")) {
+							mat = Material.valueOf(entry.split(":")[0]);
+							cmd = Integer.parseInt(entry.split(":")[1]);
+						} else if (entry.contains("-")) {
+							mat = Material.valueOf(entry.split("-")[0]);
+							cmd = Integer.parseInt(entry.split("-")[1]);
+						} else {
+							mat = Material.valueOf(entry);
+						}
+						if (item.getType() == mat) {
+							Log.debug("[HavenBags] " + "Material blacklisted!");
+							return !whitelist;
+						}
+						if (item.hasItemMeta()) {
+							if (item.getItemMeta().hasCustomModelData()) {
+								if (cmd == item.getItemMeta().getCustomModelData()) {
+									Log.debug("[HavenBags] " + "CustomModelData blacklisted!");
+									return !whitelist;
+								}
 							}
 						}
 					}

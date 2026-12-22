@@ -2,6 +2,7 @@ package valorless.havenbags.features.bag;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -90,7 +91,9 @@ public class Quiver implements Listener {
 						ItemStack arrow = drawArrow(hand, quiver, player);
 						//Log.Info(Main.plugin, arrow.toString());
 						if(arrow == null) return;
-						player.getInventory().addItem(arrow);
+						Map<Integer, ItemStack> leftover = player.getInventory().addItem(arrow);
+						leftover.forEach((key, value) ->
+								player.getWorld().dropItem(player.getLocation(), value));
 						return;
 					}else {
 						player.sendMessage(Lang.get("prefix") + Lang.get("quiver-no-space"));
@@ -106,7 +109,9 @@ public class Quiver implements Listener {
 					ItemStack arrow = drawArrow(hand, bag, player);
 					//Log.Info(Main.plugin, (arrow == null) ? "null" : arrow.toString());
 					if(arrow == null) continue;
-					player.getInventory().addItem(arrow);
+					Map<Integer, ItemStack> leftover = player.getInventory().addItem(arrow);
+					leftover.forEach((key, value) ->
+							player.getWorld().dropItem(player.getLocation(), value));
 					return;
 				}
 			}else {
