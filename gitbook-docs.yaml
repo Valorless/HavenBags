@@ -1,0 +1,19 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+site:
+  title: HavenBags Docs
+  structure:
+    - type: section
+      key: section-2
+      title: Home
+      path: havenbags
+      description: ""
+      icon: house
+      default: true
+      children:
+        - type: space
+          key: space-2
+          title: Home
+          path: documentation
+          default: true
+          content:
+            directory: ./havenbags/documentation
