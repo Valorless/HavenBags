@@ -32,14 +32,14 @@ public class CommandReload {
 				if(!(command.sender instanceof Player)) {
 					Log.info("Reload Forced!");
 				}else {
-					command.sender.sendMessage(Lang.get("prefix") + " §aReload Forced.");
+					command.sender.sendMessage(Lang.get("prefix") + "§aReload Forced.");
 				}
 			}else{
 				Main.onReload(false);
 				if(!(command.sender instanceof Player)) {
 					Log.info("Reloaded!");
 				}else {
-					command.sender.sendMessage(Lang.get("prefix") + " §aReloaded.");
+					command.sender.sendMessage(Lang.get("prefix") + "§aReloaded.");
 				}
 			}
 

@@ -29,7 +29,10 @@ import valorless.havenbags.features.bag.AutoCraft;
 import valorless.havenbags.features.bag.AutoPickup;
 import valorless.havenbags.features.bag.AutoSorter;
 import valorless.havenbags.features.bag.BagEffects;
+import valorless.havenbags.hooks.CraftEngineHook;
 import valorless.havenbags.hooks.ItemsAdderHook;
+import valorless.havenbags.hooks.NexoHook;
+import valorless.havenbags.hooks.OraxenHook;
 import valorless.havenbags.mods.HavenBagsPreview;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.Base64Validator;
@@ -960,15 +963,29 @@ public final class ItemFactory {
         try {
             Pair<CustomItem, String> custom = CustomItem.fromKeyAsPair(value);
             return switch (custom.getKey()) {
-                case Nexo -> NexoItems.itemFromId(custom.getValue()).build();
-                case Oraxen -> OraxenItems.getItemById(custom.getValue()).build();
+                case Nexo -> NexoHook.getItem(custom.getValue());
+                case Oraxen -> OraxenHook.getItem(custom.getValue());
                 case ItemsAdder -> ItemsAdderHook.getItem(custom.getValue());
-                case CraftEngine -> CraftEngineItems.byId(custom.getValue()).buildBukkitItem();
+                case CraftEngine -> CraftEngineHook.getItem(custom.getValue());
                 default -> new ItemStack(Material.valueOf(value.toUpperCase()));
             };
         } catch (Exception e) {
             e.printStackTrace();
             return defaultValue == null ? null : new ItemStack(defaultValue);
         }
+    }
+
+    /**
+     * Checks whether an ItemStack is recognized as a custom item from supported plugins.
+     *
+     * @param item item to inspect
+     * @return {@code true} when the item is a recognized custom item
+     */
+    public static boolean isCustomItem(ItemStack item) {
+        if(NexoHook.isNexoItem(item) || NexoHook.isNexoBlock(item)) return true;
+        if(OraxenHook.isOraxenItem(item) || OraxenHook.isOraxenBlock(item)) return true;
+        if(ItemsAdderHook.isItemsAdderItem(item) || ItemsAdderHook.isItemsAdderBlock(item)) return true;
+        if(CraftEngineHook.isCraftEngineItem(item)) return true;
+        return false;
     }
 }

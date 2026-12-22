@@ -44,6 +44,17 @@ public class NoteBlockUtils implements Listener {
 			return false; // Invalid note name
 		}
 	}
+
+	/**
+	 * Returns a string representation of the note block's instrument and note.
+	 *
+	 * @param noteBlock note block data to describe
+	 * @return formatted string with instrument and note id
+	 */
+	public static String getNoteBlockInfo(NoteBlock noteBlock) {
+		if (noteBlock == null) return null;
+		return String.format("Instrument: %s, Note: %d", noteBlock.getInstrument(), noteBlock.getNote().getId());
+	}
 	
 	// Defines the 12 semitones in one octave (F#0=0)
     private static final Tone[] TONES = {

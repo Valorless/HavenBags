@@ -270,14 +270,13 @@ public final class Main extends JavaPlugin implements Listener {
 		AutoPickup.filter.reload();
 		AutoPickup.initiate();
 		Main.weight.reload();
-		BagWeight.init();
+		BagWeight.reload();
 		Encumbering.reload();
 		CustomBags.file.reload();
 		CustomBags.init();
 		Main.textures.reload();
 		CustomData.reload();
 		BagHealth.reload();
-		BagWeight.reload();
 
 		Main.translator = new Translator();
 	}

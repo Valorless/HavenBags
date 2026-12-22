@@ -362,7 +362,9 @@ token:
 upgrade-gui:
   enabled: true
   block: FLETCHING_TABLE
-  noteblock: # Requires "block" to be NOTE_BLOCK.
+  # Requires "block" to be NOTE_BLOCK.
+  # You can check in-game by doing '/havenbags getnote' while looking at a note block.
+  noteblock:
     instrument: BASS_DRUM # https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Instrument.html
     note: 0
   title: '&eBag Upgrade'

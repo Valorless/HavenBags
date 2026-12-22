@@ -12,6 +12,7 @@ import valorless.havenbags.Database;
 import valorless.havenbags.Lang;
 import valorless.havenbags.commands.admin.*;
 import valorless.havenbags.commands.debug.CommandDumpLog;
+import valorless.havenbags.commands.debug.CommandGetNote;
 import valorless.havenbags.commands.debug.DebugHandler;
 import valorless.havenbags.commands.player.fun.CommandExplode;
 import valorless.havenbags.commands.player.*;
@@ -100,6 +101,7 @@ public class CommandListener implements CommandExecutor {
 					case "customcontent": return CommandCustomContent.run(cmd);
 					case "pluginreload": return CommandReloadPlugin.run(cmd);
 					case "dumplog": return CommandDumpLog.run(cmd);
+					case "getnote": return CommandGetNote.run(cmd);
 				}
 			}
 
