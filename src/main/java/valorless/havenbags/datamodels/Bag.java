@@ -707,37 +707,33 @@ public class Bag {
 	public Bag clone() {
         Bag copy = new Bag(this.uuid, this.owner);
 
-	    copy.setCreator(this.creator);
+	    if(this.creator != null) copy.setCreator(this.creator);
 	    copy.setSize(this.size);
-	    copy.setTexture(this.texture);
-	    copy.setMaterial(this.material);
-	    copy.setName(this.name);
-	    copy.setModeldata(this.modeldata);
-	    copy.setItemmodel(this.itemmodel);
+	    if(this.texture != null) copy.setTexture(this.texture);
+	    if(this.material != null) copy.setMaterial(this.material);
+	    if(this.name != null) copy.setName(this.name);
+	    if(this.modeldata != null) copy.setModeldata(this.modeldata);
+	    if(this.itemmodel != null) copy.setItemmodel(this.itemmodel);
 
 	    // Deep copy trusted list
-	    if (this.trusted != null) {
-	        copy.setTrusted(new ArrayList<>(this.trusted));
-	    }
+	    if (this.trusted != null) copy.setTrusted(new ArrayList<>(this.trusted));
 
-	    copy.setAutopickup(this.autopickup);
+	    if(this.autopickup != null) copy.setAutopickup(this.autopickup);
 	    copy.setWeight(this.weight);
 	    copy.setWeightMax(this.weightMax);
 	    copy.setAutoSort(this.autosort);
 
 	    // Deep copy blacklist
-	    if (this.blacklist != null) {
-	        copy.setBlacklist(new ArrayList<>(this.blacklist));
-	    }
+	    if (this.blacklist != null) copy.setBlacklist(new ArrayList<>(this.blacklist));
 
 	    copy.setWhitelist(this.whitelist);
 	    copy.setIgnoreGlobalBlacklist(this.ignoreglobalblacklist);
 	    copy.setMagnet(this.magnet);
 	    copy.setRefill(this.refill);
 		copy.setAutoCraft(this.autocraft);
-	    copy.setEffect(this.effect);
-		copy.setTooltipStyle(this.tooltipStyle);
-		copy.setGuiTitle(this.guiTitle);
+	    if(this.effect != null) copy.setEffect(this.effect);
+		if(this.tooltipStyle != null) copy.setTooltipStyle(this.tooltipStyle);
+		if(this.guiTitle != null) copy.setGuiTitle(this.guiTitle);
 
 	    // Deep copy ItemStacks
 	    if (this.content != null) {
