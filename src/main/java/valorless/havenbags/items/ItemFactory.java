@@ -1008,7 +1008,18 @@ public final class ItemFactory {
                     String key = PDC.getString(bag, "key");
                     if(CustomBags.file.hasKey(String.format("bags.%s.properties.weight-limit", key))) {
                         Integer limit = CustomBags.file.getInt(String.format("bags.%s.properties.weight-limit", key));
+                        PDC.setDouble(bag, "weight-limit", limit.doubleValue());
                         data.setWeightMax(limit);
+                    }else{
+                        if(Main.weight.getBool("weight-per-size")) {
+                            double limit = Main.weight.getDouble("weight-size-" + PDC.getInteger(bag, "size"));
+                            data.setWeightMax(limit);
+                            PDC.setDouble(bag, "weight-limit", limit);
+                        }else {
+                            double limit = Main.weight.getDouble("weight-limit");
+                            data.setWeightMax(limit);
+                            PDC.setDouble(bag, "weight-limit", limit);
+                        }
                     }
                 }
             }
