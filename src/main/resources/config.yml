@@ -5,7 +5,7 @@
 ############################################################
 
 # DO NOT EDIT
-config-version: 7
+config-version: 8
 
 # Additional messages used for debugging.
 debug: false
@@ -246,15 +246,18 @@ auto-craft:
 trusting: true
 
 # Should bags be able to used as quivers?
-# Will prioritize offhand over inventory.
-quiver-bags: true
-
-# Holding a shield while using the quiver feature tends to bug out.
-# Here are a few fixes you can choose:
-# 0 - No fix
-# 1 - Semi fix, shield animation blocked and arrow gets drawn, but bow/crossbow isnt charged.
-# 2 - Quivers are disabled if holding a shield.
-quiver-shield-fix: 2
+quiver:
+  enabled: true
+  # Holding a shield while using the quiver feature tends to bug out.
+  # Here are a few fixes you can choose:
+  # 0 - No fix
+  # 1 - Semi fix, shield animation blocked and arrow gets drawn, but bow/crossbow isn't charged.
+  # 2 - Quivers are disabled if holding a shield.
+  shield-fix: 2
+  # Should we prioritize offhand over inventory when drawing arrows?
+  prioritize-offhand: true
+  # Should quivers be enabled for all bags, or only bags marked as quivers?
+  only-marked: false
 
 # Should players be able to magnify their bags?
 # If enabled, nearby drops will move towards the player.

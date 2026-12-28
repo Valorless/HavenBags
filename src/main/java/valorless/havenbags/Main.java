@@ -194,7 +194,8 @@ public final class Main extends JavaPlugin implements Listener {
 		CV5_TokenConfigConversion.check(config); // Config 4 -> 5
 		CV6_ConfigRestructure.check(config); // Config 5 -> 6
 		CV7_ConfigRestructure.check(config); // Config 6 -> 7
-        
+		CV8_ConfigRestructure.check(config); // Config 7 -> 8
+
 		CustomData.init();
 		BagHealth.init();
 		Database.init();
@@ -277,6 +278,7 @@ public final class Main extends JavaPlugin implements Listener {
 		Main.textures.reload();
 		CustomData.reload();
 		BagHealth.reload();
+		Quiver.reload();
 
 		Main.translator = new Translator();
 	}
