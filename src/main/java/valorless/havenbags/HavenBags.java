@@ -88,7 +88,7 @@ public class HavenBags {
 	 * @return stored content list
 	 */
 	public static List<ItemStack> loadBagContentFromServer(ItemStack bag){
-		return Database.getBag(ItemFactory.getBagUUID(bag)).getContent();
+		return Database.getBag(bag).getContent();
 	}
 
 	/**
@@ -98,8 +98,8 @@ public class HavenBags {
 	 * @param content bag content snapshot
 	 * @return matching Base64 texture value
 	 */
-	public static String capacityTexture(ItemStack bag, List<ItemStack> content) {
-		double capacity = Database.getBag(ItemFactory.getBagUUID(bag)).usedCapacity();
+	public static String capacityTexture(ItemStack bag) {
+		double capacity = Database.getBag(bag).usedCapacity();
 		//Log.Error(Main.plugin, capacity + "");
 		Map<Double, String> map = new HashMap<>();
 		for(Object entry : Main.config.getConfigurationSection("capacity-based-textures.textures").getKeys(false)) {

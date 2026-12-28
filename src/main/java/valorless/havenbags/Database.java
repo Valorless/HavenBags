@@ -84,6 +84,17 @@ public class Database {
 			this.item = item;
 			this.content = content;
 		}
+
+		/**
+		 * Constructs a BagSimple pairing a bag item with the contents of a {@link Bag}.
+		 *
+		 * @param item the bag {@link ItemStack}
+		 * @param bag  the {@link Bag} instance to extract contents from
+		 */
+		public BagSimple(ItemStack item, Bag bag) {
+			this.item = item;
+			this.content = bag.getContent();
+		}
 	}
 
 	private static DatabaseType databaseType = DatabaseType.SQLITE;
@@ -313,6 +324,14 @@ public class Database {
 		return data.containsKey(UUID.fromString(uuid));
 	}
 
+	/**
+	 * Retrieves a loaded {@link Bag} by UUID without any side-effects.
+	 *
+	 * <p>Returns {@code null} and logs a debug message if the bag is not found.</p>
+	 *
+	 * @param uuid the bag UUID string
+	 * @return the {@link Bag} instance, or {@code null} if not found
+	 */
 	private static Bag getbag(String uuid) {
 		if("null".equalsIgnoreCase(uuid)) {
 			return null;
@@ -356,6 +375,24 @@ public class Database {
 		Log.debug("[Database] If you keep seeing this error, please replace the bag causing it.");
 		//if(bagItem != null) bagItem.setAmount(0);
 		return null;
+	}
+
+	/**
+	 * Retrieves a loaded {@link Bag} by bag {@link ItemStack}.
+	 *
+	 * <p>If {@code source} is {@link UpdateSource#PLAYER}, the bag is also marked as
+	 * open ({@link Bag#setOpen(boolean)}) to reflect that a player is actively using it.
+	 * Returns {@code null} and logs a debug message if the bag is not found.</p>
+	 *
+	 * @param bagItem the bag {@link ItemStack} to read UUID from
+	 * @param source  optional — pass {@link UpdateSource#PLAYER} to mark the bag open
+	 * @return the {@link Bag} instance, or {@code null} if not found
+	 */
+	public static Bag getBag(ItemStack bag, @Nullable UpdateSource... source) {
+		if(bag == null) return null;
+		if(!ItemFactory.isBag(bag)) return null;
+		return getBag(ItemFactory.getBagUUID(bag), source);
+
 	}
 
 	/**
@@ -472,7 +509,7 @@ public class Database {
 			}
 
 			if(Main.config.getBool("capacity-based-textures.enabled")) {
-				bag.setTexture(HavenBags.capacityTexture(bagItem, content));
+				bag.setTexture(HavenBags.capacityTexture(bagItem));
 				Main.scheduleSyncDelayedTask(() -> ItemFactory.updateBagItem(bagItem, bag.getViewer()), 1L);
 
 			}

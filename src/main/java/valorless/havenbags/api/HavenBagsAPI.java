@@ -723,7 +723,7 @@ public class HavenBagsAPI {
      * If no special texture is defined in the configuration, returns the bag's current texture.
      */
     public static String capacityTexture(@NotNull ItemStack bag) {
-		return HavenBags.capacityTexture(bag, getBagData(bag).getContent());
+		return HavenBags.capacityTexture(bag);
 	}
     
     /** Retrieves the current state of the bag.

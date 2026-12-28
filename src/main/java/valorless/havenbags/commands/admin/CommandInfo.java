@@ -46,7 +46,7 @@ public class CommandInfo {
 				String uuid = data.getUuid();
 				String owner = data.getOwner();
 				String creator = data.getCreator();
-				boolean canBind = data.isBound();
+				boolean canBind = data.isBinding();
 				int size = data.getSize();
 				String filter = data.getAutopickup();
 				List<String> trust = new ArrayList<>();
