@@ -16,7 +16,7 @@ But HavenBags don't go through inventories to proactively remove bags.
 
 ### 3. How do I upgrade bags through crafting?
 
-The only way to do this, is if your crafting plugin supports HavenBags' API `HavenBagsAPI.upgradeBag()`\
+The only way to do this, is if your crafting plugin supports HavenBags' API `HavenBagsAPI.upgradeBag()` & `HavenBagsAPI.upgradeBagPreview()`\
 The reason is that the internal database in HavenBags needs to properly change the data associated with the bag in question, and simply changing the item won't have any effect.\
 I've working with MehBoss to support HavenBags in [CustomRecipes](https://www.spigotmc.org/resources/%E2%96%BA%E2%96%BA-custom-crafting-recipes-1-8-x-1-21-x-per-recipe-perms-create-your-own-recipes-%E2%97%84%E2%97%84.36925/) if you'd like to try it out.
 
