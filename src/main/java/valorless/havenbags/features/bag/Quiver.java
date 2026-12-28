@@ -285,7 +285,6 @@ public class Quiver implements Listener {
 					return clone;
 				}
 			}
-
 		}
 
 		return null;

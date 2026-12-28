@@ -50,7 +50,7 @@ public class AutoEat implements Listener {
 			if (bags.isEmpty()) return;
 			Log.debug("[AutoEat] Bags! " + bags.size());
 			for (BagSimple bag : bags) {
-				Bag data = Database.getBag(ItemFactory.getBagUUID(bag.item));
+				Bag data = Database.getBag(bag.item);
 				if(data.isOpen()) continue;
 				if (!data.hasFood()) continue;
 				Log.debug("[AutoEat] Bag has food!");
@@ -73,8 +73,11 @@ public class AutoEat implements Listener {
 								FoodComponent food = getFoodComponent(item);
 								player.setFoodLevel(Math.min(event.getFoodLevel() + food.getNutrition(), 20));
 								player.setSaturation(food.getSaturation());
-								if(Main.config.getBool("auto-eat.sound")) {
-									Sound s = new Sound("entity.player.burp", 1.0, 1.0);
+								if(Main.config.getBool("auto-eat.sound.enabled")) {
+									Sound s = new Sound(
+											Main.config.getString("auto-eat.sound.key"),
+											Main.config.getDouble("auto-eat.sound.volume"),
+											Main.config.getDouble("auto-eat.sound.pitch"));
 									s.play(player);
 								}
 								FoodLevelChangeEvent again = new FoodLevelChangeEvent(player, player.getFoodLevel(), item);

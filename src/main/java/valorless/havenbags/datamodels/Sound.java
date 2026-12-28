@@ -8,7 +8,7 @@ import valorless.valorlessutils.logging.Log;
 import valorless.valorlessutils.sound.SFX;
 
 /**
- * Data model representing a sound to be played by Ravencrest.
+ * Data model representing a sound to be played by HavenBags.
  * <p>
  * This class encapsulates a sound identifier along with playback parameters (volume and pitch).
  * It supports both namespaced sound keys (e.g., "minecraft:entity.player.levelup") and

@@ -40,14 +40,6 @@ public class CloneListener implements Listener{
 	 */
 	@EventHandler
 	public void onInventoryClose(InventoryCloseEvent event){
-		//Log.Debug(Main.plugin, event.getEventName());
-		//Log.Debug(Main.plugin, event.getView().getPlayer().getName());
-		//Log.Debug(Main.plugin, event.getPlayer().getName());
-		//Log.Debug(Main.plugin, event.getInventory().getType().name());
-		//for(ItemStack item : event.getPlayer().getInventory().getContents()) {
-		//	if(item == null) continue;
-		//	Log.Debug(Main.plugin, item.getType().name());
-		//}
 		Process(event.getPlayer());
     }
 	
@@ -58,9 +50,6 @@ public class CloneListener implements Listener{
 	 */
 	@EventHandler
 	public void onInventoryClick(InventoryClickEvent event) {
-		//Log.Debug(Main.plugin, event.getEventName());
-		//Log.Debug(Main.plugin, event.getWhoClicked().getName());
-		//Log.Debug(Main.plugin, event.getInventory().getType().name());
 		Process(event.getWhoClicked());
 	}
 	

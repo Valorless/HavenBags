@@ -201,22 +201,6 @@ public class BagWeight {
             return Database.getBag(bag).getWeight();
         }
         return 0.0;
-
-        //try {
-        //    double weight = 0.0;
-        //    String uuid = PDC.getString(bag, "uuid");
-        //    List<ItemStack> content = Database.getBag(uuid).getContent();
-        //    for(ItemStack item : content) {
-        //        if(item == null) continue;
-        //        weight += itemWeight(item) * item.getAmount();
-        //        //weight += (Main.weight.getDouble(item.getType().toString()) * item.getAmount());
-        //    }
-        //    PDC.setDouble(bag, "weight", weight);
-        //    Database.getBag(uuid).setWeight(weight);
-        //    return weight;
-        //} catch(Exception e) {
-        //    return (double) 0;
-        //}
     }
 
     /**
@@ -232,22 +216,6 @@ public class BagWeight {
         for(ItemStack item : content) {
             if(item == null) continue;
             weight += itemWeight(item) * item.getAmount();
-            //if(item.hasItemMeta() && item.getItemMeta().hasCustomModelData()) {
-            //    int cmd = item.getItemMeta().getCustomModelData();
-            //    if(Main.weight.hasKey(item.getType() + "-" + cmd)) {
-            //        try {
-            //            weight += (Main.weight.getDouble(item.getType() + "-" + cmd) * item.getAmount());
-            //        } catch(Exception e) {}
-            //    }else {
-            //        try {
-            //            weight += (Main.weight.getDouble(item.getType().toString()) * item.getAmount());
-            //        } catch(Exception e) {}
-            //    }
-            //}else {
-            //    try {
-            //        weight += (Main.weight.getDouble(item.getType().toString()) * item.getAmount());
-            //    } catch(Exception e) {}
-            //}
         }
         return weight;
     }
@@ -320,15 +288,15 @@ public class BagWeight {
      */
     public static boolean hasWeightLimit(ItemStack bag) {
         if(!ItemFactory.isBag(bag)) return false;
-        if(Database.getBag(ItemFactory.getBagUUID(bag)).getWeightMax() > 0.0) {
+        if(Database.getBag(bag).getWeightMax() > 0.0) {
             return true;
         }else {
             if(Main.weight.getBool("weight-per-size")) {
                 PDC.setDouble(bag, "weight-limit", Main.weight.getDouble("weight-size-" + PDC.getInteger(bag, "size")));
-                Database.getBag(ItemFactory.getBagUUID(bag)).setWeightMax(Main.weight.getDouble("weight-size-" + PDC.getInteger(bag, "size")));
+                Database.getBag(bag).setWeightMax(Main.weight.getDouble("weight-size-" + PDC.getInteger(bag, "size")));
             }else {
                 PDC.setDouble(bag, "weight-limit", Main.weight.getDouble("weight-limit"));
-                Database.getBag(ItemFactory.getBagUUID(bag)).setWeightMax(Main.weight.getDouble("weight-limit"));
+                Database.getBag(bag).setWeightMax(Main.weight.getDouble("weight-limit"));
             }
         }
         return false;

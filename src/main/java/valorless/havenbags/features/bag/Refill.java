@@ -47,7 +47,7 @@ public class Refill implements Listener {
 	    	if(bags.isEmpty()) return;
 	    	Log.debug("[Refill] Bags! " + bags.size());
 	    	for(BagSimple bag : bags) {
-	    		Bag data = Database.getBag(ItemFactory.getBagUUID(bag.item));
+	    		Bag data = Database.getBag(bag.item);
 	    		if(!data.hasRefill()) continue;
 				ItemStack block = refill(item, bag, player);
 		        Log.debug("[Refill] block?");

@@ -25,7 +25,7 @@ public class Message {
 	 * @param message raw message text
 	 */
 	public Message(String message) {
-		this.message = new TextComponent(Lang.parse(message, null));
+		this.message = new TextComponent(Lang.parse(message));
 	}
 	
 	/**
@@ -35,7 +35,7 @@ public class Message {
 	 * @param color component color
 	 */
 	public Message(String message, ChatColor color) {
-		this.message = new TextComponent(Lang.parse(message, null));
+		this.message = new TextComponent(Lang.parse(message));
 		setColor(color);
 	}
 	
@@ -46,7 +46,7 @@ public class Message {
 	 * @param hover hover text content
 	 */
 	public Message(String message, String hover) {
-		this.message = new TextComponent(Lang.parse(message, null));
+		this.message = new TextComponent(Lang.parse(message));
 		sethovertext(this.message, hover);
 	}
 	
@@ -57,7 +57,7 @@ public class Message {
 	 * @param message raw message text
 	 */
 	public Message(ChatMessageType type, String message) {
-		this.message = new TextComponent(Lang.parse(message, null));
+		this.message = new TextComponent(Lang.parse(message));
 		this.type = type;
 	}
 	
@@ -69,7 +69,7 @@ public class Message {
 	 * @param color component color
 	 */
 	public Message(ChatMessageType type, String message, ChatColor color) {
-		this.message = new TextComponent(Lang.parse(message, null));
+		this.message = new TextComponent(Lang.parse(message));
 		setColor(color);
 		this.type = type;
 	}
@@ -82,7 +82,7 @@ public class Message {
 	 * @param hover hover text content
 	 */
 	public Message(ChatMessageType type, String message, String hover) {
-		this.message = new TextComponent(Lang.parse(message, null));
+		this.message = new TextComponent(Lang.parse(message));
 		sethovertext(this.message, hover);
 		this.type = type;
 	}
@@ -119,7 +119,8 @@ public class Message {
 	 */
 	@SuppressWarnings("deprecation")
 	TextComponent sethovertext(TextComponent comp, String message) {
-		comp.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder(Lang.parse(message, null)).create()));
+		comp.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+				new ComponentBuilder(Lang.parse(message)).create()));
 		return comp;
 	}
 
@@ -130,7 +131,8 @@ public class Message {
 	 */
 	@SuppressWarnings("deprecation")
 	public void sethovertext(String message) {
-		this.message.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder(Lang.parse(message, null)).create()));
+		this.message.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+				new ComponentBuilder(Lang.parse(message)).create()));
 	}
 	
 	/**
@@ -139,7 +141,7 @@ public class Message {
 	 * @param message text to append
 	 */
 	public void addTextPart(String message) {
-		this.message.addExtra(new TextComponent(Lang.parse(message, null)));
+		this.message.addExtra(new TextComponent(Lang.parse(message)));
 	}
 	
 	/**
@@ -150,7 +152,7 @@ public class Message {
 	 */
 	public void addTextPart(String message, String hover) {
 		this.message.addExtra(
-				sethovertext(new TextComponent(Lang.parse(message, null)), hover)
+				sethovertext(new TextComponent(Lang.parse(message)), hover)
 				);
 	}
 	
@@ -160,7 +162,7 @@ public class Message {
 	 * @param message text to append
 	 */
 	public void addNewLine(String message) {
-		this.message.addExtra(new TextComponent("\n" + Lang.parse(message, null)));
+		this.message.addExtra(new TextComponent("\n" + Lang.parse(message)));
 	}
 	
 	/**
@@ -171,7 +173,7 @@ public class Message {
 	 */
 	public void addNewLine(String message, String hover) {
 		this.message.addExtra(
-				sethovertext(new TextComponent("\n" + Lang.parse(message, null)), hover)
+				sethovertext(new TextComponent("\n" + Lang.parse(message)), hover)
 				);
 	}
 	

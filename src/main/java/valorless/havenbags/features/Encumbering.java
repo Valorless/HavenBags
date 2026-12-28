@@ -188,11 +188,10 @@ public class Encumbering implements Listener {
 		for(ItemStack i : player.getInventory().getContents()) {
 			//Log.Debug(Main.plugin, HavenBags.BagState(i).toString());
 			if(ItemFactory.isBag(i) && BagState.getState(i) == BagState.USED) {
-				String uuid = ItemFactory.getBagUUID(i);
-				Bag data = Database.getBag(uuid);
+				Bag data = Database.getBag(i);
 				Double weight = (data.getWeight() / data.getWeightMax()) * (double)100.0F;
-				Log.debug("[Encumbering] " + uuid + ": " + data.getWeight() + " / " + data.getWeightMax() + " = " + weight);
-				Log.debug("[Encumbering] " + uuid + ": " + weight);
+				Log.debug("[Encumbering] " + data.getUuid() + ": " + data.getWeight() + " / " + data.getWeightMax() + " = " + weight);
+				Log.debug("[Encumbering] " + data.getUuid() + ": " + weight);
 				//bagWeights.add(new Bag(uuid, Utils.Percent(PDC.GetDouble(i, "bag-weight"), PDC.GetDouble(i, "bag-weight-limit"))));
 				if(!contains(player)) {
 					BagWeight bag = new BagWeight(player, weight);
@@ -204,22 +203,6 @@ public class Encumbering implements Listener {
 						Log.debug("[Encumbering] Updated weight");
 					}
 				}
-				//if(PDC.has(i, "weight")) {
-				//	Double weight = Utils.Percent(PDC.getDouble(i, "weight"), PDC.getDouble(i, "weight-limit"));
-				//	Log.debug("[Encumbering] " + weight);
-				//	//bagWeights.add(new Bag(uuid, Utils.Percent(PDC.GetDouble(i, "bag-weight"), PDC.GetDouble(i, "bag-weight-limit"))));
-				//	if(!contains(player)) {
-				//		BagWeight bag = new BagWeight(player, weight);
-				//		bagWeights.add(bag);
-				//		Log.debug("[Encumbering] Added weight");
-				//	}else {
-				//		if(weight > getBag(player).weight) {
-				//			getBag(player).weight = weight;
-				//			Log.debug("[Encumbering] Updated weight");
-				//		}
-				//	}
-				//
-				//}
 			}
 		}
 

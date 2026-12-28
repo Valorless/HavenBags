@@ -92,7 +92,7 @@ public class HavenBagsAPI {
 	 */
 	public static Bag getBagData(@NotNull ItemStack item) {
 		if(!isBag(item)) return null;
-		return Database.getBag(getBagUUID(item));
+		return Database.getBag(item);
 	}
 	
 	/**
@@ -148,7 +148,7 @@ public class HavenBagsAPI {
 	public static List<Bag> getBagsOnPlayer(@NotNull Player player){
 		List<Bag> bags = new ArrayList<>();
 		for(Database.BagSimple bag : HavenBags.getBagsDataInInventory(player)) {
-			bags.add(Database.getBag(getBagUUID(bag.item)));
+			bags.add(Database.getBag(bag.item));
 		}
 		return bags;
 	}
@@ -759,7 +759,7 @@ public class HavenBagsAPI {
      * @param base64 The Base64-encoded texture string.
      * @return The custom player head ItemStack.
      */
-    public static ItemStack creteHeadFromBase64(@NotNull String base64) {
+    public static ItemStack createHeadFromBase64(@NotNull String base64) {
     	return HeadCreator.itemFromBase64(base64);
     }
     
@@ -847,7 +847,7 @@ public class HavenBagsAPI {
 	 * @return true if the bag is empty, false otherwise.
 	 */
 	public static boolean isBagEmpty(@NotNull ItemStack bag) {
-		return Database.getBag(getBagUUID(bag)).isEmpty();
+		return Database.getBag(bag).isEmpty();
 	}
 	
 	/**

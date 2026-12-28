@@ -134,9 +134,8 @@ public class HavenBags {
 	 * @param player player dropping the contents
 	 */
 	public static void emptyBag(ItemStack bag, Player player) {
-		String uuid = PDC.getString(bag, "uuid");
 		Log.debug("[HavenBags] " + "Attempting to initialize bag items");
-		List<ItemStack> content = Database.getBag(uuid).getContent();
+		List<ItemStack> content = Database.getBag(bag).getContent();
 
 		Sound sound = new Sound(Main.config.getString("sound.close.key"),
 				Main.config.getDouble("sound.close.volume"),
@@ -150,7 +149,7 @@ public class HavenBags {
 				content.set(i, null);
 			} catch (Exception e) {}
 		}
-		Database.updateBag(uuid, content);
+		Database.updateBag(bag, content);
 		ItemFactory.updateBagItem(bag, player);
 	}
 
@@ -508,7 +507,7 @@ public class HavenBags {
 		List<Bag> bags = new ArrayList<>();
 		for(ItemStack i : player.getInventory().getContents()) {
 			if(ItemFactory.isBag(i) && BagState.getState(i) == BagState.USED) {
-				bags.add(Database.getBag(ItemFactory.getBagUUID(i)));
+				bags.add(Database.getBag(i));
 			}
 		}
 		return bags;
@@ -576,7 +575,7 @@ public class HavenBags {
 		int count = 0;
 
 		for(BagSimple bag : HavenBags.getBagsDataInInventory(player)) {
-			count += Database.getBag(ItemFactory.getBagUUID(bag.item)).getSize();
+			count += Database.getBag(bag.item).getSize();
 		}
 
 		return count;
@@ -592,8 +591,8 @@ public class HavenBags {
 		boolean access = false;
 		String uuid = player.getUniqueId().toString();
 		for(BagSimple bag : HavenBags.getBagsDataInInventory(player)) {
-			if(Database.getBag(ItemFactory.getBagUUID(bag.item)).getOwner().equalsIgnoreCase(uuid)) access = true;
-			for(String trusted : Database.getBag(ItemFactory.getBagUUID(bag.item)).getTrusted()) {
+			if(Database.getBag(bag.item).getOwner().equalsIgnoreCase(uuid)) access = true;
+			for(String trusted : Database.getBag(bag.item).getTrusted()) {
 				if (trusted.equalsIgnoreCase(uuid)) {
 					access = true;
 					break;

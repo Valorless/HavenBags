@@ -59,9 +59,9 @@ public class BagEffects implements Listener {
 	 */
 	public static void init() {
 		Log.debug("Registering BagEffects");
-		Main.registerListener(new BagEffects());
 		loadEffects();
 		reload();
+		Main.registerListener(new BagEffects());
 	}
 	
 	/**
@@ -237,7 +237,7 @@ public class BagEffects implements Listener {
         int duration = Main.config.getInt("effects.refresh-rate") + 5;
 	    BukkitTask task = Main.runTaskTimer(() -> {
 	        for(BagSimple bag : HavenBags.getBagsDataInInventory(player)) {
-	        	Bag data = Database.getBag(ItemFactory.getBagUUID(bag.item));
+	        	Bag data = Database.getBag(bag.item);
 	        	if(data.getEffect() == null) continue;
 	        	if(data.getEffect().equalsIgnoreCase("null")) continue;
 	        	

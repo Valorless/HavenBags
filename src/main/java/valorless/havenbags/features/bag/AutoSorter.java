@@ -31,8 +31,7 @@ public class AutoSorter {
 	 */
 	public static void sortBag(ItemStack bag) {
 		if(!ItemFactory.isBag(bag)) return;
-		String uuid = ItemFactory.getBagUUID(bag);
-		Bag data = Database.getBag(uuid);
+		Bag data = Database.getBag(bag);
 		
 		if(!data.hasAutoSort()) return;
 		
@@ -85,11 +84,9 @@ public class AutoSorter {
     }
 
     private static String getCustomItemName(ItemStack item) {
-    	if(Server.versionHigherOrEqualTo(Version.v1_20_5)) {
-    		if(ItemUtils.HasItemName(item)) {
-    			return ItemUtils.GetItemName(item);
-    		}
-    	}
+		if(ItemUtils.HasItemName(item)) {
+			return ItemUtils.GetItemName(item);
+		}
         return null;
     }
 

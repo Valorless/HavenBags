@@ -294,7 +294,12 @@ auto-eat:
   # InventoryType used for the GUI. Must be a valid InventoryType.
   # Ideally use either HOPPER or DISPENSER/DROPPER, as they are small and simple.
   size: DISPENSER
-  sound: true # Should we play the eating sound when eating food from the bag?
+  # Should we play the eating sound when eating food from the bag?
+  sound:
+    enabled: true
+    key: 'entity.player.burp'
+    volume: 1.0
+    pitch: 1.0
 
 effects:
   refresh-rate: 100 # How often the task should run. 100 ticks = 5s.
