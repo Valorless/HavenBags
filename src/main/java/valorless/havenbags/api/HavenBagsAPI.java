@@ -416,24 +416,104 @@ public class HavenBagsAPI {
 		int size = PDC.getInteger(bag, "size");
 		if(size == 54) return bag;
 		int newSize = size+9;
+		return upgradeBag(bag, newSize, player);
+	}
+
+	/**
+	 * Sets a bag item's size in-place.
+	 * <p>
+	 * Updates the bag data and stored size and, when configured, the weight limit;
+	 * refreshes lore and optionally updates the texture. The item is unchanged if
+	 * it is not a bag, upgrades are disabled for it, or the requested size is 54
+	 * or greater.
+	 * </p>
+	 *
+	 * @param bag the bag item to upgrade
+	 * @param size the size to set for the bag, in slots; values of 54 or greater are ignored
+	 * @param player player context forwarded to {@link ItemFactory#updateBagLore(ItemStack, Player, boolean...)};
+	 *               required for downstream lore/updateNew flows that depend on player data
+	 * @return the same item instance after upgrade, or unchanged when not upgradable
+	 */
+	public static ItemStack upgradeBag(@NotNull ItemStack bag, int size, @NotNull Player player) {
+		if(!isBag(bag)) return bag;
+		if(PDC.has(bag, "upgrade") && PDC.getBoolean(bag, "upgrade") == false) {
+			return bag;
+		}
+		if(size >= 54) return bag;
 		String owner = PDC.getString(bag, "owner");
 		Bag data = getBagData(bag);
-		data.setSize(newSize);
-		PDC.setInteger(bag, "size", newSize);
+		data.setSize(size);
+		PDC.setInteger(bag, "size", size);
 
 		if(Main.weight.getBool("weight-per-size")) {
-			PDC.setDouble(bag, "weight-limit", Main.weight.getDouble(String.format("weight-size-%s", newSize)));
+			PDC.setDouble(bag, "weight-limit", Main.weight.getDouble(String.format("weight-size-%s", size)));
 		}
 		ItemFactory.updateBagLore(bag, player);
 		if(Main.config.getBool("bag-textures.enabled") && !Main.config.getBool("upgrades.keep-texture")) {
 			if(owner.equalsIgnoreCase("ownerless")) {
-				HeadCreator.setTextureValue(bag, Main.config.getString(String.format("bag-textures.size-ownerless-%s", newSize)));
+				HeadCreator.setTextureValue(bag, Main.config.getString(String.format("bag-textures.size-ownerless-%s", size)));
 			}else {
-				HeadCreator.setTextureValue(bag, Main.config.getString(String.format("bag-textures.size-%s", newSize)));
+				HeadCreator.setTextureValue(bag, Main.config.getString(String.format("bag-textures.size-%s", size)));
 			}
 		}
-		
+
 		return bag;
+	}
+
+	/**
+	 * Creates a preview of the bag upgraded to the next size tier.
+	 * <p>
+	 * The preview increases the size by 9 slots, up to 54, and updates its
+	 * weight limit, lore, and texture according to the configuration. The input
+	 * bag is not modified; if it is already size 54, the input instance is returned.
+	 * <p><b>
+	 *     This is only a preview, and does not upgrade the bag in the database.
+	 *
+	 * @param bag the bag item to preview
+	 * @param player player context used when updating the preview lore
+	 * @return the upgraded preview, or the unchanged input bag if its size is 54
+	 */
+	public static ItemStack upgradeBagPreview(@NotNull ItemStack bag, @NotNull Player player) {
+		int size = PDC.getInteger(bag, "size");
+		if(size == 54) return bag;
+		return upgradeBagPreview(bag, size+9, player);
+	}
+
+	/**
+	 * Creates a preview of the bag at the specified size.
+	 * <p>
+	 * The preview is created from a clone of the input bag. Its size and,
+	 * when configured, weight limit are updated; its lore and texture are also
+	 * refreshed according to the configuration. The input bag is not modified.
+	 * <p><b>
+	 *     This is only a preview, and does not upgrade the bag in the database.
+	 *
+	 * @param bag the bag item to preview
+	 * @param size the size to use for the preview, in slots
+	 * @param player player context used when updating the preview lore
+	 * @return a cloned bag item configured as a preview at the specified size
+	 */
+	public static ItemStack upgradeBagPreview(@NotNull ItemStack bag, int size, @NotNull Player player) {
+		ItemStack item = bag.clone();
+		ItemMeta meta = item.getItemMeta();
+		List<String> newLore = new ArrayList<String>();
+		String owner = PDC.getString(bag, "owner");
+
+		meta.setLore(newLore);
+		item.setItemMeta(meta);
+		PDC.setInteger(item, "size", size);
+		if(Main.weight.getBool("weight-per-size")) {
+			PDC.setDouble(item, "weight-limit", Main.weight.getDouble(String.format("weight-size-%s", size)));
+		}
+		ItemFactory.updateBagLore(item, player, true);
+		if(Main.config.getBool("bag-textures.enabled") && !Main.config.getBool("upgrades.keep-texture")) {
+			if(owner.equalsIgnoreCase("ownerless")) {
+				HeadCreator.setTextureValue(item, Main.config.getString(String.format("bag-textures.size-ownerless-%s", size)));
+			}else {
+				HeadCreator.setTextureValue(item, Main.config.getString(String.format("bag-textures.size-%s", size)));
+			}
+		}
+		return item;
 	}
 	
 	/**
