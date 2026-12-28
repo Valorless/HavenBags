@@ -2,6 +2,7 @@ package valorless.havenbags.database;
 
 import valorless.havenbags.Database;
 import valorless.havenbags.datamodels.Bag;
+import valorless.havenbags.enums.BagSource;
 import valorless.havenbags.utils.FoodComponentFixer;
 
 import java.io.File;
@@ -76,7 +77,8 @@ public class Files {
 		file.set("tooltip-style", data.getTooltipStyle());
 		file.set("autocraft", data.hasAutoCraft());
 		file.set("gui-title", data.getGuiTitle());
-		
+		file.set("source", data.getSource().toString());
+
 		file.set("content", JsonUtils.toJson(data.getContent()).replace("'", "◊"));
 		file.saveConfig();
 	}
@@ -114,6 +116,7 @@ public class Files {
 		data.setTooltipStyle(file.getString("tooltip-style"));
 		data.setAutoCraft(file.getBool("autocraft"));
 		data.setGuiTitle(file.getString("gui-title"));
+		data.setSource(file.hasKey("source") ? BagSource.valueOf(file.getString("source")) : BagSource.REGULAR);
 		
 		return data;
 	}

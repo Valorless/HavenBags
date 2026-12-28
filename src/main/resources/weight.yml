@@ -15,6 +15,10 @@
 # Do bags have a weight limit?
 enabled: false
 
+# Should we automatically update bags with weight limits?
+# Bags will automatically set their limit to the values defined in this file.
+update-bags: true
+
 # Default weight limit.
 weight-limit: 3500
 

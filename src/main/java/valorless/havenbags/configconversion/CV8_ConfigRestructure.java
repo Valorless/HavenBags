@@ -106,6 +106,9 @@ public class CV8_ConfigRestructure {
 				config.saveConfig();
 				Log.info("Configuration update complete!");
 			}, 1L);
+
+			// Bonus
+			Main.weight.setBool("update-bags", false);
 		}
 	}
 }

@@ -14,6 +14,7 @@ import valorless.havenbags.Database;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.annotations.DoNotCall;
 import valorless.havenbags.database.BagCache;
+import valorless.havenbags.enums.BagSource;
 import valorless.havenbags.gui.BagGUI;
 import valorless.havenbags.persistentdatacontainer.PDC;
 
@@ -27,6 +28,8 @@ import valorless.havenbags.persistentdatacontainer.PDC;
 public class Bag {
     /** Unique identifier of the bag */
 	String uuid = "null";
+	/** Source of the bag (e.g., regular, custom, no-update) */
+	BagSource source = BagSource.REGULAR;
 	/** Owner UUID of the bag */
 	String owner = "null";
 	/** UUID of the player who created the bag (may differ from owner) */
@@ -123,6 +126,24 @@ public class Bag {
 	public void setUuid(@NotNull String uuid) {
 		this.changed = true;
 		this.uuid = uuid;
+	}
+
+	/**
+	 * Gets the bag source.
+	 * @return bag source enum
+	 */
+	public BagSource getSource() {
+		return source;
+	}
+
+	/**
+	 * Set the bag source.
+	 * @param source new bag source
+	 */
+	@DoNotCall("Should not be changed after creation, may cause database issues.")
+	public void setSource(@NotNull BagSource source) {
+		this.changed = true;
+		this.source = source;
 	}
 
 	/**
@@ -707,6 +728,7 @@ public class Bag {
 	public Bag clone() {
         Bag copy = new Bag(this.uuid, this.owner);
 
+		copy.setSource(this.source);
 	    if(this.creator != null) copy.setCreator(this.creator);
 	    copy.setSize(this.size);
 	    if(this.texture != null) copy.setTexture(this.texture);

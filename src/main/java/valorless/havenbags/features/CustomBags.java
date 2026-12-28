@@ -19,6 +19,7 @@ import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.annotations.Nullable;
 import valorless.havenbags.datamodels.Bag;
+import valorless.havenbags.enums.BagSource;
 import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
@@ -75,15 +76,14 @@ public class CustomBags {
 			if(file.hasKey(String.format("bags.%s.modeldata", key)))
 				meta.setCustomModelData(file.getInt(String.format("bags.%s.modeldata", key)));
 			if(file.hasKey(String.format("bags.%s.tooltip", key))) {
-	        	if(Server.VersionHigherOrEqualTo(Version.v1_21_3)) {	
-	        		meta.setTooltipStyle(NamespacedKey.fromString(file.getString(String.format("bags.%s.tooltip", key))));
-	        	}
+				meta.setTooltipStyle(NamespacedKey.fromString(file.getString(String.format("bags.%s.tooltip", key))));
 			}
 			item.setItemMeta(meta);
 			
 			if(file.hasKey(String.format("bags.%s.itemmodel", key)))
 				ItemUtils.SetItemModel(item, file.getString(String.format("bags.%s.itemmodel", key)));
-			
+
+			PDC.setString(item, "key", key);
 			PDC.setString(item, "uuid", "null");
 			PDC.setString(item, "owner", "null");
 			PDC.setStringList(item, "lore", file.getStringList(String.format("bags.%s.lore", key)));
@@ -104,6 +104,7 @@ public class CustomBags {
 			PDC.setBoolean(item, "autosort", file.getBool(String.format("bags.%s.properties.autosort", key)));
 			PDC.setBoolean(item, "autocraft", file.getBool(String.format("bags.%s.properties.autocraft", key)));
 			PDC.setString(item, "guititle", file.getString(String.format("bags.%s.properties.gui-title", key)));
+			PDC.setInteger(item, "weightlimit", file.getInt(String.format("bags.%s.properties.weight-limit", key)));
 
 			bags.put(key, item);
 		}
@@ -138,6 +139,7 @@ public class CustomBags {
 			}
 			Bag data = Database.createBag(uuid, owner, content, player, bagItem);
 			data.setName(PDC.getString(bagItem, "name"));
+			data.setSource(BagSource.CUSTOM);
 		}
 		
 		ItemFactory.updateBagLore(bagItem, player);
@@ -192,6 +194,7 @@ public class CustomBags {
 			}
 			Bag data = Database.createBag(uuid, owner, content, player, bagItem);
 			data.setName(PDC.getString(bagItem, "name"));
+			data.setSource(BagSource.CUSTOM);
 		}
 
 		ItemFactory.updateBagLore(bagItem, player);

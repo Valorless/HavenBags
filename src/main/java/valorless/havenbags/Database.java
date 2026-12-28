@@ -598,6 +598,10 @@ public class Database {
 			dat.setGuiTitle(PDC.getString(bag, "guititle"));
 		}
 
+		if(PDC.has(bag, "weightLimit")) {
+			dat.setWeightMax(PDC.getInteger(bag, "weightLimit"));
+		}
+
 		dat.setChanged(true);
 		data.put(UUID.fromString(uuid), dat);
 		if(databaseType == DatabaseType.MYSQLPLUS) {

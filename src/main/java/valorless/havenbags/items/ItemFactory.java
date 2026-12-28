@@ -24,6 +24,7 @@ import valorless.havenbags.enums.BagState;
 import valorless.havenbags.enums.CustomItem;
 import valorless.havenbags.enums.TokenType;
 import valorless.havenbags.features.BagWeight;
+import valorless.havenbags.features.CustomBags;
 import valorless.havenbags.features.CustomData;
 import valorless.havenbags.features.bag.AutoCraft;
 import valorless.havenbags.features.bag.AutoPickup;
@@ -598,9 +599,7 @@ public final class ItemFactory {
         }
 
         if(PDC.has(bag, "tooltip")) {
-            if(Server.versionHigherOrEqualTo(Server.Version.v1_21_3)) {
-                bagMeta.setTooltipStyle(NamespacedKey.fromString(PDC.getString(bag, "tooltip")));
-            }
+            bagMeta.setTooltipStyle(NamespacedKey.fromString(PDC.getString(bag, "tooltip")));
         }
 
         bagMeta.setLore(lore);
@@ -615,9 +614,9 @@ public final class ItemFactory {
      * @param player player context for placeholder parsing
      */
     public static void updateUsed(ItemStack bag, Bag data, OfflinePlayer player) {
-        if(Server.versionHigherOrEqualTo(Server.Version.v1_21)) {
-            ItemUtils.SetMaxStackSize(bag, 1);
-        }
+        ItemUtils.SetMaxStackSize(bag, 1);
+
+        updateWeight(bag, data);
 
         List<ItemStack> inventory = data.getContent();
         if(data.hasAutoSort()) {
@@ -707,27 +706,27 @@ public final class ItemFactory {
                 if(!Utils.IsStringNullOrEmpty(l)) lore.add(Lang.parse(l, player));
             }
         }
-        if(PDC.getBoolean(bag, "binding") == true) {
+        if(data.isBinding()) {
             placeholders.add(new Placeholder("%owner%", Bukkit.getOfflinePlayer(UUID.fromString(data.getOwner())).getName()));
             placeholders.add(new Placeholder("%bound-to%", Lang.parse(Lang.get("bound-to"), placeholders, player)));
         }
-        if(PDC.has(bag, "size")) {
-            placeholders.add(new Placeholder("%size%", PDC.getInteger(bag, "size")));
+        if(data.getSize() > 0) {
+            placeholders.add(new Placeholder("%size%", data.getSize()));
             placeholders.add(new Placeholder("%slots_used%", items.size()));
-            placeholders.add(new Placeholder("%slots_free%", PDC.getInteger(bag, "size") - items.size()));
+            placeholders.add(new Placeholder("%slots_free%", data.getSize() - items.size()));
             placeholders.add(new Placeholder("%bag-size%", Lang.parse(Lang.get("bag-size"), placeholders, player)));
         }
 
-        if(PDC.has(bag, "filter")) {
-            placeholders.add(new Placeholder("%filter%", AutoPickup.getFilterDisplayname(PDC.getString(bag, "filter"))));
+        if(data.hasAutoPickup()) {
+            placeholders.add(new Placeholder("%filter%", AutoPickup.getFilterDisplayname(data.getAutopickup())));
             placeholders.add(new Placeholder("%bag-auto-pickup%", Lang.parse(Lang.get("bag-auto-pickup"), placeholders, player)));
         }
 
-        if(PDC.has(bag, "weight") && PDC.has(bag, "weight-limit") && Main.weight.getBool("enabled")) {
-            placeholders.add(new Placeholder("%bar%", TextFeatures.createBarWeight(BagWeight.getWeight(bag), PDC.getDouble(bag, "weight-limit"), Main.weight.getInt("bar-length"))));
-            placeholders.add(new Placeholder("%weight%", TextFeatures.limitDecimal(String.valueOf(BagWeight.getWeight(bag)),2)));
-            placeholders.add(new Placeholder("%limit%", String.valueOf(PDC.getDouble(bag, "weight-limit").intValue())));
-            placeholders.add(new Placeholder("%percent%", TextFeatures.limitDecimal(String.valueOf(Utils.Percent(BagWeight.getWeight(bag), PDC.getDouble(bag, "weight-limit"))), 2) + "%"));
+        if(data.getWeight() >= 0 && data.getWeightMax() > 0 && Main.weight.getBool("enabled")) {
+            placeholders.add(new Placeholder("%bar%", TextFeatures.createBarWeight(data.getWeight(), data.getWeightMax(), Main.weight.getInt("bar-length"))));
+            placeholders.add(new Placeholder("%weight%", TextFeatures.limitDecimal(String.valueOf(data.getWeight()),2)));
+            placeholders.add(new Placeholder("%limit%", String.valueOf(Double.valueOf(data.getWeightMax()).intValue())));
+            placeholders.add(new Placeholder("%percent%", TextFeatures.limitDecimal(String.valueOf(Utils.Percent(data.getWeight(), data.getWeightMax())), 2) + "%"));
             placeholders.add(new Placeholder("%bag-weight%", Lang.parse(Main.weight.getString("weight-lore"), placeholders, player)));
         }
 
@@ -798,14 +797,14 @@ public final class ItemFactory {
         placeholders.add(new Placeholder("%bag-autoeat%", Lang.parse(Lang.get("bag-autoeat"), placeholders, player)));
 
         for(String line : Lang.lang.getStringList("bag-lore-add")) {
-            if(line.contains("%bound-to%") && !PDC.getBoolean(bag, "binding")) continue;
+            if(line.contains("%bound-to%") && !data.isBinding()) continue;
             if(line.contains("%bag-effect%")) {
                 if(Lang.lang.getBool("bag-effect-hide")) continue;
                 if(data.getEffect() == null) continue;
                 if(data.getEffect() != null && data.getEffect().equalsIgnoreCase("null")) continue;
             }
             if(line.contains("%bag-trusted%") && !hasTrust) continue;
-            if(line.contains("%bag-auto-pickup%") && !PDC.has(bag, "filter")) continue;
+            if(line.contains("%bag-auto-pickup%") && !data.hasAutoPickup()) continue;
             if(line.contains("%bag-weight%") && !Main.weight.getBool("enabled")) continue;
             if(line.contains("%bag-autosort%") && Lang.lang.getBool("bag-autosort-off-hide")) continue;
             if(line.contains("%bag-autocraft%") && Lang.lang.getBool("bag-autocraft-off-hide")) continue;
@@ -987,5 +986,33 @@ public final class ItemFactory {
         if(ItemsAdderHook.isItemsAdderItem(item) || ItemsAdderHook.isItemsAdderBlock(item)) return true;
         if(CraftEngineHook.isCraftEngineItem(item)) return true;
         return false;
+    }
+
+    public static void updateWeight(ItemStack bag, Bag data){
+        if(!Main.weight.getBool("enabled")) return;
+        if(!Main.weight.getBool("update-bags")) return;
+        switch(data.getSource()){
+            case REGULAR -> {
+                if(Main.weight.getBool("weight-per-size")) {
+                    double limit = Main.weight.getDouble("weight-size-" + PDC.getInteger(bag, "size"));
+                    data.setWeightMax(limit);
+                    PDC.setDouble(bag, "weight-limit", limit);
+                }else {
+                    double limit = Main.weight.getDouble("weight-limit");
+                    data.setWeightMax(limit);
+                    PDC.setDouble(bag, "weight-limit", limit);
+                }
+            }
+            case CUSTOM -> {
+                if(PDC.has(bag, "key")) {
+                    String key = PDC.getString(bag, "key");
+                    if(CustomBags.file.hasKey(String.format("bags.%s.properties.weight-limit", key))) {
+                        Integer limit = CustomBags.file.getInt(String.format("bags.%s.properties.weight-limit", key));
+                        data.setWeightMax(limit);
+                    }
+                }
+            }
+        }
+
     }
 }

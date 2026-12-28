@@ -198,7 +198,7 @@ public class BagWeight {
      */
     public static Double getWeight(ItemStack bag) {
         if(ItemFactory.isBag(bag)) {
-            return Database.getBag(ItemFactory.getBagUUID(bag)).getWeight();
+            return Database.getBag(bag).getWeight();
         }
         return 0.0;
 

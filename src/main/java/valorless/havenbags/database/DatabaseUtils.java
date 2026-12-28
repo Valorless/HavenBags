@@ -11,6 +11,7 @@ import org.bukkit.inventory.ItemStack;
 import valorless.havenbags.Database;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.pairs.Pair;
+import valorless.havenbags.enums.BagSource;
 import valorless.havenbags.logging.ErrorLog;
 import valorless.havenbags.logging.Log;
 import valorless.havenbags.utils.EnchantmentJsonUtil;
@@ -172,6 +173,7 @@ public class DatabaseUtils {
 		}
 		text += String.format(", voided:%s", JsonUtils.toJson(data.getVoided()));
 		text += String.format(", food:%s", JsonUtils.toJson(data.getFood()));
+		text += String.format(", source:%s", JsonUtils.toJson(data.getSource().toString()));
 
 		text += "}";
 		//Log.Info(Main.plugin, text);
@@ -198,8 +200,9 @@ public class DatabaseUtils {
         if(extra.containsKey("tooltip")) data.setTooltipStyle(parseNamespacedKey((String) extra.get("tooltip")));
 		if(extra.containsKey("autocraft")) data.setAutoCraft((Boolean) extra.get("autocraft"));
 		if(extra.containsKey("guititle")) data.setGuiTitle((String) extra.get("guititle"));
-		if(extra.containsKey("voided")) data.setVoided(loadContent(extra.get("voided").toString(), data.getUuid()));
-		if(extra.containsKey("food")) data.setFood(loadContent(extra.get("food").toString(), data.getUuid()));
+		if(extra.containsKey("voided")) data.setVoided(loadContent((String) extra.get("voided"), data.getUuid()));
+		if(extra.containsKey("food")) data.setFood(loadContent((String) extra.get("food"), data.getUuid()));
+		if(extra.containsKey("source")) data.setSource(BagSource.get((String) extra.get("source")));
 	}
 	
 	/**
