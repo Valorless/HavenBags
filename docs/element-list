@@ -6,9 +6,11 @@ valorless.havenbags.commands.admin
 valorless.havenbags.commands.debug
 valorless.havenbags.commands.player
 valorless.havenbags.commands.player.fun
+valorless.havenbags.config
 valorless.havenbags.configconversion
 valorless.havenbags.database
 valorless.havenbags.datamodels
+valorless.havenbags.datamodels.api
 valorless.havenbags.datamodels.pairs
 valorless.havenbags.debug
 valorless.havenbags.enums
