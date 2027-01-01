@@ -51,7 +51,7 @@ bags.forEach(bag -> {
 
 ItemStack item = player.getInventory().getItemInMainHand();
 if(HavenBagsAPI.isBag(item)){
-    ItemStack upgrade = HavenBagsAPI.upgradeBag(item);
+    ItemStack upgrade = HavenBagsAPI.upgradeBag(item, player);
     player.getInventory().setItemInMainHand(upgrade);
 }
 ```
