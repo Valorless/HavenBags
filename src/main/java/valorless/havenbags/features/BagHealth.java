@@ -9,7 +9,7 @@ import org.bukkit.inventory.ItemStack;
 
 import valorless.havenbags.Main;
 import valorless.havenbags.persistentdatacontainer.PDC;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 // Called from BagDamagePrevetion.
 
@@ -69,7 +69,7 @@ public class BagHealth {
 	 * Non-numeric keys (besides {@code default}) will be ignored with a warning.
 	 */
 	public static void reload() {
-		enabled = Main.config.getBool("protect-bags.bag-health.enabled") && Main.config.GetBool("protect-bags.enabled");
+		enabled = Main.config.getBool("protect-bags.bag-health.enabled") && Main.config.getBool("protect-bags.enabled");
 		defaultHealth = Main.config.getInt("protect-bags.bag-health.health.default");
 		
 		// Cooldown (seconds -> ms)
@@ -89,7 +89,7 @@ public class BagHealth {
 					int health = Main.config.getInt("protect-bags.bag-health.health." + key);
 					healthBySize.put(size, health);
 				} catch (NumberFormatException e) {
-					Log.warning(Main.plugin, "Invalid bag size in config for bag health: " + key + ". Skipping.");
+					Log.warning("Invalid bag size in config for bag health: " + key + ". Skipping.");
 					//Main.plugin.getLogger().warning("Invalid bag size in config for bag health: " + key + ". Skipping.");
 				}
 			}
@@ -126,7 +126,7 @@ public class BagHealth {
 	 * @param damage The damage value to set for the bag
 	 */
 	public static void setDamage(ItemStack bag, int damage) {
-		PDC.setinteger(bag, "damage", damage);
+		PDC.setInteger(bag, "damage", damage);
 	}
 	
 	/**

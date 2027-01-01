@@ -1,6 +1,7 @@
 package valorless.havenbags.features;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -18,8 +19,8 @@ import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.permissions.Permission;
 
-import valorless.valorlessutils.ValorlessUtils.Log;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.logging.Log;
+import valorless.havenbags.config.Config;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Placeholder;
@@ -27,50 +28,61 @@ import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
 import valorless.valorlessutils.utils.Utils;
 
+/**
+ * Legacy recipe-based bag crafting feature.
+ */
 @Deprecated
 public class Crafting implements Listener {
 
-	public static Config config = new Config(Main.plugin, "recipes.yml");
-	public static List<NamespacedKey> Recipes = new ArrayList<NamespacedKey>();
+	/** Recipe configuration source. */
+	public static Config config;
+	/** Registered recipe keys managed by this feature. */
+	public static List<NamespacedKey> Recipes = new ArrayList<>();
 
+	/**
+	 * Registers this listener and loads configured recipes.
+	 */
 	public static void init() {
-		Log.Debug(Main.plugin, "[DI-15] Registering Crafting");
-		Bukkit.getServer().getPluginManager().registerEvents(new Crafting(), Main.plugin);
+		Log.debug("Registering Crafting");
+		Main.registerListener(new Crafting());
 		PrepareRecipes();
 	}
 	
+	/**
+	 * Registers all enabled configured recipes with Bukkit.
+	 */
 	public static void PrepareRecipes() {
 		if(config.GetBool("enabled") == false) return;
 		//Log.Error(HavenBags.plugin, config.Get("recipes").toString());
 		Object[] recipes = config.GetConfigurationSection("recipes").getKeys(false).toArray();
 		//Log.Error(HavenBags.plugin, String.valueOf(recipes.length));
-		
-		for(Object recipe : recipes) {
-			if(config.GetBool("recipes." + recipe + ".enabled")) {
-				NamespacedKey key = new NamespacedKey(Main.plugin, String.valueOf(recipe));
-				ItemStack result = PrepareResult(String.valueOf(recipe));
-				
-				ShapedRecipe shapedRecipe = new ShapedRecipe(key, result);
-				List<String> shape = config.GetStringList("recipes." + recipe + ".recipe");
-				for(String s : shape) { s = s.replace("X", " "); }
-				shapedRecipe.shape(shape.get(0), shape.get(1), shape.get(2));
-							
-				SetIngredients(String.valueOf(recipe), shapedRecipe);
-				
-				Permission perm = new Permission(config.GetString("recipes." + recipe + ".permission"));
-				if(Bukkit.getPluginManager().getPermission(config.GetString("recipes." + recipe + ".permission")) == null) {
-					Bukkit.getPluginManager().addPermission(perm);
-				}
-				Recipes.add(key);
-				Bukkit.addRecipe(shapedRecipe);
-				Log.Info(Main.plugin, String.format("Recipe '%s' added.", key.toString()));
+
+		Arrays.stream(recipes).forEach(recipe -> {
+			if(!config.GetBool("recipes." + recipe + ".enabled")) return;
+
+			NamespacedKey key = new NamespacedKey(Main.plugin, String.valueOf(recipe));
+			ItemStack result = PrepareResult(String.valueOf(recipe));
+
+			ShapedRecipe shapedRecipe = new ShapedRecipe(key, result);
+			List<String> shape = config.GetStringList("recipes." + recipe + ".recipe");
+			shape.forEach(s -> s = s.replace("X", " "));
+			shapedRecipe.shape(shape.get(0), shape.get(1), shape.get(2));
+
+			SetIngredients(String.valueOf(recipe), shapedRecipe);
+
+			Permission perm = new Permission(config.GetString("recipes." + recipe + ".permission"));
+			if(Bukkit.getPluginManager().getPermission(config.GetString("recipes." + recipe + ".permission")) == null) {
+				Bukkit.getPluginManager().addPermission(perm);
 			}
-		}
+			Recipes.add(key);
+			Bukkit.addRecipe(shapedRecipe);
+			Log.info(String.format("Recipe '%s' added.", key));
+		});
 	}
 	
 	static ItemStack PrepareResult(String recipe) {
 		ItemStack bagItem = new ItemStack(Material.AIR);
-		List<Placeholder> placeholders = new ArrayList<Placeholder>();
+		List<Placeholder> placeholders = new ArrayList<>();
 		
 		String bagTexture = "";
 		if(!Utils.IsStringNullOrEmpty(config.GetString("recipes." + recipe + ".bag-texture"))) {
@@ -84,7 +96,7 @@ public class Crafting implements Listener {
 		} else if(Main.config.GetString("bag.type").equalsIgnoreCase("ITEM")) {
 			bagItem = new ItemStack(Main.config.GetMaterial("bag.material"));
 		} else {
-			Log.Error(Main.plugin, Lang.get("prefix") + "&cbag-type must be either HEAD or ITEM.");
+			Log.error(Lang.get("prefix") + "&cbag-type must be either HEAD or ITEM.");
 			return null;
 		}
 		ItemMeta bagMeta = bagItem.getItemMeta();
@@ -96,7 +108,7 @@ public class Crafting implements Listener {
 		} else if(config.GetString("recipes." + recipe + ".type").equalsIgnoreCase("ownerless")) {
 			bagMeta.setDisplayName(Lang.get("bag-ownerless-unused"));
 		}
-		List<String> lore = new ArrayList<String>();
+		List<String> lore = new ArrayList<>();
         for (String l : Lang.lang.GetStringList("bag-lore")) {
         	lore.add(Lang.parse(l, null));
         }
@@ -110,7 +122,7 @@ public class Crafting implements Listener {
 		bagItem.setItemMeta(bagMeta);
 		//PDC.SetString(bagItem, "bag-uuid", "null");
 		//PDC.SetString(bagItem, "bag-owner", "null");
-		PDC.setinteger(bagItem, "size", size*9);
+		PDC.setInteger(bagItem, "size", size*9);
 		if(config.GetString("recipes." + recipe + ".type").equalsIgnoreCase("bound")) {
 			PDC.setBoolean(bagItem, "binding", true);
 		} else if(config.GetString("recipes." + recipe + ".type").equalsIgnoreCase("ownerless")) {
@@ -146,28 +158,31 @@ public class Crafting implements Listener {
 		}
 	}
 	
+	/**
+	 * Removes all recipe keys previously registered by this class.
+	 */
 	public static void removeRecipes() {
-		if(Recipes.size() != 0) {
-    		for(NamespacedKey recipe : Recipes) {
-    			Bukkit.removeRecipe(recipe);
-    		}
-    		Recipes.clear();
-    	}
+		Recipes.forEach(Bukkit::removeRecipe);
+		Recipes.clear();
 	}
 	
+	/**
+	 * Validates crafting permissions before a result is shown to viewers.
+	 *
+	 * @param event prepare craft event
+	 */
 	@EventHandler
 	public void onPrepareItemCraft(PrepareItemCraftEvent event) {
-		if(config.GetBool("enabled") == false) return;
+		if(!config.GetBool("enabled")) return;
 		//if(event.getRecipe() == null) return;
 		//if(event.getRecipe().getClass() != ShapedRecipe.class) return;
 		try {
 			//if(event.getInventory().getType() != InventoryType.WORKBENCH) return;
 			ShapedRecipe r = (ShapedRecipe)event.getRecipe();
 			if(r == null) return;
-			if(r.getKey() == null) return;
 			String recipe = r.getKey().getKey();
 			if(!Recipes.contains(r.getKey())) return;
-			Log.Debug(Main.plugin, "[DI-88] " + r.getKey().toString());
+			Log.debug("[Crafting] " + r.getKey());
 			
 			for(HumanEntity player : event.getViewers()) {
 				//Log.Error(HavenBags.plugin, config.GetString("recipes." + recipe + ".permission"));
@@ -178,16 +193,19 @@ public class Crafting implements Listener {
 		} catch(Exception e) {}
 	}
 	
+	/**
+	 * Applies bag metadata initialization when a custom bag recipe is crafted.
+	 *
+	 * @param event craft item event
+	 */
 	@EventHandler
 	public void onCraftItem (CraftItemEvent event) {
-		if(config.GetBool("enabled") == false) return;
-		Log.Debug(Main.plugin, "[DI-89] " + event.getInventory().getType().toString());
-		Log.Debug(Main.plugin, "[DI-90] " + event.getRecipe().toString());
+		if(config.getBool("enabled") == false) return;
+		Log.debug("[Crafting] " + event.getInventory().getType());
+		Log.debug("[Crafting] " + event.getRecipe());
 		try {
 			//if(event.getInventory().getType() != InventoryType.WORKBENCH) return;
 			ShapedRecipe r = (ShapedRecipe)event.getRecipe();
-			if(r == null) return;
-			if(r.getKey() == null) return;
 			//String recipe = r.getKey().getKey();
 			if(!Recipes.contains(r.getKey())) return;
 			//if(!event.isLeftClick()) event.setCancelled(true);

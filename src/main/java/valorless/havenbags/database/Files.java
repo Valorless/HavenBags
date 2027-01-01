@@ -2,7 +2,7 @@ package valorless.havenbags.database;
 
 import valorless.havenbags.Database;
 import valorless.havenbags.datamodels.Bag;
-import valorless.havenbags.persistentdatacontainer.PDC;
+import valorless.havenbags.enums.BagSource;
 import valorless.havenbags.utils.FoodComponentFixer;
 
 import java.io.File;
@@ -13,22 +13,28 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.gson.JsonObject;
 
 import valorless.havenbags.Main;
-import valorless.havenbags.utils.HeadCreator;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
-import valorless.valorlessutils.logging.Log;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.logging.Log;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.json.JsonUtils;
 
+/**
+ * File-based bag persistence helper for the FILES storage backend.
+ */
 public class Files {
 	
+	/**
+	 * Persists a bag to the file backend.
+	 *
+	 * @param data bag data to save
+	 */
 	public static void saveBag(Bag data) {
 		String uuid = data.getUuid();
     	String owner = data.getOwner();
@@ -46,7 +52,7 @@ public class Files {
 				e.printStackTrace();
 			}
 		
-		Config file = new Config(Main.plugin, String.format("/bags/%s/%s.yml", owner, uuid));
+		Config file = new Config(String.format("/bags/%s/%s.yml", owner, uuid));
 		
 		if(!file.hasKey("uuid")) file.set("uuid", data.getUuid());
 		if(!file.hasKey("owner")) file.set("owner", data.getOwner());
@@ -69,15 +75,24 @@ public class Files {
 		file.set("refill", data.hasRefill());
 		file.set("effect", data.getEffect());
 		file.set("tooltip-style", data.getTooltipStyle());
-		file.set("autosort", data.hasAutoCraft());
-		
+		file.set("autocraft", data.hasAutoCraft());
+		file.set("gui-title", data.getGuiTitle());
+		file.set("source", data.getSource().toString());
+
 		file.set("content", JsonUtils.toJson(data.getContent()).replace("'", "◊"));
 		file.saveConfig();
 	}
 
+	/**
+	 * Loads a bag from the file backend.
+	 *
+	 * @param owner owner UUID string
+	 * @param uuid bag UUID string
+	 * @return loaded bag
+	 */
 	public static Bag loadBag(String owner, String uuid) {
 		Bag data = new Bag(uuid, owner);
-		Config file = new Config(Main.plugin, String.format("/bags/%s/%s.yml", owner, uuid));
+		Config file = new Config(String.format("/bags/%s/%s.yml", owner, uuid));
 		
 		data.setCreator(file.getString("creator"));
 		data.setSize(file.getInt("size"));
@@ -100,54 +115,36 @@ public class Files {
 		data.setEffect(file.getString("effect"));
 		data.setTooltipStyle(file.getString("tooltip-style"));
 		data.setAutoCraft(file.getBool("autocraft"));
+		data.setGuiTitle(file.getString("gui-title"));
+		data.setSource(file.hasKey("source") ? BagSource.valueOf(file.getString("source")) : BagSource.REGULAR);
 		
 		return data;
 	}
 	
 	private static List<ItemStack> loadContent(Config file) {
 		String uuid = file.getString("uuid");
-		List<JsonObject> json = Database.deserializeItemStackList(file.getString("content"));
-		
-		List<ItemStack> items = new ArrayList<>();
-		for(JsonObject e : json) {
-			if(e == null) {
-				items.add(null); 
-				continue;
-			}
-			String entry = e.toString();
-			//Log.Info(Main.plugin, entry + "");
-			entry = entry.replace("◊","'");
-			ItemStack item = null;
-			if(entry.equalsIgnoreCase("null")) {
-				items.add(null); 
-				continue;
-			}
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_4)) {
-				try {
-					item = JsonUtils.fromJson(
-							FoodComponentFixer.fixFoodJson(entry)
-							);
-				}catch(Exception E) {
-					Log.error(Main.plugin, uuid);
-					Log.error(Main.plugin, entry);
-					Log.info(Main.plugin, FoodComponentFixer.fixFoodJson(entry));
-					E.printStackTrace();
-				}
-			}else {
-				item = JsonUtils.fromJson(entry);
-			}
-			items.add(item);
-		}
-		return items;
+		return DatabaseUtils.loadContent(file.getString("content"), uuid);
 	}
 	
+	/**
+	 * Deletes a persisted bag file for the given owner and bag UUID.
+	 *
+	 * @param owner owner UUID string
+	 * @param uuid bag UUID string
+	 */
 	public static void deleteFile(String owner, String uuid) {
-		Config file = new Config(Main.plugin, String.format("/bags/%s/%s.yml", owner, uuid));
+		Config file = new Config(String.format("/bags/%s/%s.yml", owner, uuid));
 		file.getFile().deleteFile();
 	}
 
+	/**
+	 * Lists all bag UUIDs stored for a player in the file backend.
+	 *
+	 * @param playerUUID player UUID string
+	 * @return list of bag UUID strings without file extension
+	 */
 	public static List<String> getBags(@NotNull String playerUUID){
-		Log.debug(Main.plugin, "[DI-32] " + playerUUID);
+		Log.debug("[Files] " + playerUUID);
 		try {
 			List<String> bags = Stream.of(new File(String.format("%s/bags/%s/", Main.plugin.getDataFolder(), playerUUID)).listFiles())
 					.filter(file -> !file.isDirectory())
@@ -161,7 +158,7 @@ public class Files {
 			return bags;
 		} catch (Exception e) {
 			e.printStackTrace();
-			return new ArrayList<String>();
+			return new ArrayList<>();
 		}
 	}
 	

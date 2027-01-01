@@ -11,24 +11,37 @@ import org.bukkit.scheduler.BukkitTask;
 
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.BagArmorStand;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.tags.TagType;
 import valorless.valorlessutils.tags.Tags;
 
+/**
+ * Manages visual back-bag armor stands for online players.
+ */
 public class BackBag implements Listener {
 	
+	/** Active player-to-armor-stand trackers. */
 	public static HashMap<Player, BagArmorStand> tracking = new HashMap<Player, BagArmorStand>();
+	/** Periodic cleanup task that removes rogue armor stands. */
 	public static BukkitTask cleantask;
-	
+
+	/**
+	 * Registers this feature and restores trackers for currently online players.
+	 */
 	public static void init() {
 		if(!Main.config.getBool("back-bag.enabled")) return;
-		Log.debug(Main.plugin, "[DI-250] Registering BackBag");
-		Bukkit.getServer().getPluginManager().registerEvents(new BackBag(), Main.plugin);
+		Log.debug("Registering BackBag");
+		Main.registerListener(new BackBag());
 		
 		Restore();
 		CleanupTask();
 	}
 	
+	/**
+	 * Starts tracking back-bag visuals for a player when they join.
+	 *
+	 * @param event join event
+	 */
 	@EventHandler
 	public void onPlayerJoin(PlayerJoinEvent event) {
 		if(!Main.config.getBool("back-bag.enabled")) return;
@@ -62,7 +75,7 @@ public class BackBag implements Listener {
 
 	                    if (!tracked) {
 	                        stand.remove();
-	                        Log.debug(Main.plugin, "Removed rogue armor stand: " + stand.getUniqueId());
+	                        Log.debug("Removed rogue armor stand: " + stand.getUniqueId());
 	                    }
 	                }
 	            });

@@ -9,13 +9,13 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import org.bukkit.scheduler.BukkitTask;
 import valorless.annotations.Internal;
 import valorless.havenbags.annotations.DoNotCall;
 import valorless.havenbags.annotations.NotNull;
@@ -28,10 +28,14 @@ import valorless.havenbags.enums.BagState;
 import valorless.havenbags.enums.DatabaseType;
 import valorless.havenbags.events.BagCreateEvent;
 import valorless.havenbags.events.BagDeleteEvent;
+import valorless.havenbags.events.BagUpdateEvent;
+import valorless.havenbags.events.HavenEvents;
+import valorless.havenbags.features.BagWeight;
 import valorless.havenbags.gui.BagGUI;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
 import valorless.valorlessutils.items.ItemUtils;
@@ -53,7 +57,8 @@ import valorless.valorlessutils.items.ItemUtils;
  *
  * <p>Bag instances are stored in a UUID-keyed in-memory map and are considered the
  * single source of truth for runtime state. Mutating a bag through the public API
- * (e.g. {@link #updateBag}, {@link #addTrusted}) automatically registers it in
+ * (e.g. {@link #updateBag(String, List, UpdateSource...)} and related update methods)
+ * automatically registers it in
  * {@link #changedBags} so it is included in the next auto-save cycle.
  */
 public class Database {
@@ -79,13 +84,24 @@ public class Database {
 			this.item = item;
 			this.content = content;
 		}
+
+		/**
+		 * Constructs a BagSimple pairing a bag item with the contents of a {@link Bag}.
+		 *
+		 * @param item the bag {@link ItemStack}
+		 * @param bag  the {@link Bag} instance to extract contents from
+		 */
+		public BagSimple(ItemStack item, Bag bag) {
+			this.item = item;
+			this.content = bag.getContent();
+		}
 	}
 
 	private static DatabaseType databaseType = DatabaseType.SQLITE;
 	private static MySQL mysql;
-	static SQLite sqlite;
+	private static SQLite sqlite;
 
-	static BukkitRunnable autosave;
+	static BukkitTask autosave;
 
 	/**
 	 * Determines how a bag retrieval or update should be treated at the call site.
@@ -95,8 +111,20 @@ public class Database {
 	 *       be marked open on retrieval and closed after a content update.</li>
 	 * </ul>
 	 */
-	public enum UpdateSource { NULL, PLAYER }
+	public enum UpdateSource {
+		/** No source context is provided for this operation. */
+		NULL,
+		/** The operation is initiated by a player action. */
+		PLAYER
+	}
 
+	/**
+	 * In-memory map of all loaded bags, keyed by UUID.
+	 *
+	 * <p>Populated by {@link #loadData()} on plugin enable and by the various
+	 * bag creation methods. Marked {@link Internal} — external code should not
+	 * manipulate this map directly; use the provided API methods instead.</p>
+	 */
 	private static HashMap<UUID, Bag> data = new HashMap<>();
 
 	/**
@@ -146,7 +174,7 @@ public class Database {
 		DatabaseType type = DatabaseType.get(Main.config.getString("save-type").toUpperCase());
 		if(type != null) setDatabaseType(type);
 		else {
-			Log.error(Main.plugin, String.format("Invalid database type \"%s\"\n"
+			Log.error(String.format("Invalid database type \"%s\"\n"
 					+ "Please choose either FILES, MYSQL, or SQLITE.", Main.config.getString("save-type")));
 			Bukkit.getPluginManager().disablePlugin(Main.plugin);
 		}
@@ -157,21 +185,12 @@ public class Database {
 		else if(getDatabaseType() == DatabaseType.SQLITE) {
 			sqlite = new SQLite();
 		}
-
-		interval = Main.config.getInt("auto-save.interval")*20;
 		loadData();
 
 		if(getDatabaseType() == DatabaseType.MYSQLPLUS) return;
 
-		autosave = new BukkitRunnable() {
-			@Override
-			public void run() {
-				saveData(false);
-			}
-		};
-
-		autosave.runTaskTimer(Main.plugin, interval, interval);
-		//Log.info(Main.plugin, "Loaded bags: " + data.size());
+		interval = Main.config.getInt("auto-save.interval")*20;
+		autosave = Main.runTaskTimer(() -> saveData(false), interval, interval);
 	}
 
 	/**
@@ -181,33 +200,26 @@ public class Database {
 	 */
 	@DoNotCall("Meant to be called by HavenBags only.") @Internal
 	public static void shutdown() {
-		if(getDatabaseType() == DatabaseType.MYSQL) {
-			try {
-				if(getMysql() != null) {
-					getMysql().disconnect();
+		switch(getDatabaseType()){
+			case MYSQL, MYSQLPLUS -> {
+				try {
+					if(getMysql() != null) {
+						getMysql().disconnect();
+					}
+				} catch (SQLException e) {
+					e.printStackTrace();
 				}
-			} catch (SQLException e) {
-				e.printStackTrace();
 			}
-		}
-		else if(getDatabaseType() == DatabaseType.SQLITE) {
-			try {
-				if(sqlite != null) {
-					sqlite.close();
+			case SQLITE -> {
+				try {
+					if(sqlite != null) {
+						sqlite.close();
+					}
+				} catch (SQLException e) {
+					e.printStackTrace();
 				}
-			} catch (SQLException e) {
-				e.printStackTrace();
 			}
-		}
-		else if(getDatabaseType() == DatabaseType.MYSQLPLUS) {
-			try {
-				if(getMysql() != null) {
-					getMysql().disconnect();
-				}
-			} catch (SQLException e) {
-				e.printStackTrace();
-			}
-		}
+        }
 	}
 
 	/**
@@ -238,14 +250,7 @@ public class Database {
 
 		setDatabaseType(type);
 		autosave.cancel();
-		autosave = new BukkitRunnable() {
-			@Override
-			public void run() {
-				saveData(false);
-			}
-		};
-
-		autosave.runTaskTimer(Main.plugin, interval, interval);
+		autosave = Main.runTaskTimer(() -> saveData(false), interval, interval);
 
 		if(type == DatabaseType.MYSQL || type == DatabaseType.MYSQLPLUS) {
 			setMysql(new MySQL());
@@ -270,8 +275,8 @@ public class Database {
 	 */
 	public static void reload() {
 		interval = Main.config.getInt("auto-save.interval");
-		Log.info(Main.plugin, "Bag data was not reloaded. You can force bag data reload with /havenbags reload force");
-		Log.warning(Main.plugin, "Any unsaved bag data will be lost!");
+		Log.info("Bag data was not reloaded. You can force bag data reload with /havenbags reload force");
+		Log.warning("Any unsaved bag data will be lost!");
 	}
 
 	/**
@@ -311,7 +316,6 @@ public class Database {
 		if("null".equalsIgnoreCase(uuid)) {
 			return false;
 		}
-
 		try {
 			UUID.fromString(uuid);
 		}catch(IllegalArgumentException e) {
@@ -320,6 +324,14 @@ public class Database {
 		return data.containsKey(UUID.fromString(uuid));
 	}
 
+	/**
+	 * Retrieves a loaded {@link Bag} by UUID without any side-effects.
+	 *
+	 * <p>Returns {@code null} and logs a debug message if the bag is not found.</p>
+	 *
+	 * @param uuid the bag UUID string
+	 * @return the {@link Bag} instance, or {@code null} if not found
+	 */
 	private static Bag getbag(String uuid) {
 		if("null".equalsIgnoreCase(uuid)) {
 			return null;
@@ -327,7 +339,7 @@ public class Database {
 		try {
 			UUID.fromString(uuid);
 		}catch(IllegalArgumentException e) {
-			Log.error(Main.plugin, String.format("Invalid UUID format: '%s'.", uuid));
+			Log.error(String.format("Invalid UUID format: '%s'.", uuid));
 			return null;
 		}
 		return data.get(UUID.fromString(uuid));
@@ -341,7 +353,6 @@ public class Database {
 	 * Returns {@code null} and logs a debug message if the bag is not found.</p>
 	 *
 	 * @param uuid    the bag UUID string
-	 * @param bagItem the {@link ItemStack} representing the bag (used for context; may be {@code null})
 	 * @param source  optional — pass {@link UpdateSource#PLAYER} to mark the bag open
 	 * @return the {@link Bag} instance, or {@code null} if not found
 	 */
@@ -360,10 +371,41 @@ public class Database {
 			}
 			return bag;
 		}
-		Log.debug(Main.plugin, String.format("Failed to get bag '%s', this bag was not found.", uuid));
-		Log.debug(Main.plugin, "If you keep seeing this error, please replace the bag causing it.");
+		Log.debug(String.format("[Database] Failed to get bag '%s', this bag was not found.", uuid));
+		Log.debug("[Database] If you keep seeing this error, please replace the bag causing it.");
 		//if(bagItem != null) bagItem.setAmount(0);
 		return null;
+	}
+
+	/**
+	 * Retrieves a loaded {@link Bag} by bag {@link ItemStack}.
+	 *
+	 * <p>If {@code source} is {@link UpdateSource#PLAYER}, the bag is also marked as
+	 * open ({@link Bag#setOpen(boolean)}) to reflect that a player is actively using it.
+	 * Returns {@code null} and logs a debug message if the bag is not found.</p>
+	 *
+	 * @param bagItem the bag {@link ItemStack} to read UUID from
+	 * @param source  optional — pass {@link UpdateSource#PLAYER} to mark the bag open
+	 * @return the {@link Bag} instance, or {@code null} if not found
+	 */
+	public static Bag getBag(ItemStack bag, @Nullable UpdateSource... source) {
+		if(bag == null) return null;
+		if(!ItemFactory.isBag(bag)) return null;
+		return getBag(ItemFactory.getBagUUID(bag), source);
+
+	}
+
+	/**
+	 * Retrieves a clone of a loaded {@link Bag} by UUID.<br>
+	 * Any modifications to this clone will not affect the original bag in memory.
+	 *
+	 * <p>Returns {@code null} and logs a debug message if the bag is not found.</p>
+	 *
+	 * @param uuid the bag UUID string
+	 * @return a clone of the {@link Bag} instance, or {@code null} if not found
+	 */
+	public static Bag getBagClone(@NotNull String uuid) {
+		return getbag(uuid) != null ? getbag(uuid).clone() : null;
 	}
 
 	/**
@@ -386,7 +428,7 @@ public class Database {
 
 		Bag bag = getBag(uuid);
 
-		if(bag == null) Log.error(Main.plugin, String.format("Failed to update bag '%s', this bag was not found.", uuid));
+		if(bag == null) Log.error(String.format("Failed to update bag '%s', this bag was not found.", uuid));
 
 		try {
 			bag.setContent(content);
@@ -396,7 +438,7 @@ public class Database {
 				bag.setOpen(false);
 			}
 		}catch(Exception e) {
-			Log.error(Main.plugin, String.format("Failed to update bag '%s'.", uuid));
+			Log.error(String.format("Failed to update bag '%s'.", uuid));
 			e.printStackTrace();
 		}
 	}
@@ -426,7 +468,7 @@ public class Database {
 
 		Bag bag = getBag(uuid);
 
-		if(bag == null) Log.error(Main.plugin, String.format("Failed to update bag '%s', this bag was not found.", uuid));
+		if(bag == null) Log.error(String.format("Failed to update bag '%s', this bag was not found.", uuid));
 
 		try {
 			bag.setContent(content);
@@ -441,12 +483,8 @@ public class Database {
 					}else {
 						bag.setModeldata(0);
 					}
-					if(Server.VersionHigherOrEqualTo(Version.v1_21_2)) {
-						if(ItemUtils.GetItemModel(bagItem) != null) {
-							bag.setItemmodel(ItemUtils.GetItemModel(bagItem).toString());
-						}else {
-							bag.setItemmodel("");
-						}
+					if(ItemUtils.GetItemModel(bagItem) != null) {
+						bag.setItemmodel(ItemUtils.GetItemModel(bagItem).toString());
 					}else {
 						bag.setItemmodel("");
 					}
@@ -457,6 +495,13 @@ public class Database {
 				bag.setTexture(Main.config.getString("bag.texture"));
 			}
 
+			if(Main.weight.getBool("enabled")) {
+				BagWeight.hasWeightLimit(bagItem);
+				bag.setWeight(BagWeight.getWeight(content));
+				PDC.setDouble(bagItem, "weight", BagWeight.getWeight(bag.getContent()));
+
+			}
+
 			bag.setChanged(true);
 			if(!changedBags.containsKey(UUID.fromString(uuid))) changedBags.put(UUID.fromString(uuid), bag);
 			if(m_source == UpdateSource.PLAYER) {
@@ -464,20 +509,16 @@ public class Database {
 			}
 
 			if(Main.config.getBool("capacity-based-textures.enabled")) {
-				bag.setTexture(HavenBags.capacityTexture(bagItem, content));
-				//bag.setTexture(HavenBags.CapacityTexture(bagItem, content));
-				Bukkit.getServer().getScheduler().scheduleSyncDelayedTask(Main.plugin, new Runnable(){
-					@Override
-					public void run(){
-						HavenBags.updateBagItem(bagItem, bag.getViewer());
-					}
-				}, 1L);
+				bag.setTexture(HavenBags.capacityTexture(bagItem));
+				Main.scheduleSyncDelayedTask(() -> ItemFactory.updateBagItem(bagItem, bag.getViewer()), 1L);
 
 			}
 		}catch(Exception e) {
-			Log.error(Main.plugin, String.format("Failed to update bag '%s'.", uuid));
+			Log.error(String.format("Failed to update bag '%s'.", uuid));
 			e.printStackTrace();
 		}
+
+		HavenEvents.callEvent(new BagUpdateEvent(bagItem, bag));
 	}
 
 	/**
@@ -516,12 +557,8 @@ public class Database {
 					dat.setModeldata(bag.getItemMeta().getCustomModelData());
 				}
 
-				if(Server.VersionHigherOrEqualTo(Version.v1_21_2)) {
-					if(ItemUtils.GetItemModel(bag) != null) {
-						dat.setItemmodel(ItemUtils.GetItemModel(bag).toString());
-					}else {
-						dat.setItemmodel("");
-					}
+				if(ItemUtils.GetItemModel(bag) != null) {
+					dat.setItemmodel(ItemUtils.GetItemModel(bag).toString());
 				}else {
 					dat.setItemmodel("");
 				}
@@ -544,11 +581,25 @@ public class Database {
 		if(PDC.has(bag, "tooltip")) {
 			dat.setTooltipStyle(PDC.getString(bag, "tooltip"));
 		}else {
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_3)) {
-				if(bag.getItemMeta().hasTooltipStyle()) {
-					dat.setTooltipStyle(bag.getItemMeta().getTooltipStyle().toString());
-				}
+			if(bag.getItemMeta().hasTooltipStyle()) {
+				dat.setTooltipStyle(bag.getItemMeta().getTooltipStyle().toString());
 			}
+		}
+
+		if(PDC.has(bag, "autosort")) {
+			dat.setAutoSort(PDC.getBoolean(bag, "autosort"));
+		}
+
+		if(PDC.has(bag, "autocraft")) {
+			dat.setAutoCraft(PDC.getBoolean(bag, "autocraft"));
+		}
+
+		if(PDC.has(bag, "guititle")) {
+			dat.setGuiTitle(PDC.getString(bag, "guititle"));
+		}
+
+		if(PDC.has(bag, "weightLimit")) {
+			dat.setWeightMax(PDC.getInteger(bag, "weightLimit"));
 		}
 
 		dat.setChanged(true);
@@ -558,8 +609,8 @@ public class Database {
 				getMysql().saveBag(dat);
 			});
 		}
-		Log.debug(Main.plugin, "[DI-30] " + "New bag data created: " + owner + "/" + uuid);
-		Bukkit.getPluginManager().callEvent(new BagCreateEvent(creator, bag, dat));
+		Log.debug("[Database] " + "New bag data created: " + owner + "/" + uuid);
+		HavenEvents.callEvent(new BagCreateEvent(creator, bag, dat));
 		return dat;
 	}
 
@@ -576,13 +627,11 @@ public class Database {
 		dat.setChanged(true);
 		data.put(UUID.fromString(dat.getUuid()), dat);
 		if(databaseType == DatabaseType.MYSQLPLUS) {
-			Bukkit.getScheduler().runTaskAsynchronously(Main.plugin, () -> {
-				getMysql().saveBag(dat);
-			});
+			Main.runAsyncTask(() -> getMysql().saveBag(dat));
 		}
-		Log.debug(Main.plugin, "[DI-30] " + "New bag data created: " + dat.getOwner() + "/" + dat.getUuid());
+		Log.debug("[Database] " + "New bag data created: " + dat.getOwner() + "/" + dat.getUuid());
 		Player creator = Bukkit.getPlayer(UUID.fromString(dat.getCreator()));
-		Bukkit.getPluginManager().callEvent(new BagCreateEvent(creator, null, dat));
+		HavenEvents.callEvent(new BagCreateEvent(creator, null, dat));
 		return dat;
 	}
 
@@ -596,58 +645,50 @@ public class Database {
 	@DoNotCall("Meant to be called by HavenBags only.") @Internal
 	public static void loadData(){
 		ready = false;
-		Log.info(Main.plugin, "Loading bags..");
+		Log.info("Loading bags..");
 		long startTime = System.currentTimeMillis();
 		int i = 0;
-		if(getDatabaseType() == DatabaseType.FILES) {
-			List<String> owners	= getBagOwners();
-			for(String owner : owners) {
-				List<String> bags = Files.getBags(owner);
-				for(String bag : bags) {
-					String path = String.format("%s/bags/%s/%s.yml", Main.plugin.getDataFolder(), owner, bag);
-
-					File bagData;
-					try {
-						bagData = new File(path);
-					} catch(Exception e) {
-						e.printStackTrace();
-						continue;
-					}
-					if(!bagData.exists()) {
-						continue;
-					}
-					try {
-						Bag dat = Files.loadBag(owner, bag);
-						data.put(UUID.fromString(dat.getUuid()), dat);
-						i++;
-					} catch (Exception e) {
-						Log.error(Main.plugin, bag);
-						e.printStackTrace();
-						continue;
+		switch(getDatabaseType()){
+			case FILES -> {
+				List<String> owners	= getBagOwners();
+				for(String owner : owners) {
+					List<String> bags = Files.getBags(owner);
+					for(String bag : bags) {
+						String path = String.format("%s/bags/%s/%s.yml", Main.plugin.getDataFolder(), owner, bag);
+						File bagData;
+						try {
+							bagData = new File(path);
+						} catch(Exception e) {
+							e.printStackTrace();
+							continue;
+						}
+						if(!bagData.exists()) continue;
+						try {
+							Bag dat = Files.loadBag(owner, bag);
+							data.put(UUID.fromString(dat.getUuid()), dat);
+							i++;
+						} catch (Exception e) {
+							Log.error(bag);
+							e.printStackTrace();
+						}
 					}
 				}
 			}
-		}
-		else if(getDatabaseType() == DatabaseType.MYSQL) {
-			HashMap<UUID, Bag> bags = getMysql().loadAllBags();
-			data = bags;
-			i = bags.size();
-		}
-		else if(getDatabaseType() == DatabaseType.SQLITE) {
-			for(String uuid : sqlite.getAllBagUUIDs()) {
-				Bag bag = sqlite.loadBag(uuid);
-				data.put(UUID.fromString(uuid), bag);
-				i++;
+			case SQLITE -> {
+				sqlite.getAllBagUUIDs().forEach(uuid -> {
+					Bag bag = sqlite.loadBag(uuid);
+					data.put(UUID.fromString(uuid), bag);
+				});
+				i += sqlite.getAllBagUUIDs().size();
 			}
-		}
-		else if(getDatabaseType() == DatabaseType.MYSQLPLUS) {
-			HashMap<UUID, Bag> bags = getMysql().loadAllBags();
-			data = bags;
-			i = bags.size();
+			case MYSQL, MYSQLPLUS -> {
+				data = getMysql().loadAllBags();
+				i = data.size();
+			}
 		}
 		long endTime = System.currentTimeMillis();
 		long duration = endTime - startTime;
-		Log.info(Main.plugin, String.format("Loaded %s bags. %sms", i, duration));
+		Log.info(String.format("Loaded %s bags. %sms", i, duration));
 		ready = true;
 	}
 
@@ -691,70 +732,61 @@ public class Database {
 			changedBags.remove(uuid); // Double remove to be sure
 		}
 
-		if(toSave.isEmpty()) {
-			return;
-		}
-		if(Main.config.getBool("auto-save.message") || shutdown) Log.info(Main.plugin, "Saving bags..");
+		if(toSave.isEmpty()) return;
+
+		if(Main.config.getBool("auto-save.message") || shutdown) Log.info("Saving bags..");
 		for(Bag bag : toSave) {
 			String uuid = bag.getUuid();
 			String owner = bag.getOwner();
 
-			if(getDatabaseType() == DatabaseType.FILES) {
-				Log.debug(Main.plugin, "[DI-31] [FILES] " + "Attempting to write bag " + owner + "/" + uuid + " onto server");
-				Files.saveBag(bag);
-			}
-			else if(getDatabaseType() == DatabaseType.SQLITE) {
-				Log.debug(Main.plugin, "[DI-231] [SQLITE] " + "Attempting to write bag " + owner + "/" + uuid + " onto database");
-				if(shutdown || conversion != null) {
-					sqlite.saveBag(bag);
-				}else {
-					Bukkit.getScheduler().runTaskAsynchronously(Main.plugin, () -> {
+			switch (getDatabaseType()) {
+				case FILES -> {
+					Log.debug("[Database][FILES] " + "Attempting to write bag " + owner + "/" + uuid + " onto server");
+					Files.saveBag(bag);
+				}
+				case SQLITE -> {
+					Log.debug("[Database][SQLITE] " + "Attempting to write bag " + owner + "/" + uuid + " onto database");
+					if(shutdown || conversion != null) {
 						sqlite.saveBag(bag);
-					});
+					}else {
+						Main.runAsyncTask(() -> sqlite.saveBag(bag));
+					}
 				}
-			}else
-			if(getDatabaseType() == DatabaseType.MYSQLPLUS) {
-				if(!shutdown && conversion == null) {
-					Bukkit.getScheduler().runTaskAsynchronously(Main.plugin, () -> {
-						getMysql().saveBag(bag);
-					});
+				case MYSQLPLUS -> {
+					if(!shutdown && conversion == null) {
+						Main.runAsyncTask(() -> getMysql().saveBag(bag));
+					}
 				}
 			}
 		}
 
-		if(getDatabaseType() == DatabaseType.MYSQL) {
-			Log.debug(Main.plugin, "[DI-232] [MYSQL] " + "Attempting to write bags onto database");
-			if(shutdown || conversion != null) {
-				for(List<Bag> chunk : mysql.chunkify(toSave, mysql.getMaxChunkSize())) {
-					getMysql().saveBags(chunk);
+		switch (getDatabaseType()) {
+			case MYSQL -> {
+				Log.debug("[Database][MYSQL] " + "Attempting to write bags onto database");
+				if(shutdown || conversion != null) {
+					mysql.chunkify(toSave, mysql.getMaxChunkSize())
+							.forEach(chunk -> getMysql().saveBags(chunk));
+				}else {
+					Main.runAsyncTask(() -> mysql.chunkify(toSave, mysql.getMaxChunkSize())
+							.forEach(chunk -> getMysql().saveBags(chunk)));
 				}
-			}else {
-				Bukkit.getScheduler().runTaskAsynchronously(Main.plugin, () -> {
-					for(List<Bag> chunk : mysql.chunkify(toSave, mysql.getMaxChunkSize())) {
-						getMysql().saveBags(chunk);
-					}
-				});
+			}
+			case MYSQLPLUS -> {
+				Log.debug("[Database][MYSQLPLUS] " + "Attempting to write bags onto database");
+				if(shutdown || conversion != null) {
+					mysql.chunkify(toSave, mysql.getMaxChunkSize())
+							.forEach(chunk -> getMysql().saveBags(chunk));
+				}else {
+					Main.runAsyncTask(() -> mysql.chunkify(toSave, mysql.getMaxChunkSize())
+							.forEach(chunk -> getMysql().saveBags(chunk)));
+				}
 			}
 		}
-		else if(getDatabaseType() == DatabaseType.MYSQLPLUS) {
-			Log.debug(Main.plugin, "[DI-233] [MYSQLPLUS] " + "Attempting to write bags onto database");
-			if(shutdown || conversion != null) {
-				for(List<Bag> chunk : mysql.chunkify(toSave, mysql.getMaxChunkSize())) {
-					getMysql().saveBags(chunk);
-				}
-			}else {
-				Bukkit.getScheduler().runTaskAsynchronously(Main.plugin, () -> {
-					for(List<Bag> chunk : mysql.chunkify(toSave, mysql.getMaxChunkSize())) {
-						getMysql().saveBags(chunk);
-					}
-				});
-			}
-		}
-
 
 		long endTime = System.currentTimeMillis();
 		long duration = endTime - startTime;
-		if(Main.config.getBool("auto-save.message") || shutdown) Log.info(Main.plugin, String.format("Saved %s bags. %sms", toSave.size(), duration));
+		if(Main.config.getBool("auto-save.message") || shutdown)
+			Log.info(String.format("Saved %s bags. %sms", toSave.size(), duration));
 	}
 
 	/**
@@ -770,10 +802,10 @@ public class Database {
 		if(bag != null) {
 			data.remove(uid);
 			changedBags.remove(uid);
-			Log.info(Main.plugin, String.format("Removed cached data for %s.", uuid));
+			Log.info(String.format("Removed cached data for %s.", uuid));
 			return;
 		}
-		Log.error(Main.plugin, String.format("Failed to remove cached data for %s.", uuid));
+		Log.error(String.format("Failed to remove cached data for %s.", uuid));
 	}
 
 	/**
@@ -789,32 +821,28 @@ public class Database {
 	public static Boolean deleteBag(@NotNull String uuid, @Nullable Player... player) {
 		Bag bag = getbag(uuid);
 		if(bag != null) {
-			if(getDatabaseType() == DatabaseType.FILES) {
-				try {
-					Files.deleteFile(bag.getOwner(), uuid);
-				}catch(Exception e) {
-					Log.error(Main.plugin, String.format("Failed to delete data for %s.", uuid));
-					e.printStackTrace();
-					return false;
+			switch(getDatabaseType()) {
+				case FILES -> {
+					try {
+						Files.deleteFile(bag.getOwner(), uuid);
+					}catch(Exception e) {
+						Log.error(String.format("Failed to delete data for %s.", uuid));
+						e.printStackTrace();
+						return false;
+					}
 				}
-			}else if(getDatabaseType() == DatabaseType.MYSQL) {
-				getMysql().deleteBag(uuid);
-			}
-			else if(getDatabaseType() == DatabaseType.SQLITE) {
-				sqlite.deleteBag(uuid);
+				case SQLITE -> sqlite.deleteBag(uuid);
+				case MYSQL ,MYSQLPLUS -> getMysql().deleteBag(uuid);
 			}
 
-			if(player != null && player.length > 0) {
-				Bukkit.getPluginManager().callEvent(new BagDeleteEvent(player[0], bag.clone()));
-			}else {
-				Bukkit.getPluginManager().callEvent(new BagDeleteEvent(null, bag.clone()));
-			}
+			HavenEvents.callEvent(new BagDeleteEvent(player != null && player.length > 0 ?
+					player[0] : null, bag.clone()));
 			removeBag(uuid);
 			changedBags.remove(UUID.fromString(uuid));
-			Log.info(Main.plugin, String.format("Deleted data for %s.", uuid));
+			Log.info(String.format("Deleted data for %s.", uuid));
 			return true;
 		}
-		Log.error(Main.plugin, String.format("Failed to delete data for %s.", uuid));
+		Log.error(String.format("Failed to delete data for %s.", uuid));
 		return false;
 	}
 
@@ -825,7 +853,7 @@ public class Database {
 	 * @return unmodifiable list of bag UUID strings; empty if the player owns none
 	 */
 	public static List<String> getBags(@NotNull String playerUUID) {
-		Log.debug(Main.plugin, "[DI-32] " + playerUUID);
+		Log.debug("[Database] " + playerUUID);
 		return data.values().stream()
 				.filter(dat -> dat.getOwner().equals(playerUUID))
 				.map(Bag::getUuid)
@@ -839,7 +867,7 @@ public class Database {
 	 * @return unmodifiable list of {@link Bag} objects; empty if the player owns none
 	 */
 	public static List<Bag> getBagsData(@NotNull String playerUUID) {
-		Log.debug(Main.plugin, "[DI-260] " + playerUUID);
+		Log.debug("[Database] " + playerUUID);
 		return data.values().stream()
 				.filter(dat -> dat.getOwner().equals(playerUUID))
 				.toList();
@@ -854,23 +882,21 @@ public class Database {
 	 * @return list of owner UUID strings; empty if none found or on error
 	 */
 	public static List<String> getBagOwners(){
-		if(getDatabaseType() == DatabaseType.FILES) {
-			try {
-				return Stream.of(new File(String.format("%s/bags/", Main.plugin.getDataFolder())).listFiles())
-						.filter(File::isDirectory)
-						.map(File::getName)
-						.toList();
-			} catch (Exception e) {
-				return new ArrayList<>();
+		return switch (getDatabaseType()) {
+			case FILES -> {
+				try {
+					yield Stream.of(new File(String.format("%s/bags/", Main.plugin.getDataFolder())).listFiles())
+							.filter(File::isDirectory)
+							.map(File::getName)
+							.toList();
+				} catch (Exception e) {
+					yield new ArrayList<>();
+				}
 			}
-		}else if(getDatabaseType() == DatabaseType.MYSQL) {
-			return getMysql().getBagOwners();
-		}
-		else if(getDatabaseType() == DatabaseType.SQLITE) {
-			return sqlite.getBagOwners();
-		}
-
-		return new ArrayList<>();
+			case MYSQL -> getMysql().getBagOwners();
+			case SQLITE -> sqlite.getBagOwners();
+			default -> new ArrayList<>();
+		};
 	}
 
 	/**
@@ -883,10 +909,8 @@ public class Database {
 	 */
 	public static boolean isBagOpen(@NotNull String uuid, ItemStack bagItem) {
 		Bag bag = getbag(uuid);
-		if(bag != null) {
-			return bag.isOpen();
-		}
-		Log.error(Main.plugin, String.format("Failed to check if bag '%s' is open, this bag was not found.", uuid));
+		if(bag != null) return bag.isOpen();
+		Log.error(String.format("Failed to check if bag '%s' is open, this bag was not found.", uuid));
 		if(bagItem != null) bagItem.setAmount(0);
 		return false;
 	}
@@ -901,10 +925,8 @@ public class Database {
 	 */
 	public static boolean isBagOpen(ItemStack bagItem) {
 		if(BagState.getState(bagItem) != BagState.USED) return false;
-		String uuid = HavenBags.getBagUUID(bagItem);
-		if("null".equalsIgnoreCase(uuid)) {
-			return false;
-		}
+		String uuid = ItemFactory.getBagUUID(bagItem);
+		if("null".equalsIgnoreCase(uuid)) return false;
 
 		try {
 			UUID.fromString(uuid);
@@ -912,9 +934,7 @@ public class Database {
 			return false;
 		}
 		Bag bag = getbag(uuid);
-		if(bag != null) {
-			return bag.isOpen();
-		}
+		if(bag != null) return bag.isOpen();
 		return false;
 	}
 
@@ -929,11 +949,10 @@ public class Database {
 	public static Player bagOpenBy(@NotNull String uuid, ItemStack bagItem) {
 		Bag bag = getbag(uuid);
 		if(bag != null) {
-			if(isBagOpen(uuid, bagItem)) {
-				return bag.getViewer();
-			}else return null;
+			if(isBagOpen(uuid, bagItem)) return bag.getViewer();
+			else return null;
 		}
-		Log.error(Main.plugin, String.format("Failed to check if bag '%s' is open, this bag was not found.", uuid));
+		Log.error(String.format("Failed to check if bag '%s' is open, this bag was not found.", uuid));
 		if(bagItem != null) bagItem.setAmount(0);
 		return null;
 	}
@@ -952,13 +971,11 @@ public class Database {
 			bag.setOpen(true);
 			bag.setViewer(player);
 			if(getDatabaseType() == DatabaseType.MYSQLPLUS) {
-				Bukkit.getScheduler().runTaskAsynchronously(Main.plugin, () -> {
-					getMysql().saveBag(bag);
-				});
+				Main.runAsyncTask(() -> getMysql().saveBag(bag));
 			}
 			return;
 		}
-		Log.error(Main.plugin, String.format("Failed to mark bag '%s' as open, this bag was not found.", uuid));
+		Log.error(String.format("Failed to mark bag '%s' as open, this bag was not found.", uuid));
 		if(bagItem != null) bagItem.setAmount(0);
 	}
 
@@ -979,13 +996,11 @@ public class Database {
 			bag.setViewer(player);
 			bag.setGui(gui);
 			if(getDatabaseType() == DatabaseType.MYSQLPLUS) {
-				Bukkit.getScheduler().runTaskAsynchronously(Main.plugin, () -> {
-					getMysql().saveBag(bag);
-				});
+				Main.runAsyncTask(() -> getMysql().saveBag(bag));
 			}
 			return;
 		}
-		Log.error(Main.plugin, String.format("Failed to mark bag '%s' as open, this bag was not found.", uuid));
+		Log.error(String.format("Failed to mark bag '%s' as open, this bag was not found.", uuid));
 		if(bagItem != null) bagItem.setAmount(0);
 	}
 
@@ -998,16 +1013,14 @@ public class Database {
 	public static void markBagClosed(@NotNull String uuid) {
 		Bag bag = getBag(uuid); // This will throw an error if the bag does not exist, which is fine.
 		if(bag == null) {
-			Log.error(Main.plugin, String.format("Failed to mark bag '%s' as closed, this bag was not found.", uuid));
+			Log.error(String.format("Failed to mark bag '%s' as closed, this bag was not found.", uuid));
 			return;
 		}
 		bag.setOpen(false);
 		bag.setViewer(null);
 		bag.setGui(null);
 		if(getDatabaseType() == DatabaseType.MYSQLPLUS) {
-			Bukkit.getScheduler().runTaskAsynchronously(Main.plugin, () -> {
-				getMysql().saveBag(bag);
-			});
+			Main.runAsyncTask(() -> getMysql().saveBag(bag));
 		}
 	}
 
@@ -1071,9 +1084,7 @@ public class Database {
 	@DoNotCall
 	public static Boolean clearAllBagContents() {
 		try {
-			for(Bag dat : data.values()) {
-				clearBagContent(dat.getUuid());
-			}
+			data.values().forEach(bag -> clearBagContent(bag.getUuid()));
 			return true;
 		}catch(Exception e) {
 			e.printStackTrace();
@@ -1090,9 +1101,7 @@ public class Database {
 	 */
 	public static Boolean clearBagContentPlayer(@NotNull String playeruuid) {
 		try {
-			for(String bag : getBags(playeruuid)) {
-				clearBagContent(bag);
-			}
+			getBags(playeruuid).forEach(Database::clearBagContent);
 			return true;
 		}catch(Exception e) {
 			e.printStackTrace();
@@ -1117,10 +1126,10 @@ public class Database {
 			}
 
 			bag.setContent(new ArrayList<>(Collections.nCopies(bag.getContent().size(), null)));
-			Log.info(Main.plugin, String.format("Cleared content for %s.", uuid));
+			Log.info(String.format("Cleared content for %s.", uuid));
 			return true;
 		}
-		Log.error(Main.plugin, String.format("Failed to clear content for %s.", uuid));
+		Log.error(String.format("Failed to clear content for %s.", uuid));
 		return false;
 	}
 
@@ -1172,13 +1181,7 @@ public class Database {
 	 */
 	@DoNotCall("This method is used internally to reset the tooltip-styles of all bags to the value in config.yml. It should not be called outside of HavenBags.")
 	public static void resetTooltipStyles() {
-		for (Bag data : data.values()) {
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_3)) {
-				data.setTooltipStyle(Main.config.getString("bag.tooltip-style"));
-			}else {
-				data.setTooltipStyle(null);
-			}
-		}
+		data.values().forEach(bag -> bag.setTooltipStyle(Main.config.getString("bag.tooltip-style")));
 		// Forcefully save all changes
 		saveData(true);
 	}

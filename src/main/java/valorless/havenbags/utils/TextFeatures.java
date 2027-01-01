@@ -2,13 +2,28 @@ package valorless.havenbags.utils;
 
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
+import valorless.havenbags.datamodels.pairs.Pair;
 
 public class TextFeatures {
-	
+
+	private static Pair<Integer, Integer> getBarLengths(double progress, double total, int barLength) {
+		double filledRatio;
+		if (barLength <= 0) return new Pair<>(0, 0);
+		if (total <= 0) {
+			filledRatio = progress > 0 ? 1.0 : 0.0;
+		} else {
+			filledRatio = progress / total;
+		}
+		filledRatio = Math.max(0.0, Math.min(1.0, filledRatio));
+		int filledLength = (int) (barLength * filledRatio);
+		int remainingLength = barLength - filledLength;
+		return new Pair<>(filledLength, remainingLength);
+	}
+
 	public static String createBar(double progress, double total, int barLength) {
-		double filledRatio = (double) progress / total;
-	    int filledLength = (int) (barLength * filledRatio);
-	    int remainingLength = barLength - filledLength;
+		Pair<Integer, Integer>  lengths = getBarLengths(progress, total, barLength);
+	    int filledLength = lengths.getKey();
+	    int remainingLength = lengths.getValue();
 		StringBuilder bar = new StringBuilder("[");
 	    for (int i = 0; i < filledLength; i++) {
 	        bar.append("⬛");
@@ -21,9 +36,9 @@ public class TextFeatures {
 	}
 	
 	public static String createBar(double progress, double total, int barLength, String barColor, String fillColor, char barStyle, char fillStyle) {
-		double filledRatio = (double) progress / total;
-	    int filledLength = (int) (barLength * filledRatio);
-	    int remainingLength = barLength - filledLength;
+		Pair<Integer, Integer>  lengths = getBarLengths(progress, total, barLength);
+	    int filledLength = lengths.getKey();
+	    int remainingLength = lengths.getValue();
 		StringBuilder bar = new StringBuilder(Lang.hex(barColor) + "[");
 	    for (int i = 0; i < filledLength; i++) {
 	    	bar.append(Lang.hex(fillColor));
@@ -40,9 +55,9 @@ public class TextFeatures {
 	}
 	
 	public static String createBarWeight(double progress, double total, int barLength) {
-		double filledRatio = (double) progress / total;
-	    int filledLength = (int) (barLength * filledRatio);
-	    int remainingLength = barLength - filledLength;
+		Pair<Integer, Integer>  lengths = getBarLengths(progress, total, barLength);
+		int filledLength = lengths.getKey();
+		int remainingLength = lengths.getValue();
 	    char fillStyle = Lang.parsePlaceholderChar(Main.weight.getString("fill-style"));
 	    char barStyle = Lang.parsePlaceholderChar(Main.weight.getString("bar-style"));
 	    String fillColor = Lang.parse(Main.weight.getString("fill-color"), null);

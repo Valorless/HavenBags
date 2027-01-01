@@ -21,9 +21,10 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
 import valorless.havenbags.datamodels.Bag;
+import valorless.havenbags.items.ItemFactory;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.items.ItemUtils;
 import valorless.valorlessutils.utils.Utils;
 import valorless.havenbags.*;
@@ -36,25 +37,46 @@ import valorless.havenbags.utils.GUI;
 import valorless.havenbags.utils.HeadCreator;
 import valorless.havenbags.utils.TaskUtils;
 
-public class PlayerGUI implements Listener {	
-	public enum GUIType { Main, Restoration, Deletion, Confirmation }
+/**
+ * Player-facing management GUI for self bag restoration and deletion flows.
+ */
+public class PlayerGUI implements Listener {
+	/**
+	 * Supported GUI states used by this screen.
+	 */
+	public enum GUIType {
+		/** Main menu with available actions. */
+		Main,
+		/** Restoration list of recoverable bags. */
+		Restoration,
+		/** Deletion list of removable bags. */
+		Deletion,
+		/** Confirmation screen for destructive actions. */
+		Confirmation
+	}
 
+	/** Plugin instance used for scheduler/listener integrations. */
 	public JavaPlugin plugin;
 	private Inventory inv;
 	private Player player;
 	private GUIType type = GUIType.Main;
-	private List<ItemStack> content = new ArrayList<ItemStack>();
+	private List<ItemStack> content = new ArrayList<>();
 	private ItemStack selectedBag;
 	private int page = 1;
 	
 	private boolean unused = false;
 	private BukkitTask loading = null;
+	/**
+	 * Creates and opens the player GUI for the given player.
+	 *
+	 * @param player target player
+	 */
 	public PlayerGUI(Player player) {
-		Bukkit.getServer().getPluginManager().registerEvents(this, Main.plugin);
+		Main.registerListener(this);
 		this.plugin = Main.plugin;
 		this.player = player;
 		
-		Log.debug(Main.plugin, "[PlayerGUI][DI-287] " + player.getName());
+		Log.debug("[PlayerGUI] " + player.getName());
 
 		try {
 			content = prepareMain();
@@ -84,7 +106,7 @@ public class PlayerGUI implements Listener {
 			}
 			}, (_content) -> {
 				if(loading == null) {
-					Log.debug(Main.plugin, "[PlayerGUI][DI-288] " + "Loading task was cancelled for " + player.getName());
+					Log.debug("[PlayerGUI] " + "Loading task was cancelled for " + player.getName());
 					return;
 				}
 				loading = null;
@@ -101,6 +123,11 @@ public class PlayerGUI implements Listener {
 		open();
 	}
 	
+	/**
+	 * Opens the current inventory for a human entity.
+	 *
+	 * @param ent inventory viewer
+	 */
 	public void openInventory(final HumanEntity ent) {
 		ent.openInventory(inv);
 	}
@@ -119,7 +146,7 @@ public class PlayerGUI implements Listener {
 		}
 		else if(type == GUIType.Restoration || type == GUIType.Deletion) {
 			page = 1;
-			List<Placeholder> placeholders = new ArrayList<Placeholder>();
+			List<Placeholder> placeholders = new ArrayList<>();
 			if(type == GUIType.Restoration) {
 				placeholders.add(new Placeholder("%player%", player.getName()));
 				inv = GUI.createPage(player, Lang.parse(Lang.get("playergui-bags-of"), placeholders, player),
@@ -158,16 +185,16 @@ public class PlayerGUI implements Listener {
 		if (!e.getPlayer().equals(player)) return;
 
 		InventoryView view = player.getOpenInventory();
-		if(view != null && view.getTopInventory() != null && view.getTopInventory().equals(inv)) {
+		if(view.getTopInventory().equals(inv)) {
 			player.closeInventory();
 			HandlerList.unregisterAll(this);
 			unused = true;
 			return;
 		}
 		
-		if (view == null || view.getTopInventory() == null || !view.getTopInventory().equals(inv)) {
-			Log.debug(Main.plugin, "[PlayerGUI][DI-289] Unregistering listener for " + player.getName());
-			HandlerList.unregisterAll(this);
+		if (!view.getTopInventory().equals(inv)) {
+			Log.debug("[PlayerGUI] Unregistering listener for " + player.getName());
+			Main.unregisterListener(this);
 			unused = true;
 		}
 	}
@@ -228,7 +255,7 @@ public class PlayerGUI implements Listener {
 				}
 
 				if(action.equals(GUIAction.PREV_PAGE)){
-					List<Placeholder> placeholders = new ArrayList<Placeholder>();
+					List<Placeholder> placeholders = new ArrayList<>();
 					page--;
 					placeholders.add(new Placeholder("%player%", player.getName()));
 					inv = GUI.createPage(player, Lang.parse(Lang.get("playergui-bags-of"), placeholders, player),
@@ -240,7 +267,7 @@ public class PlayerGUI implements Listener {
 				}
 
 				if(action.equals(GUIAction.NEXT_PAGE)){
-					List<Placeholder> placeholders = new ArrayList<Placeholder>();
+					List<Placeholder> placeholders = new ArrayList<>();
 					page++;
 					placeholders.add(new Placeholder("%player%", player.getName()));
 					inv = GUI.createPage(player, Lang.parse(Lang.get("playergui-bags-of"), placeholders, player),
@@ -299,7 +326,7 @@ public class PlayerGUI implements Listener {
 				}
 
 				if(action.equals(GUIAction.PREV_PAGE)){
-					List<Placeholder> placeholders = new ArrayList<Placeholder>();
+					List<Placeholder> placeholders = new ArrayList<>();
 					page--;
 
 					placeholders.add(new Placeholder("%player%", player.getName()));
@@ -361,7 +388,7 @@ public class PlayerGUI implements Listener {
 				}
 				String uuid = PDC.getString(selectedBag, "uuid");
 
-				Bag data = Database.getBag(uuid, null).clone();
+				//Bag data = Database.getBag(uuid).clone();
 				Database.deleteBag(uuid);
 
 				type = GUIType.Deletion;
@@ -394,7 +421,7 @@ public class PlayerGUI implements Listener {
 	// Utils
 
 	ArrayList<ItemStack> prepareMain() {
-		ArrayList<ItemStack> buttons = new ArrayList<ItemStack>();
+		ArrayList<ItemStack> buttons = new ArrayList<>();
 
 		buttons.add(new ItemStack(Material.AIR));
 		buttons.add(new ItemStack(Material.AIR));
@@ -438,14 +465,20 @@ public class PlayerGUI implements Listener {
 		return buttons;
 	}
 
+	/**
+	 * Applies custom max-stack size to an item on supported server versions.
+	 *
+	 * @param item item to modify
+	 * @param amount max stack amount
+	 */
 	public void modifyMaxStack(ItemStack item, int amount) {
-		if(Server.VersionHigherOrEqualTo(Version.v1_20_5)){
+		if(Server.versionHigherOrEqualTo(Version.v1_20_5)){
 			ItemUtils.SetMaxStackSize(item, amount);
 		}
 	}
 
 	List<ItemStack> preparePlayerBags(String playeruuid) {
-		List<ItemStack> bags = new ArrayList<ItemStack>();
+		List<ItemStack> bags = new ArrayList<>();
 		List<Bag> bagdata = Database.getBagsData(playeruuid);
 
 		for(Bag data : bagdata){
@@ -490,7 +523,7 @@ public class PlayerGUI implements Listener {
 			
 			bagItem.setItemMeta(meta);
 
-			if(Server.VersionHigherOrEqualTo(Version.v1_21_2)) {
+			if(Server.versionHigherOrEqualTo(Version.v1_21_2)) {
 				ItemUtils.SetItemName(bagItem, Lang.parse(Lang.lang.getString("bag-bound-name"), player));
 			}
 
@@ -504,9 +537,9 @@ public class PlayerGUI implements Listener {
 			}
 
 			try {
-				HavenBags.updateBagItem(bagItem, player);
+				ItemFactory.updateBagItem(bagItem, player);
 			}catch(Exception e) {
-				HavenBags.updateBagItem(bagItem, null);
+				ItemFactory.updateBagItem(bagItem, null);
 			}
 			
 			Insurance insurance = Insurance.getInstance();	
@@ -515,7 +548,7 @@ public class PlayerGUI implements Listener {
 				String line = Main.config.getString("insurance.lore").replace("%cost%", Extra.formatDouble(cost));
 				ItemMeta m = bagItem.getItemMeta();
 				List<String> lore = m.getLore();
-				if(lore == null) lore = new ArrayList<String>();
+				if(lore == null) lore = new ArrayList<>();
 				lore.add(Lang.parse(line, player));
 				m.setLore(lore);
 				bagItem.setItemMeta(m);
@@ -528,14 +561,14 @@ public class PlayerGUI implements Listener {
 	}
 
 	ArrayList<ItemStack> prepareConfirmation() {
-		ArrayList<ItemStack> buttons = new ArrayList<ItemStack>();
+		ArrayList<ItemStack> buttons = new ArrayList<>();
 
 		//Cancel
 		String cancelTexture = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjc1NDgzNjJhMjRjMGZhODQ1M2U0ZDkzZTY4YzU5NjlkZGJkZTU3YmY2NjY2YzAzMTljMWVkMWU4NGQ4OTA2NSJ9fX0=";
 		ItemStack cancelItem = HeadCreator.itemFromBase64(cancelTexture);
 		ItemMeta cancelMeta = cancelItem.getItemMeta();
 		cancelMeta.setDisplayName(Lang.get("playergui-cancel"));
-		List<String> c_lore = new ArrayList<String>();
+		List<String> c_lore = new ArrayList<>();
 		for(String line : Lang.lang.getStringList("cancel-lore")) {
 			c_lore.add(Lang.parse(line, player));
 		}
@@ -559,7 +592,7 @@ public class PlayerGUI implements Listener {
 		ItemStack confirmItem = HeadCreator.itemFromBase64(comfirmTexture);
 		ItemMeta confirmMeta = confirmItem.getItemMeta();
 		confirmMeta.setDisplayName(Lang.get("playergui-confirm"));
-		List<String> co_lore = new ArrayList<String>();
+		List<String> co_lore = new ArrayList<>();
 		for(String line : Lang.lang.getStringList("confirm-lore")) {
 			co_lore.add(Lang.parse(line, player));
 		}

@@ -4,13 +4,16 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+
+import com.nexomc.nexo.api.NexoItems;
+import io.th0rgal.oraxen.api.OraxenItems;
+import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -19,21 +22,28 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import valorless.havenbags.*;
 import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.Sound;
+import valorless.havenbags.datamodels.api.EffectToken;
+import valorless.havenbags.datamodels.api.SkinToken;
+import valorless.havenbags.datamodels.api.UpgradeToken;
 import valorless.havenbags.enums.BagState;
 import valorless.havenbags.enums.TokenType;
+import valorless.havenbags.events.BagEffectEvent;
+import valorless.havenbags.events.BagSkinEvent;
+import valorless.havenbags.events.BagUpgradeEvent;
+import valorless.havenbags.events.HavenEvents;
 import valorless.havenbags.events.gui.PrepareUpgradeEvent;
-import valorless.havenbags.features.BagEffects;
+import valorless.havenbags.features.bag.BagEffects;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.Base64Validator;
 import valorless.havenbags.utils.HeadCreator;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.items.ItemUtils;
 
 /**
@@ -48,9 +58,18 @@ public class UpgradeGUI implements Listener {
 	 * It can either be an upgrade to a larger bag size or applying a skin to a bag.
 	 */
 	public enum ResultType {
-		Upgrade, // Upgrade a bag to a larger size
-		Skin, // Skin a bag with a token
-		Effect // Apply an effect to a bag
+		/**
+		 * Result type indicating a size upgrade operation.
+		 */
+		Upgrade,
+		/**
+		 * Result type indicating a skin-application operation.
+		 */
+		Skin,
+		/**
+		 * Result type indicating an effect-application operation.
+		 */
+		Effect
 	}
 
 	/**
@@ -62,34 +81,69 @@ public class UpgradeGUI implements Listener {
 		// Static map of Players -> their open UpgradeGUI
 		private static final HashMap<Player, UpgradeGUI> guis = new HashMap<>();
 
+		/**
+		 * Registers or replaces the currently open upgrade GUI for a player.
+		 *
+		 * @param player player owning the GUI
+		 * @param gui GUI instance
+		 */
 		public static void add(Player player, UpgradeGUI gui) {
 			guis.put(player, gui); // replaces existing if already present
 		}
 
+		/**
+		 * Checks whether a player currently has an open upgrade GUI.
+		 *
+		 * @param player player to check
+		 * @return {@code true} when a GUI is tracked for the player
+		 */
 		public static boolean contains(Player player) {
 			return guis.containsKey(player);
 		}
 
+		/**
+		 * Checks whether a specific GUI instance is currently tracked.
+		 *
+		 * @param gui GUI instance to check
+		 * @return {@code true} when the instance is tracked
+		 */
 		public static boolean contains(UpgradeGUI gui) {
 			return guis.containsValue(gui);
 		}
 
+		/**
+		 * Gets the tracked GUI for a player.
+		 *
+		 * @param player player owner
+		 * @return tracked GUI, or {@code null}
+		 */
 		public static UpgradeGUI get(Player player) {
 			return guis.get(player); // returns null if not present
 		}
 
+		/**
+		 * Removes a tracked GUI by player owner.
+		 *
+		 * @param player player owner
+		 */
 		public static void remove(Player player) {
 			guis.remove(player);
 		}
 
+		/**
+		 * Removes a tracked GUI by instance reference.
+		 *
+		 * @param gui GUI instance
+		 */
 		public static void remove(UpgradeGUI gui) {
 			guis.entrySet().removeIf(entry -> entry.getValue().equals(gui));
 		}
 
+		/**
+		 * Closes every tracked upgrade GUI instance.
+		 */
 		public static void closeAll() {
-			for (UpgradeGUI gui : guis.values()) {
-				gui.close(new ArrayList<ItemStack>());
-			}
+			guis.forEach((player, gui) -> gui.close(new ArrayList<>()));
 		}
 	}
 
@@ -108,6 +162,11 @@ public class UpgradeGUI implements Listener {
 
 	int upgAmount = 0;
 
+	/**
+	 * Creates and opens a new upgrade GUI for the given player.
+	 *
+	 * @param player player opening the GUI
+	 */
 	public UpgradeGUI(Player player) {
 
 		this.player = player;
@@ -122,7 +181,7 @@ public class UpgradeGUI implements Listener {
 		try {
 			filler = Material.getMaterial(Main.config.getString("upgrade-gui.filler"));
 		} catch (Exception e) {
-			Log.error(Main.plugin, "[DI-287] Failed to get filler material from config, using default: GRAY_STAINED_GLASS_PANE");
+			Log.error("[UpgradeGUI] Failed to get filler material from config, using default: GRAY_STAINED_GLASS_PANE");
 		}
 
 		if(filler != Material.AIR) {
@@ -132,7 +191,7 @@ public class UpgradeGUI implements Listener {
 				ItemMeta fillMeta = fill.getItemMeta();
 				fillMeta.setDisplayName(" ");
 				try {
-					if (Server.VersionHigherOrEqualTo(Version.v1_21)) {
+					if (Server.versionHigherOrEqualTo(Version.v1_21)) {
 						Method setHideTooltip = fillMeta.getClass().getMethod("setHideTooltip", boolean.class);
 						setHideTooltip.setAccessible(true);
 						setHideTooltip.invoke(fillMeta, true);
@@ -152,13 +211,13 @@ public class UpgradeGUI implements Listener {
 				try {
 					customFiller = Main.config.getMaterial(String.format("upgrade-gui.custom-filler.%s", slot));
 				} catch (Exception e) {
-					Log.error(Main.plugin, "[DI-287] Failed to get filler material from config, using default: AIR");
+					Log.error("[UpgradeGUI] Failed to get filler material from config, using default: AIR");
 				}
 				ItemStack fill = new ItemStack(customFiller);
 				ItemMeta fillMeta = fill.getItemMeta();
 				fillMeta.setDisplayName(" ");
 				try {
-					if (Server.VersionHigherOrEqualTo(Version.v1_21)) {
+					if (Server.versionHigherOrEqualTo(Version.v1_21)) {
 						Method setHideTooltip = fillMeta.getClass().getMethod("setHideTooltip", boolean.class);
 						setHideTooltip.setAccessible(true);
 						setHideTooltip.invoke(fillMeta, true);
@@ -170,50 +229,50 @@ public class UpgradeGUI implements Listener {
 				inv.setItem(Integer.parseInt(slot), fill);
 			}
 		}
-
-		BukkitRunnable task = new BukkitRunnable() {
-			@Override
-			public void run() {
-				player.openInventory(inv);
-			}
-		};
-
-		task.runTaskLater(Main.plugin, 1); // Delay to ensure the inventory is ready before opening
+		Main.runTaskLater(() -> player.openInventory(inv), 1); // Delay to ensure the inventory is ready before opening
 
 		OpenGUIs.add(player, this);
 
-		Bukkit.getServer().getPluginManager().registerEvents(this, Main.plugin);
-		Log.debug(Main.plugin, "[DI-284] [UpgradeGUI] Opening UpgradeGUI for " + player.getName());
+		Main.registerListener(this);
+		Log.debug("[UpgradeGUI] Opening UpgradeGUI for " + player.getName());
 	}
 
-	public Inventory GetIn() {
+	/**
+	 * Returns the underlying inventory backing this GUI.
+	 *
+	 * @return upgrade GUI inventory
+	 */
+	public Inventory GetInv() {
 		return inv;
 	}
 
+	/**
+	 * Prevents drag interactions inside this GUI.
+	 *
+	 * @param event inventory drag event
+	 */
 	@EventHandler
 	public void onInventoryDrag(InventoryDragEvent event) {
 		if (!event.getInventory().equals(inv)) return;
 		event.setCancelled(true);
 	}
 
+	/**
+	 * Handles click validation and scheduling of result refreshes.
+	 *
+	 * @param event inventory click event
+	 */
 	@EventHandler
 	public void onInventoryClick(InventoryClickEvent event) {
 		if (!event.getInventory().equals(inv)) return;
-		//Log.debug(Main.plugin, "[DI-2xx] [UpgradeGUI] " + event.getRawSlot());
+		//Log.debug("[DI-2xx] [UpgradeGUI] " + event.getRawSlot());
 
 		if(event.getAction() == InventoryAction.HOTBAR_SWAP) {
 			event.setCancelled(true);
 			return;
 		}
 
-		BukkitRunnable task = new BukkitRunnable() {
-			@Override
-			public void run() {
-				updateGUI(event);
-			}
-		};
-		task.runTaskLater(Main.plugin, 1);
-
+		Main.runTaskLater(() -> updateGUI(event), 1);
 
 		if(event.getRawSlot() == resultSlot && event.getInventory().getItem(resultSlot) == null) {
 			event.setCancelled(true);
@@ -226,6 +285,11 @@ public class UpgradeGUI implements Listener {
 		}
 	}
 
+	/**
+	 * Handles shift-click transfers between player inventory and GUI inputs.
+	 *
+	 * @param event inventory click event
+	 */
 	@EventHandler
 	public void onInventoryShiftClick(InventoryClickEvent event) {
 		HumanEntity clicker = event.getWhoClicked();
@@ -266,6 +330,11 @@ public class UpgradeGUI implements Listener {
 
 	}
 
+	/**
+	 * Applies the prepared result when the player clicks the output slot.
+	 *
+	 * @param event inventory click event
+	 */
 	@EventHandler
 	public void onInventoryClickResult(InventoryClickEvent event) {
 		if (!event.getInventory().equals(inv)) return;
@@ -289,39 +358,44 @@ public class UpgradeGUI implements Listener {
 
 		if(resultType == ResultType.Upgrade) {
 			String owner = PDC.getString(clicked, "owner");
-			Database.getBag(HavenBags.getBagUUID(clicked)).setSize(PDC.getInteger(clicked, "size"));
-			Log.debug(Main.plugin, "[DI-83] " + "[BagUpgrade] Size set to " + PDC.getInteger(clicked, "size"));
+			int size = PDC.getInteger(clicked, "size");
+			Database.getBag(ItemFactory.getBagUUID(clicked)).setSize(size);
+			Log.debug("[UpgradeGUI] Size set to " + size);
 
 			for (ItemStack item : new ArrayList<>(List.of(event.getInventory().getItem(itemSlot1), event.getInventory().getItem(itemSlot2)))) {
-				if(!HavenBags.isBag(item)) {
+				if(!ItemFactory.isBag(item)) {
 					upgrade = item;
 				}
 			}
 
 			if(Main.weight.getBool("weight-per-size")) {
-				Database.getBag(HavenBags.getBagUUID(clicked), null).setWeightMax(Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
+				Database.getBag(ItemFactory.getBagUUID(clicked)).setWeightMax(Main.weight.getDouble(String.format("weight-size-%s", size)));
 				//Database.setWeightMax(HavenBags.getBagUUID(clicked), Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
-				Log.debug(Main.plugin, "[DI-84] " + "[BagUpgrade] Weight Limit set to " + Main.weight.getDouble(String.format("weight-size-%s", PDC.getInteger(clicked, "size"))));
+				Log.debug("[UpgradeGUI] Weight Limit set to " + Main.weight.getDouble(String.format("weight-size-%s", size)));
 			}
 			if(clicked.getType() == Material.PLAYER_HEAD) {
 				if(Main.config.getBool("bag-textures.enabled") && !Main.config.getBool("upgrades.keep-texture")) {
 					if(!owner.equalsIgnoreCase("ownerless")) {
-						Database.getBag(HavenBags.getBagUUID(clicked)).setTexture(Main.config.getString(String.format("bag-textures.size-%s", PDC.getInteger(clicked, "size"))));
+						Database.getBag(ItemFactory.getBagUUID(clicked)).setTexture(Main.config.getString(String.format("bag-textures.size-%s", size)));
 					}else {
-						Database.getBag(HavenBags.getBagUUID(clicked)).setTexture(Main.config.getString(String.format("bag-textures.size-ownerless-%s", PDC.getInteger(clicked, "size"))));
+						Database.getBag(ItemFactory.getBagUUID(clicked)).setTexture(Main.config.getString(String.format("bag-textures.size-ownerless-%s", size)));
 					}
 				}
 			}
-			HavenBags.updateBagLore(clicked, player);
+			ItemFactory.updateBagLore(clicked, player);
+
+			UpgradeToken uToken = new UpgradeToken(token, size);
+			HavenEvents.callEvent(new BagUpgradeEvent(player, clicked, Database.getBag(ItemFactory.getBagUUID(clicked)), uToken));
+			EventCommands.onBagUpgrade(player);
 		}
 		else if(resultType == ResultType.Skin) {
 
 			for (ItemStack item : new ArrayList<>(List.of(event.getInventory().getItem(itemSlot1), event.getInventory().getItem(itemSlot2)))) {
-				if (!HavenBags.isBag(item)) {
+				if (!ItemFactory.isBag(item)) {
 					token = item;
 				}
 			}
-			Database.getBag(HavenBags.getBagUUID(clicked));
+			Database.getBag(ItemFactory.getBagUUID(clicked));
 
 			ItemMeta meta = clicked.getItemMeta();
 			TokenType type = PDC.has(token, "token-type") ? TokenType.get(PDC.getString(token, "token-type")) : null;
@@ -335,17 +409,25 @@ public class UpgradeGUI implements Listener {
 							if (BagState.getState(clicked) == BagState.NEW) {
 								HeadCreator.setTextureValue(clicked, texture);
 							} else {
-								Database.getBag(HavenBags.getBagUUID(clicked)).setTexture(texture);
+								Database.getBag(ItemFactory.getBagUUID(clicked)).setTexture(texture);
 							}
+
+							SkinToken sToken = new SkinToken(token, value, type);
+							HavenEvents.callEvent(new BagSkinEvent(player, clicked, Database.getBag(ItemFactory.getBagUUID(clicked)), sToken));
+							EventCommands.onBagSkin(player);
 						} else {
 							if (Base64Validator.isValidBase64(value)) {
 								if (BagState.getState(clicked) == BagState.NEW) {
 									HeadCreator.setTextureValue(clicked, value);
 								} else {
-									Database.getBag(HavenBags.getBagUUID(clicked)).setTexture(value);
+									Database.getBag(ItemFactory.getBagUUID(clicked)).setTexture(value);
 								}
+
+								SkinToken sToken = new SkinToken(token, value, type);
+								HavenEvents.callEvent(new BagSkinEvent(player, clicked, Database.getBag(ItemFactory.getBagUUID(clicked)), sToken));
+								EventCommands.onBagSkin(player);
 							} else {
-								Log.debug(Main.plugin, "[DI-278] [UpgradeGUI] Invalid Skin.");
+								Log.debug("[UpgradeGUI] Invalid Skin.");
 								return;
 							}
 						}
@@ -356,7 +438,11 @@ public class UpgradeGUI implements Listener {
 							meta.setItemModel(model);
 							clicked.setItemMeta(meta);
 						}
-						else Database.getBag(HavenBags.getBagUUID(clicked)).setItemmodel(value);
+						else Database.getBag(ItemFactory.getBagUUID(clicked)).setItemmodel(value);
+
+						SkinToken sToken = new SkinToken(token, value, type);
+						HavenEvents.callEvent(new BagSkinEvent(player, clicked, Database.getBag(ItemFactory.getBagUUID(clicked)), sToken));
+						EventCommands.onBagSkin(player);
 					}
 					case ModelData -> {
 						int cmd = Integer.parseInt(value);
@@ -364,7 +450,11 @@ public class UpgradeGUI implements Listener {
 							meta.setCustomModelData(cmd);
 							clicked.setItemMeta(meta);
 						}
-						else Database.getBag(HavenBags.getBagUUID(clicked)).setModeldata(cmd);
+						else Database.getBag(ItemFactory.getBagUUID(clicked)).setModeldata(cmd);
+
+						SkinToken sToken = new SkinToken(token, value, type);
+						HavenEvents.callEvent(new BagSkinEvent(player, clicked, Database.getBag(ItemFactory.getBagUUID(clicked)), sToken));
+						EventCommands.onBagSkin(player);
 					}
 				}
 			}
@@ -373,46 +463,58 @@ public class UpgradeGUI implements Listener {
 				try {
 					int cmd = Integer.parseInt(value);
 					if (value != null && meta.hasCustomModelData()) {
-						Log.debug(Main.plugin, "[DI-287] " + "[BagSkin] CustomModelData Skin.");
+						Log.debug("[UpgradeGUI] CustomModelData Skin.");
 						meta.setCustomModelData(cmd);
 						clicked.setItemMeta(meta);
 					}
 				} catch (Exception e) {
 					if (value.chars().count() < 30) {
-						Log.debug(Main.plugin, "[DI-278] [UpgradeGUI] Textures.yml Skin.");
+						Log.debug("[UpgradeGUI] Textures.yml Skin.");
 						String texture = Main.textures.GetString(String.format("textures.%s", value));
 						if (BagState.getState(clicked) == BagState.NEW) {
 							HeadCreator.setTextureValue(clicked, texture);
 						} else {
-							Database.getBag(HavenBags.getBagUUID(clicked)).setTexture(texture);
+							Database.getBag(ItemFactory.getBagUUID(clicked)).setTexture(texture);
 						}
+
+						SkinToken sToken = new SkinToken(token, value, type);
+						HavenEvents.callEvent(new BagSkinEvent(player, clicked, Database.getBag(ItemFactory.getBagUUID(clicked)), sToken));
+						EventCommands.onBagSkin(player);
 					} else {
-						Log.debug(Main.plugin, "[DI-278] [UpgradeGUI] Texture Skin.");
+						Log.debug("[UpgradeGUI] Texture Skin.");
 						if (Base64Validator.isValidBase64(value)) {
 							if (BagState.getState(clicked) == BagState.NEW) {
 								HeadCreator.setTextureValue(clicked, value);
 							} else {
-								Database.getBag(HavenBags.getBagUUID(clicked)).setTexture(value);
+								Database.getBag(ItemFactory.getBagUUID(clicked)).setTexture(value);
 							}
 						} else {
-							Log.debug(Main.plugin, "[DI-278] [UpgradeGUI] Invalid Skin.");
+							Log.debug("[UpgradeGUI] Invalid Skin.");
 							return;
 						}
+
+						SkinToken sToken = new SkinToken(token, value, type);
+						HavenEvents.callEvent(new BagSkinEvent(player, clicked, Database.getBag(ItemFactory.getBagUUID(clicked)), sToken));
+						EventCommands.onBagSkin(player);
 					}
 				}
 			}
-			Log.debug(Main.plugin, "[DI-289] " + "[BagSkin] Applied skin!");
+			Log.debug("[UpgradeGUI] Applied skin!");
 		}
 		else if(resultType == ResultType.Effect) {
 			for (ItemStack item : new ArrayList<>(List.of(event.getInventory().getItem(itemSlot1), event.getInventory().getItem(itemSlot2)))) {
-				if(!HavenBags.isBag(item)) {
+				if(!ItemFactory.isBag(item)) {
 					token = item;
 				}
 			}
 
 			String value = PDC.getString(token, "token-effect");
-			Database.getBag(HavenBags.getBagUUID(clicked)).setEffect(value);
-			HavenBags.updateBagLore(clicked, null);
+			Database.getBag(ItemFactory.getBagUUID(clicked)).setEffect(value);
+			ItemFactory.updateBagLore(clicked, null);
+
+			EffectToken eToken = new EffectToken(token, value);
+			HavenEvents.callEvent(new BagEffectEvent(player, clicked, Database.getBag(ItemFactory.getBagUUID(clicked)), eToken));
+			EventCommands.onBagEffect(player);
 		}
 
 		// Reset slots
@@ -478,20 +580,20 @@ public class UpgradeGUI implements Listener {
 				slot1 != null ? slot1.clone() : new ItemStack(Material.AIR),
 				slot2 != null ? slot2.clone() : new ItemStack(Material.AIR));
 
-		Bukkit.getPluginManager().callEvent(new PrepareUpgradeEvent(inv, player, slot1, slot2, result));
+		HavenEvents.callEvent(new PrepareUpgradeEvent(inv, player, slot1, slot2, result));
 	}
 
 	private ItemStack prepareResult(Player player, ItemStack slot1, ItemStack slot2) {
-		Log.debug(Main.plugin, "[DI-285] [UpgradeGUI] Preparing result.");
+		Log.debug("[UpgradeGUI] Preparing result.");
 		ItemStack bag = null;
 		ItemStack token = null;
 
 		try {
-			Log.debug(Main.plugin, "[DI-267] [UpgradeGUI] Checking items.");
+			Log.debug("[UpgradeGUI] Checking items.");
 			int i = 0;
 			for (ItemStack item : new ArrayList<>(List.of(slot1, slot2))) {
-				if(HavenBags.isBag(item)) {
-					Log.debug(Main.plugin, "[DI-268] [UpgradeGUI] Bag in slot " + i + ".");
+				if(ItemFactory.isBag(item)) {
+					Log.debug("[UpgradeGUI] Bag in slot " + i + ".");
 					bag = item;
 				}
 				else token = item;
@@ -504,11 +606,11 @@ public class UpgradeGUI implements Listener {
 		if(bag == null || token == null) return null;
 
 		if(PDC.has(bag, "skin") && PDC.getBoolean(bag, "skin") == false) {
-			Log.debug(Main.plugin, "[DI-269] [UpgradeGUI] Bag cannot be skinned.");
+			Log.debug("[UpgradeGUI] Bag cannot be skinned.");
 			return null;
 		}
 		if(PDC.has(token, "token-skin")) {
-			Log.debug(Main.plugin, "[DI-270] [UpgradeGUI] Bag is skinnable.");
+			Log.debug("[UpgradeGUI] Bag is skinnable.");
 			TokenType type = PDC.has(token, "token-type") ? TokenType.get(PDC.getString(token, "token-type")) : null;
 			resultType = ResultType.Skin;
 			return getSkinResult(bag, token, type);
@@ -521,51 +623,108 @@ public class UpgradeGUI implements Listener {
 
 
 		if(PDC.has(bag, "upgrade") && PDC.getBoolean(bag, "upgrade") == false) {
-			Log.debug(Main.plugin, "[DI-271] [UpgradeGUI] Bag cannot upgrade.");
+			Log.debug("[UpgradeGUI] Bag cannot upgrade.");
 			return null;
 		}else {
 			int size = PDC.getInteger(bag, "size");
-			Log.debug(Main.plugin, "[DI-272] [UpgradeGUI] Is bag max size?");
+			Log.debug("[UpgradeGUI] Is bag max size?");
 			if(size == 54) return null;
-			Log.debug(Main.plugin, "[DI-273] [UpgradeGUI] Is bag used?");
+			Log.debug("[UpgradeGUI] Is bag used?");
 			if(BagState.getState(bag) == BagState.NEW) return null;
-			Log.debug(Main.plugin, "[DI-274] [UpgradeGUI] Is player allowed to upgrade this size?");
+			Log.debug("[UpgradeGUI] Is player allowed to upgrade this size?");
 			if(!player.hasPermission(String.format("havenbags.upgrade.%s", size))) return null;
-			Log.debug(Main.plugin, "[DI-274] [UpgradeGUI] Is player allowed to open the new size?");
+			Log.debug("[UpgradeGUI] Is player allowed to open the new size?");
 			if(!player.hasPermission(String.format("havenbags.open.%s", size+9))) return null;
-			Log.debug(Main.plugin, "[DI-274] [UpgradeGUI] Is player the owner of the bag, or has bypass?");
-			if(!HavenBags.isOwner(bag, player)) return null;
+			Log.debug("[UpgradeGUI] Is player the owner of the bag, or has bypass?");
+			if(!ItemFactory.isOwner(bag, player)) return null;
 
-
-			Log.debug(Main.plugin, "[DI-274] [UpgradeGUI] Do materials match?");
-			String[] split = Main.config.getString(String.format("upgrades.from-%s-to-%s", size, size+9)).split(":");
-			int cmd = 0;
-			String model = null;
-			Material requirement = Material.getMaterial(split[0]);
+			Log.debug("[UpgradeGUI] Do materials match?");
+			String req = Main.config.getString(String.format("upgrades.from-%s-to-%s", size, size+9));
+			int type = 0; // 0 = vanilla, 1 = nexo, 2 = oraxen
+			if(req.startsWith("nexo:")){
+				req = req.substring(5);
+				type = 1;
+			}
+			if(req.startsWith("oraxen:")) {
+				req = req.substring(7);
+				type = 2;
+			}
+			if(req.startsWith("craftengine:")) {
+				req = req.substring(12);
+				type = 3;
+			}
+			String[] split = req.split(":");
+			String material = split[0];
 			int amount = Integer.parseInt(split[1]);
-			upgAmount = amount;
-			try {
-				if(split.length == 3) {
-					cmd = Integer.parseInt(split[2]);
-					if(token.hasItemMeta()) {
-						if(token.getItemMeta().hasCustomModelData() == false) return null;
-						if(token.getItemMeta().getCustomModelData() != cmd) return null;
+			switch (type){
+				case 1 -> {
+					String id = material;
+					if(!NexoItems.exists(id)) return null;
+					if(!NexoItems.exists(token)) return null;
+					if(token.getAmount() < amount) return null;
+					if(NexoItems.idFromItem(token).equalsIgnoreCase(id)) {
+						upgAmount = amount;
+						ItemStack result = bag.clone();
+						resultType = ResultType.Upgrade;
+						return getUpgradeResult(result, size+9, bag);
 					}else return null;
 				}
-			}catch(Exception e) { //ItemModel
-				if(split.length == 3 && Server.VersionHigherOrEqualTo(Version.v1_21_4)) {
-					model = split[2];
-					if(token.hasItemMeta()) {
-						if(ItemUtils.GetItemModel(token) == null) return null;
-						if(!ItemUtils.GetItemModel(token).getKey().equalsIgnoreCase(model)) return null;
+				case 2 -> {
+					String id = material;
+					if(!OraxenItems.exists(id)) return null;
+					if(!OraxenItems.exists(token)) return null;
+					if(token.getAmount() < amount) return null;
+					if(OraxenItems.getIdByItem(token).equalsIgnoreCase(id)) {
+						upgAmount = amount;
+						ItemStack result = bag.clone();
+						resultType = ResultType.Upgrade;
+						return getUpgradeResult(result, size+9, bag);
 					}else return null;
+
+				}
+				case 3 -> {
+					String id = material;
+					if(CraftEngineItems.byId(id) == null) return null;
+					if(CraftEngineItems.byItemStack(token) == null) return null;
+					if(token.getAmount() < amount) return null;
+					if(CraftEngineItems.byItemStack(token).id().toString().equalsIgnoreCase(id)) {
+						upgAmount = amount;
+						ItemStack result = bag.clone();
+						resultType = ResultType.Upgrade;
+						return getUpgradeResult(result, size+9, bag);
+					}else return null;
+
+				}
+				default -> {
+					Log.debug("[UpgradeGUI] Do materials match?");
+					int cmd = 0;
+					String model = null;
+					Material requirement = Material.getMaterial(split[0]);
+					upgAmount = amount;
+					try {
+						if(split.length == 3) {
+							cmd = Integer.parseInt(split[2]);
+							if(token.hasItemMeta()) {
+								if(!token.getItemMeta().hasCustomModelData()) return null;
+								if(token.getItemMeta().getCustomModelData() != cmd) return null;
+							}else return null;
+						}
+					}catch(Exception e) { //ItemModel
+						if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
+							model = split[2];
+							if(token.hasItemMeta()) {
+								if(ItemUtils.GetItemModel(token) == null) return null;
+								if(!ItemUtils.GetItemModel(token).getKey().equalsIgnoreCase(model)) return null;
+							}else return null;
+						}
+					}
+					if(token.getType() != requirement || token.getAmount() < amount) return null;
+					ItemStack result = bag.clone();
+					resultType = ResultType.Upgrade;
+					return getUpgradeResult(result, size+9, bag);
 				}
 			}
-			if(token.getType() != requirement || token.getAmount() < amount) return null;
-			ItemStack result = bag.clone();
-			resultType = ResultType.Upgrade;
-			return getUpgradeResult(result, size, size+9, bag, token);
-		}
+        }
 		//return null;
 	}
 
@@ -575,6 +734,11 @@ public class UpgradeGUI implements Listener {
 		inv.setItem(resultSlot, event.getResult());
 	}
 
+	/**
+	 * Handles GUI close events and returns remaining input items to the player.
+	 *
+	 * @param event inventory close event
+	 */
 	@EventHandler
 	public void onInventoryClose(InventoryCloseEvent event) {
 		if (!event.getInventory().equals(inv)) return;
@@ -600,8 +764,8 @@ public class UpgradeGUI implements Listener {
 			returnItem(player, item);
 		}
 
-		Log.debug(Main.plugin, "[DI-283] [UpgradeGUI] Unregistering listener for " + player.getName());
-		HandlerList.unregisterAll(this);
+		Log.debug("[UpgradeGUI] Unregistering listener for " + player.getName());
+		Main.unregisterListener(this);
 		OpenGUIs.remove(this);
 	}
 
@@ -618,35 +782,30 @@ public class UpgradeGUI implements Listener {
 		}
 	}
 
-	ItemStack getUpgradeResult(ItemStack item, int from, int to, ItemStack bag, ItemStack upgrade) {
+	ItemStack getUpgradeResult(ItemStack item, int to, ItemStack bag) {
 		ItemMeta meta = item.getItemMeta();
 		List<String> newLore = new ArrayList<String>();
 		String owner = PDC.getString(bag, "owner");
 
-		String[] split = Main.config.getString(String.format("upgrades.from-%s-to-%s", from, to)).split(":");
-		Material requirement = Material.getMaterial(split[0]);
-		int amount = Integer.parseInt(split[1]);
-		if(upgrade.getType() == requirement && upgrade.getAmount() >= amount) {
-			meta.setLore(newLore);
-			item.setItemMeta(meta);
-			PDC.setinteger(item, "size", to);
-			if(Main.weight.getBool("weight-per-size")) {
-				PDC.setDouble(item, "weight-limit", Main.weight.getDouble(String.format("weight-size-%s", to)));
-			}
-			HavenBags.updateBagLore(item, player, true);
-			if(Main.config.getBool("bag-textures.enabled") && !Main.config.getBool("upgrades.keep-texture")) {
-				if(owner.equalsIgnoreCase("ownerless")) {
-					HeadCreator.setTextureValue(item, Main.config.getString(String.format("bag-textures.size-ownerless-%s", to)));
-				}else {
-					HeadCreator.setTextureValue(item, Main.config.getString(String.format("bag-textures.size-%s", to)));
-				}
+		meta.setLore(newLore);
+		item.setItemMeta(meta);
+		PDC.setInteger(item, "size", to);
+		if(Main.weight.getBool("weight-per-size")) {
+			PDC.setDouble(item, "weight-limit", Main.weight.getDouble(String.format("weight-size-%s", to)));
+		}
+		ItemFactory.updateBagLore(item, player, true);
+		if(Main.config.getBool("bag-textures.enabled") && !Main.config.getBool("upgrades.keep-texture")) {
+			if(owner.equalsIgnoreCase("ownerless")) {
+				HeadCreator.setTextureValue(item, Main.config.getString(String.format("bag-textures.size-ownerless-%s", to)));
+			}else {
+				HeadCreator.setTextureValue(item, Main.config.getString(String.format("bag-textures.size-%s", to)));
 			}
 		}
 		return item;
 	}
 
 	ItemStack getSkinResult(ItemStack item, ItemStack skin, TokenType type) {
-		Log.debug(Main.plugin, "[DI-275] [UpgradeGUI] Preparing Result.");
+		Log.debug("[UpgradeGUI] Preparing Result.");
 		ItemMeta meta = item.getItemMeta();
 		String value = PDC.getString(skin, "token-skin");
 		//TokenType type = PDC.Has(skin, "token-type") ? TokenType.get(PDC.GetString(skin, "token-type")) : null;
@@ -654,15 +813,22 @@ public class UpgradeGUI implements Listener {
 		if(type != null) {
 			if(type ==  TokenType.Texture) {
 				if(value.chars().count() < 30) {
-					Log.debug(Main.plugin, "[DI-276] [UpgradeGUI] Textures.yml Skin.");
+					Log.debug("[UpgradeGUI] Textures.yml Skin.");
 					String texture = Main.textures.getString(String.format("textures.%s", value));
 					HeadCreator.setTextureValue(item, texture);
+					if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
+						ItemUtils.SetItemModel(item, "minecraft:player_head");
+					}
 				}else {
-					Log.debug(Main.plugin, "[DI-276] [UpgradeGUI] Texture Skin.");
+					Log.debug("[UpgradeGUI] Texture Skin.");
 					if(Base64Validator.isValidBase64(value)) {
+						item.setType(Material.PLAYER_HEAD);
 						HeadCreator.setTextureValue(item, value);
+						if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
+							ItemUtils.SetItemModel(item, "minecraft:player_head");
+						}
 					}else {
-						Log.debug(Main.plugin, "[DI-277] [UpgradeGUI] Invalid Skin.");
+						Log.debug("[UpgradeGUI] Invalid Skin.");
 						item = new ItemStack(Material.AIR);
 					}
 				}
@@ -672,14 +838,14 @@ public class UpgradeGUI implements Listener {
 				try {
 					int cmd = Integer.parseInt(value);
 					if(value != null) {
-						Log.debug(Main.plugin, "[DI-278] [UpgradeGUI] CustomModelData Skin.");
+						Log.debug("[UpgradeGUI] CustomModelData Skin.");
 						meta.setCustomModelData(cmd);
 						item.setItemMeta(meta);
 					}
 				}catch(Exception e) {}
 			}
-			else if(type == TokenType.ItemModel && Server.VersionHigherOrEqualTo(Version.v1_21_4)) {
-				Log.debug(Main.plugin, "[DI-279] [UpgradeGUI] ItemModel Skin.");
+			else if(type == TokenType.ItemModel && Server.versionHigherOrEqualTo(Version.v1_21_4)) {
+				Log.debug("[UpgradeGUI] ItemModel Skin.");
 				ItemUtils.SetItemModel(item, value);
 			}
 
@@ -687,21 +853,21 @@ public class UpgradeGUI implements Listener {
 			try {
 				int cmd = Integer.parseInt(value);
 				if(value != null) {
-					Log.debug(Main.plugin, "[DI-280] [UpgradeGUI] CustomModelData Skin.");
+					Log.debug("[UpgradeGUI] CustomModelData Skin.");
 					meta.setCustomModelData(cmd);
 					item.setItemMeta(meta);
 				}
 			}catch(Exception e) {
 				if(value.chars().count() < 30) {
-					Log.debug(Main.plugin, "[DI-281] [UpgradeGUI] Textures.yml Skin.");
+					Log.debug("[UpgradeGUI] Textures.yml Skin.");
 					String texture = Main.textures.getString(String.format("textures.%s", value));
 					HeadCreator.setTextureValue(item, texture);
 				}else {
-					Log.debug(Main.plugin, "[DI-281] [UpgradeGUI] Texture Skin.");
+					Log.debug("[UpgradeGUI] Texture Skin.");
 					if(Base64Validator.isValidBase64(value)) {
 						HeadCreator.setTextureValue(item, value);
 					}else {
-						Log.debug(Main.plugin, "[DI-282] [UpgradeGUI] Invalid Skin.");
+						Log.debug("[UpgradeGUI] Invalid Skin.");
 						item = new ItemStack(Material.AIR);
 					}
 				}
@@ -713,14 +879,14 @@ public class UpgradeGUI implements Listener {
 	}
 
 	ItemStack getEffectResult(ItemStack item, ItemStack skin) {
-		Log.debug(Main.plugin, "[DI-293] [UpgradeGUI] Preparing Result.");
+		Log.debug("[UpgradeGUI] Preparing Result.");
 		String value = PDC.getString(skin, "token-effect");
-		String uuid = HavenBags.getBagUUID(item);
+		String uuid = ItemFactory.getBagUUID(item);
 
 		if(BagEffects.hasEffect(value)) {
-			Bag data = Database.getBag(uuid, null).clone();
+			Bag data = Database.getBag(uuid).clone();
 			data.setEffect(value);
-			HavenBags.updateUsed(item, data, player);
+			ItemFactory.updateUsed(item, data, player);
 			return item;
 		}
 		else return new ItemStack(Material.AIR);

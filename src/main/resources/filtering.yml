@@ -231,7 +231,7 @@ filters:
    - EMERALD
    - DIAMOND
    - LAPIS_LAZULI
-   - REDSTONE_DUST
+   - REDSTONE
    - COAL_BLOCK
    - RAW_IRON_BLOCK
    - RAW_COPPER_BLOCK
@@ -465,7 +465,7 @@ filters:
   displayname: '&bEnchanting'
   items:
    - ENCHANTED_BOOK
-   - EXPERIENCE_POTION
+   - EXPERIENCE_BOTTLE
  nether:
   displayname: '&cNether'
   items:

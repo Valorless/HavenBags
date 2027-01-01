@@ -6,7 +6,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -16,39 +15,55 @@ import valorless.havenbags.*;
 import valorless.havenbags.database.EtherealBags;
 import valorless.havenbags.datamodels.EtherealBagSettings;
 import valorless.havenbags.datamodels.Sound;
-import valorless.havenbags.features.AutoSorter;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.features.bag.AutoSorter;
+import valorless.havenbags.items.ItemFactory;
+import valorless.havenbags.logging.Log;
 
 
+/**
+ * Inventory GUI wrapper for viewing and editing one ethereal bag.
+ */
 public class EtherealGUI implements Listener {
 	private final String key;
 	private Inventory inv;
+	/** Raw ethereal bag identifier for this GUI session. */
 	public final String bagId;
+	/** Current bag inventory contents being edited in the GUI. */
 	public List<ItemStack> content;
+	/** Owner player of the ethereal bag. */
 	public Player player;
+	/** Slot capacity of the bag inventory. */
 	public int size;
 	
+	/** Mutable per-bag feature settings. */
 	public EtherealBagSettings settings;
 	
+	/**
+	 * Creates an ethereal bag GUI instance and prepares its inventory state.
+	 *
+	 * @param player owner of the ethereal bag
+	 * @param bagId raw ethereal bag id
+	 * @param viewer player who triggered the open action
+	 */
     public EtherealGUI(Player player, String bagId, Player viewer) {
 		this.key = EtherealBags.formatBagId(player.getUniqueId(), bagId);
-		Bukkit.getServer().getPluginManager().registerEvents(this, Main.plugin);
+		Main.registerListener(this);
 		
 		//Log.Info(Main.plugin, player.getName());
 		//Log.Info(Main.plugin, bagId);
     	
-    	Log.debug(Main.plugin, "[EtherealGUI][DI-294] " + "Attempting to create and open ethereal bag " + this.key);
+    	Log.debug("[EtherealGUI] " + "Attempting to create and open ethereal bag " + this.key);
     	this.bagId = bagId;
     	this.player = player;
     	this.content = EtherealBags.getBagContentsOrNull(player.getUniqueId(), bagId);
     	if(this.content == null) {
     		viewer.sendMessage(Lang.parse(Lang.get("bag-does-not-exist"), viewer));
-			HandlerList.unregisterAll(this);
+			Main.unregisterListener(this);
 			return;
 		}
     	this.size = this.content.size();
     	this.settings = EtherealBags.getBagSettings(player.getUniqueId(), bagId);
-    	Log.debug(Main.plugin, "[EtherealGUI][DI-302] " + "Ethereal bag settings: " + settings.toString());
+    	Log.debug("[EtherealGUI] " + "Ethereal bag settings: " + settings.toString());
     	
     	EtherealBags.openGUIs.add(this);
     	
@@ -68,13 +83,21 @@ public class EtherealGUI implements Listener {
     	sound.play(player);
     }
     
+	/**
+	 * Populates the GUI inventory with the stored bag content list.
+	 */
 	public void initializeItems() {
-		Log.debug(Main.plugin, "[EtherealGUI][DI-295] " + "Attempting to initialize ethereal bag items");
+		Log.debug("[EtherealGUI] " + "Attempting to initialize ethereal bag items");
 		for(int i = 0; i < content.size(); i++) {
 			inv.setItem(i, content.get(i));
 		}
     }
 
+    /**
+	 * Opens this inventory for the target entity.
+	 *
+	 * @param ent inventory viewer
+	 */
     public void openInventory(final HumanEntity ent) {
     	try {
     		ent.openInventory(inv);
@@ -83,6 +106,11 @@ public class EtherealGUI implements Listener {
     	}
     }
     
+    /**
+	 * Handles clicks in this ethereal bag inventory.
+	 *
+	 * @param e inventory click event
+	 */
     @EventHandler
     public void onInventoryClick(final InventoryClickEvent e) {
         if (!e.getInventory().equals(inv)) return;
@@ -95,8 +123,8 @@ public class EtherealGUI implements Listener {
         ItemStack clickedItem = e.getCurrentItem();
         ItemStack cursorItem = e.getCursor();
     	
-    	boolean holdingBag = HavenBags.isBag(cursorItem);
-    	boolean clickedBag = HavenBags.isBag(clickedItem);
+    	boolean holdingBag = ItemFactory.isBag(cursorItem);
+    	boolean clickedBag = ItemFactory.isBag(clickedItem);
     	
 		if(e.getRawSlot() < inv.getSize() && holdingBag && !Main.config.getBool("bags-in-bags")){
         	//e.getWhoClicked().closeInventory();
@@ -120,19 +148,28 @@ public class EtherealGUI implements Listener {
             e.getWhoClicked().sendMessage(Lang.get("prefix") + Lang.get("bag-in-bag-error"));
             e.setCancelled(true);
         }
-    	
-    	if(clickedItem == null) return;
+
     }
     
+    /**
+	 * Handles inventory close and persists GUI state.
+	 *
+	 * @param e inventory close event
+	 */
     @EventHandler
     public void onInventoryClose(final InventoryCloseEvent e) {
         if (!e.getInventory().equals(inv)) return;
         close(false);
     }
     
+    /**
+	 * Closes this GUI and saves current content to ethereal storage.
+	 *
+	 * @param forced whether closure is forced by plugin logic
+	 */
     public void close(boolean forced) {
     	if(forced) {
-    		Log.warning(Main.plugin, String.format("[EtherealGUI][DI-296] %s forcefully closed!", key));
+    		Log.warning(String.format("[EtherealGUI] %s forcefully closed!", key));
     		player.closeInventory();
     	}
 
@@ -145,23 +182,23 @@ public class EtherealGUI implements Listener {
     			Main.config.getDouble("sound.close.pitch"));
     	sound.play(player);
     	
-        Log.debug(Main.plugin, "[EtherealGUI][DI-297] " + "Bag closed, attempting to save ethereal bag. (" + key + ")");
+        Log.debug("[EtherealGUI] " + "Bag closed, attempting to save ethereal bag. (" + key + ")");
         
         if(settings.autoSort) {
-			Log.debug(Main.plugin, "[EtherealGUI][DI-301] " + "Auto-sorting enabled, sorting bag contents. (" + key + ")");
+			Log.debug("[EtherealGUI] " + "Auto-sorting enabled, sorting bag contents. (" + key + ")");
 			List<ItemStack> sorted = AutoSorter.sortInventory(Arrays.asList(inv.getContents()));
 			inv.setContents(sorted.toArray(new ItemStack[0]));
 		}
         
         if(!EtherealBags.updateBagContents(player.getUniqueId(), bagId, Arrays.asList(inv.getContents()))) {
-			Log.error(Main.plugin, "[EtherealGUI][DI-298] " + "Failed to save ethereal bag contents! (" + key + ")");
+			Log.error("[EtherealGUI] " + "Failed to save ethereal bag contents! (" + key + ")");
 		} else {
-			Log.debug(Main.plugin, "[EtherealGUI][DI-299] " + "Successfully saved ethereal bag contents. (" + key + ")");
+			Log.debug("[EtherealGUI] " + "Successfully saved ethereal bag contents. (" + key + ")");
 		}
 		
         //Unregister this GUI from listening to event.
-    	Log.debug(Main.plugin, "[EtherealGUI][DI-300] Unregistering listener for " + player.getName());
-		HandlerList.unregisterAll(this);
+    	Log.debug("[EtherealGUI] Unregistering listener for " + player.getName());
+		Main.unregisterListener(this);
 		
 		EtherealBags.openGUIs.remove(this);
     }

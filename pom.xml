@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>valorless.havenbags</groupId>
     <artifactId>HavenBags</artifactId>
-    <version>1.43.0</version>
+    <version>1.44.0</version>
     <scm>
         <connection>scm:svn:http://127.0.0.1/dummy</connection>
         <developerConnection>scm:svn:https://127.0.0.1/dummy</developerConnection>
@@ -11,7 +11,7 @@
         <url>http://127.0.0.1/dummy</url> 
     </scm>
     <build>
-        <finalName>${project.artifactId}-${project.version}.${buildNumber}</finalName>
+        <finalName>${project.artifactId}-${project.version}.${buildNumber}-depend</finalName>
         <plugins>
             <plugin>
                 <version>3.11.0</version>
@@ -63,7 +63,7 @@
                     <replacements>
                         <replacement>
                             <token>version-number</token>
-                            <value>${project.version}.${buildNumber}</value>
+                            <value>${project.version}.${buildNumber}-depend</value>
                         </replacement>
                     </replacements>
                 </configuration>
@@ -107,10 +107,10 @@
                             </resources>
                         </configuration>
                     </execution>
-                    <!-- Copy & filter the standalone plugin.yml (no depend: ValorlessUtils) -->
+                    <!-- Copy and filter the canonical plugin.yml for standalone packaging. -->
                     <execution>
                         <id>copy-standalone-resources</id>
-                        <phase>prepare-package</phase>
+                        <phase>test</phase>
                         <goals>
                             <goal>copy-resources</goal>
                         </goals>
@@ -118,8 +118,11 @@
                             <outputDirectory>${project.build.directory}/classes-standalone</outputDirectory>
                             <resources>
                                 <resource>
-                                    <directory>src/main/resources-standalone</directory>
+                                    <directory>src/main/resources</directory>
                                     <filtering>true</filtering>
+                                    <includes>
+                                        <include>plugin.yml</include>
+                                    </includes>
                                 </resource>
                             </resources>
                         </configuration>
@@ -146,7 +149,7 @@
                     <configuration>
                         <shadedArtifactAttached>true</shadedArtifactAttached>
                         <createDependencyReducedPom>false</createDependencyReducedPom>
-                        <outputFile>${project.build.directory}/${project.build.finalName}-standalone.jar</outputFile>
+                        <outputFile>${project.build.directory}/${project.artifactId}-${project.version}.${buildNumber}.jar</outputFile>
                         <!-- Replace plugin.yml with the standalone variant (no depend: ValorlessUtils) -->
                         <filters>
                             <filter>
@@ -162,6 +165,12 @@
                                 <file>${project.build.directory}/classes-standalone/plugin.yml</file>
                             </transformer>
                         </transformers>
+                        <relocations>
+                            <relocation>
+                                <pattern>valorless.valorlessutils</pattern>
+                                <shadedPattern>valorless.havenbags.valorlessutils</shadedPattern>
+                            </relocation>
+                        </relocations>
                     </configuration>
                 </execution>
                 <!--
@@ -193,6 +202,26 @@
             <version>3.1.0</version>
             <executions>
                 <execution>
+                    <id>prepare-standalone-plugin-yml</id>
+                    <phase>prepare-package</phase>
+                    <goals>
+                        <goal>run</goal>
+                    </goals>
+                    <configuration>
+                        <target>
+                            <replace file="${project.build.directory}/classes-standalone/plugin.yml"
+                                     token="version: version-number"
+                                     value="version: ${project.version}.${buildNumber}"/>
+                            <replace file="${project.build.directory}/classes-standalone/plugin.yml"
+                                     token="standalone: false"
+                                     value="standalone: true"/>
+                            <replace file="${project.build.directory}/classes-standalone/plugin.yml"
+                                     token="depend: [ValorlessUtils]"
+                                     value=""/>
+                        </target>
+                    </configuration>
+                </execution>
+                <execution>
                     <id>delete-original-jar</id>
                     <phase>verify</phase>
                     <goals>
@@ -214,8 +243,26 @@
             <artifactId>maven-javadoc-plugin</artifactId>
             <version>3.5.0</version>
             <configuration>
+                <bottom><![CDATA[
+  <a class="repo-link" href="https://github.com/Valorless/HavenBags">
+    <svg height="20" viewBox="0 0 16 16" width="20" aria-hidden="true">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+    </svg>
+    <span><b>/Valorless/HavenBags</b></span>
+  </a>
+]]></bottom>
                 <failOnError>false</failOnError> <!-- don’t fail build if Javadocs missing -->
                 <quiet>true</quiet>              <!-- suppress warnings -->
+                <additionalOptions>
+                    <additionalOption>--add-stylesheet</additionalOption>
+                    <additionalOption>"F:/Minecraft Plugins/HavenBags/jdocs.css"</additionalOption>
+                </additionalOptions>
+                <links>
+                    <link>https://hub.spigotmc.org/javadocs/bukkit/</link>
+                    <link>https://valorless.github.io/ValorlessUtils/</link>
+                </links>
+                <noqualifier>org.bukkit.*</noqualifier>
+                <noqualifier>valorless.valorlessutils.*</noqualifier>
             </configuration>
       <executions>
         <execution>
@@ -302,6 +349,11 @@
             <id>oraxen</id>
             <url>https://repo.oraxen.com/releases</url>
         </repository>
+
+        <repository>
+            <id>momirealms-repo</id>
+            <url>https://repo.momirealms.net/releases/</url>
+        </repository>
     </repositories>
     <dependencies>
         <dependency>
@@ -316,7 +368,7 @@
             <groupId>com.github.Valorless</groupId>
             <artifactId>ValorlessUtils</artifactId>
             <!--<version>84d5a61370</version>-->
-            <version>e4c5f91dce</version>
+            <version>a9b16bc581</version>
             <scope>compile</scope>
         </dependency>
         <dependency>
@@ -328,7 +380,7 @@
         <dependency>
             <groupId>org.json</groupId>
             <artifactId>json</artifactId>
-            <version>20211205</version>
+            <version>20260719</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -353,7 +405,7 @@
         <dependency>
             <groupId>at.pcgamingfreaks</groupId>
             <artifactId>Minepacks-API</artifactId>
-            <version>2.2</version>
+            <version>2.5.9.1</version>
             <!-- Check api-version shield for newest version -->
             <scope>provided</scope>
         </dependency>
@@ -377,35 +429,6 @@
             <!-- Update to latest version -->
             <scope>provided</scope>
         </dependency>
-        <!--  
-        <dependency>
-            <groupId>net.essentialsx</groupId>
-            <artifactId>EssentialsX</artifactId>
-            <version>2.19.0</version>
-            <scope>provided</scope>
-        </dependency>
-    <dependency>
-        <groupId>io.papermc</groupId>
-        <artifactId>paperlib</artifactId>
-        <version>1.0.6</version>
-        <scope>provided</scope>
-     </dependency>
-     -->
-        <!--
-    <dependency>
-    <groupId>com.ssomar.executableblocks</groupId>
-    <artifactId>ExecutableBlocks</artifactId>
-    <version>5.25.6.1</version>
-    <scope>system</scope>
-    <systemPath>${basedir}\dependencies\ExecutableBlocks.jar</systemPath>
-</dependency>
-    <dependency>
-    <groupId>com.ssomar.executableblocks</groupId>
-    <artifactId>ExecutableBlocks</artifactId>
-    <version>5.25.6.1</version>
-    <scope>system</scope>
-    <systemPath>${basedir}\dependencies\SCore.jar</systemPath>
-</dependency> -->
 <dependency>
     <groupId>com.github.retrooper</groupId>
     <artifactId>packetevents-spigot</artifactId>
@@ -413,16 +436,16 @@
     <scope>provided</scope>
 </dependency>
 <dependency>
-    <groupId>dev.lone</groupId>
-    <artifactId>api-itemsadder</artifactId>
+    <groupId>beer.devs</groupId>
+    <artifactId>itemsadder-api</artifactId>
     <!-- Replace {version} with the latest version -->
-    <version>4.0.10</version>
+    <version>4.0.18-beta-10</version>
     <scope>provided</scope>
 </dependency>
 		<dependency>
 			<groupId>net.essentialsx</groupId>
 			<artifactId>EssentialsX</artifactId>
-			<version>2.19.0</version>
+			<version>2.21.0</version>
 			<scope>provided</scope>
 			<exclusions>
 				<exclusion>
@@ -466,5 +489,17 @@
                 </exclusion>
             </exclusions>
     </dependency>
+        <dependency>
+            <groupId>net.momirealms</groupId>
+            <artifactId>craft-engine-core</artifactId>
+            <version>26.11</version> <!-- replace "{version}" with the plugin stable version -->
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>net.momirealms</groupId>
+            <artifactId>craft-engine-bukkit</artifactId>
+            <version>26.11</version> <!-- for instance 0.0.60 -->
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
 </project>

@@ -28,6 +28,9 @@ plugins:
  ItemsAdder:
   # Should Auto-pickup check for ItemsAdder items?
   enabled: true
+ CraftEngine:
+  # Should Auto-pickup check for CraftEngine items?
+  enabled: true
      
 mods:
  HavenBagsPreview:

@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import org.bukkit.Bukkit;
 import org.bukkit.GameRule;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -16,18 +15,29 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.ItemStack;
 
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.items.ItemFactory;
+import valorless.havenbags.logging.Log;
 
+/**
+ * Preserves bag items across death and restores them on respawn.
+ */
 public class Soulbound implements Listener {
     private final Map<UUID, List<ItemStack>> savedItems = new HashMap<>();
 	
+  /**
+   * Registers this listener.
+   */
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-230] Registering Soulbound");
-		Bukkit.getServer().getPluginManager().registerEvents(new Soulbound(), Main.plugin);
+		Log.debug("Registering Soulbound");
+        Main.registerListener(new Soulbound());
 	}
 
+  /**
+   * Captures bag drops on death so they can be returned after respawn.
+   *
+   * @param event player death event
+   */
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
     	if(!Main.config.getBool("soulbound")) return;
@@ -40,7 +50,7 @@ public class Soulbound implements Listener {
         while (iterator.hasNext()) {
             ItemStack item = iterator.next();
 
-            if (HavenBags.isBag(item)) {
+            if (ItemFactory.isBag(item)) {
                 toKeep.add(item.clone()); // Save item for respawn
                 iterator.remove(); // Prevent dropping
             }
@@ -51,6 +61,11 @@ public class Soulbound implements Listener {
         }
     }
 
+  /**
+   * Restores saved bag items after player respawn.
+   *
+   * @param event player respawn event
+   */
     @EventHandler
     public void onPlayerRespawn(PlayerRespawnEvent event) {
     	if(!Main.config.getBool("soulbound")) return;

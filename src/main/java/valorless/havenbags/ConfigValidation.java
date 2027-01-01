@@ -2,9 +2,12 @@ package valorless.havenbags;
 
 import java.util.List;
 
-import valorless.havenbags.features.AutoPickup;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.features.bag.AutoPickup;
+import valorless.havenbags.logging.Log;
 
+/**
+ * Validates and initializes configuration sections used by feature modules.
+ */
 public class ConfigValidation {
 
 	/**
@@ -34,7 +37,7 @@ public class ConfigValidation {
 			));
 		}
 
-		Log.debug(Main.plugin, "[DI-6] Validating filters.yml");
+		Log.debug("Validating filtering.yml...");
 		AutoPickup.filter.validate();
 	}
 	

@@ -63,7 +63,7 @@ public class BagCloseEvent extends Event {
      * @param player The player who closed the bag
      * @param bagItem The ItemStack representing the bag
      * @param bagData The bag's associated {@link Bag}
-     * @param forced 
+     * @param forced whether the close was forced by plugin logic instead of normal user close
      */
     public BagCloseEvent(Inventory inventory, Player player, ItemStack bagItem, Bag bagData, boolean forced) {
         this.inv = inventory;
@@ -109,6 +109,11 @@ public class BagCloseEvent extends Event {
         return bagData;
     }
 
+  /**
+   * Indicates whether this close was forced by plugin logic.
+   *
+   * @return {@code true} when the bag close was forced
+   */
 	public boolean isForceClosed() {
 		return forced;
 	}

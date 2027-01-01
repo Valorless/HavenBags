@@ -1,11 +1,10 @@
 package valorless.havenbags.prevention;
 
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.database.BagCache.Observer;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.items.ItemFactory;
+import valorless.havenbags.logging.Log;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
@@ -14,41 +13,50 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+/**
+ * Blocks placement of bag and related protected items.
+ */
 public class PlacementBlocker implements Listener {
 	
+	/**
+	 * Registers this listener.
+	 */
 	public static void init() {
-    	Log.debug(Main.plugin, "[DI-7] Registering PlacementBlocker");
-		Bukkit.getServer().getPluginManager().registerEvents(new PlacementBlocker(), Main.plugin);
+    	Log.debug("Registering PlacementBlocker");
+		Main.registerListener(new PlacementBlocker());
 	}
 	
+	/**
+	 * Cancels block placement when the placed item is a bag or protected token.
+	 *
+	 * @param event block placement event
+	 */
 	@EventHandler
 	public void onBlockPlace(BlockPlaceEvent event) {
 		Block block = event.getBlockPlaced();
 		ItemStack item = event.getItemInHand();
 		ItemMeta nbt = item.getItemMeta();
-		//ItemStack offItem = event.getPlayer().getInventory().getItemInOffHand();
-		//ItemMeta offMeta = offItem.getItemMeta();
-		Log.debug(Main.plugin, "[PlacementBlocker][DI-201] " + "Block Placed: " + block.getType().toString());
-		Log.debug(Main.plugin, "[PlacementBlocker][DI-202] " + "Player Holding: " + item.getType().toString());
+		Log.debug("[PlacementBlocker] " + "Block Placed: " + block.getType());
+		Log.debug("[PlacementBlocker] " + "Player Holding: " + item.getType());
 		
 		if(nbt != null) {
 			Observer.checkItem(event.getItemInHand());
 		}
 		
-		if(HavenBags.isBag(event.getItemInHand())) {
+		if(ItemFactory.isBag(event.getItemInHand())) {
 			event.setCancelled(true); 
 			return;
 		}
 		
 		if(nbt != null) {
-			Log.debug(Main.plugin, "[PlacementBlocker][DI-203] " + "Block has ItemMeta.");
-			if(HavenBags.isBag(item)) {
-				Log.debug(Main.plugin, "[PlacementBlocker][DI-204] " + "Block was bag!");
+			Log.debug("[PlacementBlocker] " + "Block has ItemMeta.");
+			if(ItemFactory.isBag(item)) {
+				Log.debug("[PlacementBlocker] " + "Block was bag!");
 				block.setType(Material.AIR);
 				event.setCancelled(true);
 			}
-			if(HavenBags.isSkinToken(item)) {
-				Log.debug(Main.plugin, "[PlacementBlocker][DI-205] " + "Block was skin token!");
+			if(ItemFactory.isSkinToken(item)) {
+				Log.debug("[PlacementBlocker] " + "Block was skin token!");
 				block.setType(Material.AIR);
 				event.setCancelled(true);
 			}
@@ -58,15 +66,15 @@ public class PlacementBlocker implements Listener {
 			if(block.getType() == Main.config.getMaterial("bag.material")) {
 				block.setType(Material.AIR);
 				event.setCancelled(true);
-				Log.debug(Main.plugin, "[PlacementBlocker][DI-206] " + "Player was caught holding AIR, usually triggered by BagListener removing the item from the player when it's a bag.");
-				Log.debug(Main.plugin, "[PlacementBlocker][DI-207] " + "Block was likely bag, removing.");
+				Log.debug("[PlacementBlocker] " + "Player was caught holding AIR, usually triggered by BagListener removing the item from the player when it's a bag.");
+				Log.debug("[PlacementBlocker] " + "Block was likely bag, removing.");
 			}
 			}else if(Main.config.getString("bag.type").equalsIgnoreCase("HEAD")) {
 				if(block.getType() == Material.PLAYER_HEAD || block.getType() == Material.PLAYER_WALL_HEAD) {
 					block.setType(Material.AIR);
 					event.setCancelled(true);
-					Log.debug(Main.plugin, "[PlacementBlocker][DI-206] " + "Player was caught holding AIR, usually triggered by BagListener removing the item from the player when it's a bag.");
-					Log.debug(Main.plugin, "[PlacementBlocker][DI-207] " + "Block was likely bag, removing.");
+					Log.debug("[PlacementBlocker] " + "Player was caught holding AIR, usually triggered by BagListener removing the item from the player when it's a bag.");
+					Log.debug("[PlacementBlocker] " + "Block was likely bag, removing.");
 				}
 			} 
 		}

@@ -1,0 +1,78 @@
+footer .legal-copy {
+    font-family: 'Roboto';
+    font-size: 20px;
+    text-align: center;
+    color: #fff;
+    text-color: #fff;
+}
+
+footer .legal-copy a.repo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+}
+
+footer .legal-copy a.repo-link svg {
+    fill: currentColor;   /* follows the link color, light or dark */
+}
+
+footer .legal-copy,
+footer .legal-copy a,
+footer .legal-copy a:visited,
+footer .legal-copy a:hover,
+footer .legal-copy a:focus {
+    color: #fff;
+}
+
+/* custom.css: starter theme for Javadoc (JDK 20+ variable-based stylesheet) */
+
+/* ---------- Fonts (optional) ---------- */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&display=swap');
+
+:root {
+    --body-font-family: 'Roboto', 'DejaVu Sans', Arial, Helvetica, sans-serif;
+    --block-font-family: 'Roboto', 'DejaVu Sans', Arial, Helvetica, sans-serif;
+    /* code font left at the default monospace */
+
+    /* ---------- Light palette ---------- */
+    --body-background-color: #ffffff;
+    --section-background-color: #f8f9fa;
+    --detail-background-color: #ffffff;
+    --navbar-background-color: #1f2a44;
+    --subnav-background-color: #e9edf3;
+    --selected-background-color: #4186f5;
+    --even-row-color: #ffffff;
+    --odd-row-color: #f1f4f8;
+
+    --body-text-color: #212529;
+    --block-text-color: #212529;
+    --title-color: #1f2a44;
+    --link-color: #1a5fd0;
+    --link-color-active: #e8590c;
+
+    --code-background-color: #eef1f5;
+    --code-text-color: #212529;
+}
+
+/* ---------- Dark palette ---------- */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --body-background-color: #171717;
+        --section-background-color: #121212;
+        --detail-background-color: #1c1c1c;
+        --navbar-background-color: #0e0e0e;
+        --subnav-background-color: #212121;
+        --selected-background-color: #4186f5;
+        --even-row-color: #1c1c1c;
+        --odd-row-color: #212121;
+
+        --body-text-color: #e0e0e3;
+        --block-text-color: #d6d6da;
+        --title-color: #ffffff;
+        --link-color: #76a6f4;
+        --link-color-active: #ffb86b;
+
+        --code-background-color: #262626;
+        --code-text-color: #f2f2f2;
+    }
+}

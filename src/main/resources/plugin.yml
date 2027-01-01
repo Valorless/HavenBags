@@ -1,8 +1,9 @@
 name: HavenBags
 main: valorless.havenbags.Main
 version: version-number
+standalone: false
 author: Valorless
-api-version: 1.17 # 1.20 kept not being accepted, so 1.17 it is!
+api-version: 1.21.4
 website: https://www.spigotmc.org/resources/110420/
 description: Create shulker-like bags of varying sizes bound to a player, or accessible by anyone.
 depend: [ValorlessUtils]
@@ -58,6 +59,8 @@ permissions:
       havenbags.magnet: true
       havenbags.refill: true
       havenbags.ethereal: true
+      havenbags.autovoid: true
+      havenbags.autoeat: true
   havenbags.admin:
     description: Gives access to all admin commands.
     children:
@@ -76,6 +79,8 @@ permissions:
       havenbags.token: true
       havenbags.effects: true
       havenbags.ethereal.admin: true
+      havenbags.size: true
+      havenbags.upgradegui: true
   havenbags.reload:
     description: Allows you to reload the configuration.
     default: op
@@ -207,4 +212,15 @@ permissions:
     default: op
     children:
       havenbags.ethereal: true
-  
+  havenbags.size:
+    description: Allows you to set the size of bags.
+    default: op
+  havenbags.upgradegui:
+    description: Allows you to open the Upgrade GUI for a specific player.
+    default: op
+  havenbags.autovoid:
+    description: Allows you to use the auto-void feature.
+    default: op
+  havenbags.autoeat:
+    description: Allows you to use the auto-eat feature.
+    default: op

@@ -8,7 +8,9 @@ import org.bukkit.util.Consumer;
 
 import valorless.havenbags.Main;
 
-
+/**
+ * Helper utilities for composing asynchronous and synchronous Bukkit tasks.
+ */
 public class TaskUtils {
 
 	/**
@@ -19,9 +21,9 @@ public class TaskUtils {
 	 * @param <T>           The type of result being passed
 	 */
 	public static <T> BukkitTask runAsyncThenSync(Supplier<T> asyncSupplier, Consumer<T> syncConsumer) {
-		return Bukkit.getScheduler().runTaskAsynchronously(Main.plugin, () -> {
+		return Main.runAsyncTask(() -> {
 			T result = asyncSupplier.get();
-			Bukkit.getScheduler().runTask(Main.plugin, () -> syncConsumer.accept(result));
+			Main.runTask(() -> syncConsumer.accept(result));
 		});
 	}
 }

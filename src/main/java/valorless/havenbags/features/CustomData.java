@@ -13,8 +13,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import valorless.havenbags.Main;
 import valorless.havenbags.persistentdatacontainer.PDC;
-import valorless.valorlessutils.logging.Log;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.logging.Log;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.nbt.NBT;
 
 /**
@@ -160,17 +160,17 @@ public class CustomData {
 	 * </pre>
 	 */
 	public static void init() {
-		Log.debug(Main.plugin, "Initializing custom data models from config...");
+		Log.debug("[CustomData] Initializing custom data models from config...");
 		Config config = Main.config;
 		if(Main.config.getFile().getSection("custom-data") == null) {
 			// No custom data configured.
-			Log.debug(Main.plugin, "No custom data configured, skipping initialization.");
+			Log.debug("[CustomData] No custom data configured, skipping initialization.");
 			return;
 		}
 		enabled = Main.config.getBool("custom-data.enabled");
 		if(!enabled) {
 			// Custom data explicitly disabled.
-			Log.debug(Main.plugin, "Custom data explicitly disabled in config, skipping initialization.");
+			Log.debug("[CustomData] Custom data explicitly disabled in config, skipping initialization.");
 			return;
 		}
 		for (String slot : config.getFile().getSection("custom-data").getKeys(false)) {
@@ -178,9 +178,9 @@ public class CustomData {
 				// Skip the "enabled" key if present, it's not a bag size.
 				continue;
 			}
-			Log.debug(Main.plugin, "Loading custom data models for bag size: " + slot);
+			Log.debug("[CustomData] Loading custom data models for bag size: " + slot);
 			for (String key : config.getFile().getSection("custom-data." + slot).getKeys(false)) {
-				Log.debug(Main.plugin, "Loading custom data model: " + key);
+				Log.debug("[CustomData] Loading custom data model: " + key);
 				DataModel dataModel = new DataModel(Integer.parseInt(slot));
 				String path = String.format("custom-data.%s.%s", slot, key);
 				dataModel.pluginName = config.getString(path + ".plugin");
@@ -220,7 +220,7 @@ public class CustomData {
 					}
 				}
 				dataModels.add(dataModel);
-				Log.debug(Main.plugin, "Loaded custom data model: " + dataModel);
+				Log.debug("[CustomData] Loaded custom data model: " + dataModel);
 			}
 		}
 	}

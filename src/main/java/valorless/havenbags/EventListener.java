@@ -20,35 +20,53 @@ import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.enums.BagState;
 import valorless.havenbags.gui.FeaturesGUI;
 import valorless.havenbags.gui.UpgradeGUI;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.utils.NoteBlockUtils;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
+/**
+ * Handles general player and interaction events used by HavenBags.
+ */
 public class EventListener implements Listener {
 
+	/** The block type that opens the upgrade GUI when right-clicked. */
 	public static Material upgradeBlock = Material.FLETCHING_TABLE; // The block that opens the upgrade GUI
 
+	/**
+	 * Registers this listener and loads the configured upgrade GUI block.
+	 */
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-266] Registering EventListener");
-		Bukkit.getServer().getPluginManager().registerEvents(new EventListener(), Main.plugin);
+		Log.debug("Registering EventListener");
+		Main.registerListener(new EventListener());
 
 		try {
 			upgradeBlock = Main.config.getMaterial("upgrade-gui.block");
 		} catch (Exception e) {
-			Log.error(Main.plugin, "[DI-286] Failed to get upgrade block from config, using default: " + upgradeBlock);
+			Log.error("[EventListener] Failed to get upgrade block from config, using default: " + upgradeBlock);
 		}
 	}
 
+	/**
+	 * Refreshes bag lore for joining players that carry used bags.
+	 *
+	 * @param event player join event
+	 */
 	//@EventHandler Unused, but kept for future reference
 	public void onPlayerJoin(PlayerJoinEvent event) {
 		Player player = event.getPlayer();
 		if(HavenBags.inventoryContainsBag(player)) {
 			for(Database.BagSimple bag : HavenBags.getBagsDataInInventory(player)) {
-				HavenBags.updateBagLore(bag.item, player);
+				ItemFactory.updateBagLore(bag.item, player);
 			}
 		}
 
 	}
 
+	/**
+	 * Opens the upgrade GUI when the configured upgrade block is right-clicked.
+	 *
+	 * @param event player interact event
+	 */
 	@EventHandler
 	public void onUpgradeGUI(PlayerInteractEvent event) {
 		if(!Main.config.getBool("upgrade-gui.enabled")) return;
@@ -61,7 +79,7 @@ public class EventListener implements Listener {
 				if(block.getType() == upgradeBlock) {
 					if(upgradeBlock == Material.NOTE_BLOCK) {
 						if(block.getBlockData() instanceof NoteBlock nb) {
-							if(NoteBlockUtils.compateNoteBlock(nb,
+							if(NoteBlockUtils.compareNoteBlock(nb,
 									Main.config.getString("upgrade-gui.noteblock.instrument"),
 									Main.config.getInt("upgrade-gui.noteblock.note"))) {
 								// If the block is a Note Block with the correct instrument and note, open the upgrade GUI
@@ -76,7 +94,6 @@ public class EventListener implements Listener {
 				}
 			}
 		}
-
 	}
 
 	/**
@@ -95,7 +112,7 @@ public class EventListener implements Listener {
 		if(event.getClick() == reqClick) {
 			Player player = (Player) event.getWhoClicked();
 			ItemStack clickedItem = event.getCurrentItem();
-			if (HavenBags.isBag(clickedItem) && BagState.getState(clickedItem) == BagState.USED) {
+			if (ItemFactory.isBag(clickedItem) && BagState.getState(clickedItem) == BagState.USED) {
 				event.setCancelled(true);
 				if(!player.hasPermission("havenbags.use")) {
 					player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("bag-cannot-use"), null));
@@ -106,9 +123,9 @@ public class EventListener implements Listener {
 					FeaturesGUI.OpenGUIs.get(player).close();
 					player.closeInventory();
 					Bukkit.getScheduler().runTaskLater(Main.plugin, () -> {
-						Bag data = HavenBagsAPI.getBag(HavenBags.getBagUUID(clickedItem));
+						Bag data = HavenBagsAPI.getBag(ItemFactory.getBagUUID(clickedItem));
 
-						if(!HavenBags.isOwner(clickedItem, player) && !data.isPlayerTrusted(player.getName())) {
+						if(!ItemFactory.isOwner(clickedItem, player) && !data.isPlayerTrusted(player.getName())) {
 							player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("bag-cannot-use"), player));
 							return;
 						}
@@ -118,9 +135,9 @@ public class EventListener implements Listener {
 					return;
 				}
 
-				Bag data = HavenBagsAPI.getBag(HavenBags.getBagUUID(clickedItem));
+				Bag data = HavenBagsAPI.getBag(ItemFactory.getBagUUID(clickedItem));
 
-				if(!HavenBags.isOwner(clickedItem, player) && !data.isPlayerTrusted(player.getName())) {
+				if(!ItemFactory.isOwner(clickedItem, player) && !data.isPlayerTrusted(player.getName())) {
 					player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("bag-cannot-use"), player));
 					return;
 				}

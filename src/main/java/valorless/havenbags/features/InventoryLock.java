@@ -1,6 +1,5 @@
 package valorless.havenbags.features;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -11,28 +10,39 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.enums.BagState;
 import valorless.havenbags.gui.UpgradeGUI;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
+/**
+ * Prevents moving or dropping bag items according to inventory lock rules.
+ */
 public class InventoryLock implements Listener {
 
+	/**
+	 * Registers this listener.
+	 */
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-248] Registering InventoryLock");
-		Bukkit.getServer().getPluginManager().registerEvents(new InventoryLock(), Main.plugin);
+		Log.debug("Registering InventoryLock");
+		Main.registerListener(new InventoryLock());
 	}
 	
+	/**
+	 * Handles hopper-style item movement and blocks configured bag states.
+	 *
+	 * @param e inventory move event
+	 */
 	@EventHandler
 	public void onInventoryMoveItem(InventoryMoveItemEvent e) {
 		//Log.Error(Main.plugin, e.getEventName());
 		if(!Main.config.getBool("inventory-lock.enabled")) return;
 		try {
-			Player player = (Player) e.getSource().getViewers().get(0);
+			Player player = (Player) e.getSource().getViewers().getFirst();
 			ItemStack item = e.getItem();
-			if(HavenBags.isBag(item) && e.getSource() == player.getInventory()) {
+			if(ItemFactory.isBag(item) && e.getSource() == player.getInventory()) {
 				if(Main.config.getBool("inventory-lock.unbound") && BagState.getState(item) == BagState.NEW &&
 						PDC.getBoolean(item, "binding") == true) {
 					if(PDC.getString(item, "owner").equalsIgnoreCase("null")) {
@@ -68,22 +78,27 @@ public class InventoryLock implements Listener {
 		
 	}
 
+	/**
+	 * Handles inventory clicks and blocks configured bag transfers.
+	 *
+	 * @param e inventory click event
+	 */
 	@EventHandler
-	public void onInventoryClick(InventoryClickEvent e) { 
+	public void onInventoryClick(InventoryClickEvent e) {
 		//Log.Error(Main.plugin, e.getEventName());
 		if(!Main.config.getBool("inventory-lock.enabled")) return;
-		Log.debug(Main.plugin, "[DI-290] " + "[InventoryLock] Inventory Click");
+		Log.debug("[InventoryLock] Inventory Click");
 		
 		Inventory inv = e.getInventory();
 		
 		// Check if the inventory is the upgrade gui.
 		UpgradeGUI upgrade = UpgradeGUI.OpenGUIs.get((Player) e.getWhoClicked());
-		if(upgrade != null && upgrade.GetIn() == inv) return;
+		if(upgrade != null && upgrade.GetInv() == inv) return;
 		
 		ItemStack clickedItem = e.getCurrentItem();
 		ItemStack cursorItem = e.getCursor();
-		boolean holdingBag = HavenBags.isBag(cursorItem);
-    	boolean clickedBag = HavenBags.isBag(clickedItem);
+		boolean holdingBag = ItemFactory.isBag(cursorItem);
+    	boolean clickedBag = ItemFactory.isBag(clickedItem);
     	
     	if(inv.getType() == InventoryType.ANVIL) return; //Ignore anvils, they can be used for skins and upgrades.
     	
@@ -151,12 +166,17 @@ public class InventoryLock implements Listener {
         }
 	}
 	
+	/**
+	 * Handles dropped items and blocks configured bag drop cases.
+	 *
+	 * @param e player drop event
+	 */
 	@EventHandler
 	public void onPlayerDropItem(PlayerDropItemEvent e) {
 		//Log.Error(Main.plugin, e.getEventName());
 		if(!Main.config.getBool("inventory-lock.enabled")) return;
 		ItemStack item = e.getItemDrop().getItemStack();
-		if(HavenBags.isBag(item)) {
+		if(ItemFactory.isBag(item)) {
 			if(Main.config.getBool("inventory-lock.unbound") && BagState.getState(item) == BagState.NEW &&
 					PDC.getBoolean(item, "binding") == true) {
 				if(PDC.getString(item, "owner").equalsIgnoreCase("null")) {

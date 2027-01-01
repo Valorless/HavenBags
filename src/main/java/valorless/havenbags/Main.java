@@ -1,33 +1,19 @@
 package valorless.havenbags;
 
-import valorless.havenbags.configconversion.CV2_BagConversion;
-import valorless.havenbags.configconversion.CV6_ConfigRestructure;
-import valorless.havenbags.configconversion.CV7_ConfigRestructure;
-import valorless.havenbags.configconversion.CV4_DataConversion;
-import valorless.havenbags.configconversion.CV5_TokenConfigConversion;
-import valorless.havenbags.database.BagCache;
-import valorless.havenbags.database.EtherealBags;
-import valorless.havenbags.database.SkinCache;
-import valorless.havenbags.datamodels.Bag;
-import valorless.havenbags.features.AutoPickup;
-import valorless.havenbags.features.BagCarryLimit;
-import valorless.havenbags.features.BagEffects;
-import valorless.havenbags.features.BagHealth;
-import valorless.havenbags.features.BagSkin;
-import valorless.havenbags.features.BagUpgrade;
-import valorless.havenbags.features.Crafting;
-import valorless.havenbags.features.CustomBags;
-import valorless.havenbags.features.CustomData;
-import valorless.havenbags.features.Encumbering;
-import valorless.havenbags.features.Insurance;
-import valorless.havenbags.features.InventoryLock;
-import valorless.havenbags.features.Magnet;
-import valorless.havenbags.features.Quiver;
-import valorless.havenbags.features.Refill;
-import valorless.havenbags.features.Soulbound;
-import valorless.havenbags.features.BackBag;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.TabCompleter;
+import org.bukkit.event.HandlerList;
+import org.bukkit.scheduler.BukkitTask;
+import valorless.havenbags.annotations.DoNotCall;
+import valorless.havenbags.commands.CommandListener;
+import valorless.havenbags.configconversion.*;
+import valorless.havenbags.database.*;
+import valorless.havenbags.features.*;
+import valorless.havenbags.features.bag.*;
 import valorless.havenbags.gui.FeaturesGUI;
+import valorless.havenbags.gui.FoodGUI;
 import valorless.havenbags.gui.UpgradeGUI;
+import valorless.havenbags.gui.VoidGUI;
 import valorless.havenbags.hooks.*;
 import valorless.havenbags.prevention.*;
 import valorless.havenbags.utils.NoteBlockUtils;
@@ -35,110 +21,109 @@ import valorless.havenbags.utils.UpdateChecker;
 import valorless.valorlessutils.Metrics;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Standalone;
-import valorless.valorlessutils.logging.Log;
-import valorless.valorlessutils.config.Config;
-import valorless.valorlessutils.translate.Translator;
+import valorless.havenbags.logging.Log;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.utils.Utils;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.List;
+import javax.annotation.Nullable;
+import java.util.*;
 
-@SuppressWarnings({"deprecated", "unused"})
+/**
+ * Main plugin bootstrap and runtime utility entry point for HavenBags.
+ */
 public final class Main extends JavaPlugin implements Listener {
+	private static boolean shutdown = false;
+	private static Boolean standalone = false;
+
+	/** Active plugin instance. */
 	public static JavaPlugin plugin;
+	/** Primary plugin configuration. */
 	public static Config config;
 	//public static Config timeTable;
+	/** Weight configuration map. */
 	public static Config weight;
+	/** Item blacklist configuration. */
 	public static Config blacklist;
+	/** Integration/plugin feature configuration. */
 	public static Config plugins;
+	/** Texture/material preset configuration. */
 	public static Config textures;
+	/** Bag effects configuration. */
 	public static Config effects;
+	/** Insurance feature configuration. */
 	public static Config insurance;
+	public static Config eventCommands;
 	static PlaceholderAPI papi;
-	//public static List<ActiveBag> activeBags = new ArrayList<ActiveBag>();
 	Boolean uptodate = true;
 	int newupdate = 9999999;
 	String newVersion = null;
+	/** Shared translator used for plugin text localization. */
 	public static Translator translator;
 	
-	public String[] commands = {
-    		"havenbags", "bags", "bag",
-    };
+	/** Root command aliases handled by the plugin. */
+	public String[] commands = { "havenbags", "bags", "bag" };
 	
+	/**
+	 * Performs early plugin initialization before enable.
+	 */
 	public void onLoad() {
 		plugin = this;
+		standalone = PluginConfig.isStandalone();
 
-		if(!getDescription().getVersion().contains("-standalone")) {
+		if(standalone){
+			standalone = true;
+			Standalone.onLoad(this);
+			Log.info("Detected server version: " + Server.resolveVersion());
+		}else {
 			// Check if a correct version of ValorlessUtils is in use, otherwise don't run the rest of the code.
 			if (!valorlessUtils()) return;
-		}else{
-			Standalone.onLoad(this);
-			//ValorlessUtils.plugin = this;
-			//Field vLang = ReflectUtils.getField(ValorlessUtils.class, "lang");
-			//vLang.setAccessible(true);
-            //try {
-            //    vLang.set(null, new valorless.valorlessutils.color.Lang(this));
-            //} catch (IllegalAccessException e) {
-            //    throw new RuntimeException(e);
-            //}
-			//Field version = ReflectUtils.getField(ValorlessUtils.class, "version");
-			//version.setAccessible(true);
-			//try {
-			//	version.set(null, Server.resolveVersion());
-			//} catch (IllegalAccessException e) {
-			//	throw new RuntimeException(e);
-			//}
 		}
 
-		Log.debug(plugin, Bukkit.getVersion());
-		Log.debug(plugin, Bukkit.getBukkitVersion());
-		Server.resolveVersion();
 
 		validateConfigs();
-
 	}
 
 	private void validateConfigs() {
-		//config = new Config(this, "config.yml");
-		config = ConfigValidation2.validateAndGetConfig("config.yml", List.of(
+		config = new Config("config.yml").checkValidity(List.of(
 				"custom-data.9.example",
 				"custom-data.9.example2",
 				"custom-data.18.example"
 		));
-		//Lang.lang = new Config(this, "lang.yml");
-		Lang.lang = ConfigValidation2.validateAndGetConfig("lang.yml");
-		//timeTable = new Config(this, "timetable.yml");
-		AutoPickup.filter = new Config(this, "filtering.yml"); // no validation
-		//weight = new Config(this, "weight.yml");
-		weight = ConfigValidation2.validateAndGetConfig("weight.yml", List.of(""));
-		//blacklist = new Config(this, "blacklist.yml");;
-		blacklist = ConfigValidation2.validateAndGetConfig("blacklist.yml", List.of(""));
-		//plugins = new Config(this, "plugins.yml");
-		plugins = ConfigValidation2.validateAndGetConfig("plugins.yml", List.of(""));
-		textures = new Config(this, "textures.yml"); // no validation
-		effects = new Config(this, "effects.yml"); // no validation
-		//insurance = new Config(this, "insurance.yml");
-		insurance = ConfigValidation2.validateAndGetConfig("insurance.yml", List.of(""));
+		Lang.lang = new Config("lang.yml").checkValidity();
+		AutoPickup.filter = new Config("filtering.yml"); // no validation
+		Crafting.config = new Config("recipes.yml"); // no validation
+		weight = new Config("weight.yml").checkValidity();
+		blacklist = new Config("blacklist.yml").checkValidity();
+		plugins = new Config("plugins.yml").checkValidity();
+		textures = new Config("textures.yml"); // no validation
+		effects = new Config("effects.yml"); // no validation
+		insurance = new Config("insurance.yml").checkValidity();
+		eventCommands = new Config("event-commands.yml");
 
 		//old validation
 		ConfigValidation.validate();
 	}
 	
-	@SuppressWarnings("unused")
 	boolean valorlessUtils() {
-		Log.debug(plugin, "[DI-0] Checking ValorlessUtils");
-		
-		int requiresBuild = 374; // The build number of ValorlessUtils that is required for HavenBags to run.
+		Log.debug("Checking ValorlessUtils");
+		int requiresBuild = 393; // The build number of ValorlessUtils that is required for HavenBags to run.
+		if(Bukkit.getPluginManager().getPlugin("ValorlessUtils") == null){
+			scheduleSyncDelayedTask(() -> {
+				Log.error("HavenBags requires ValorlessUtils but couldnt find it.");
+				Log.error("https://www.spigotmc.org/resources/valorlessutils.109586/");
+				Bukkit.getPluginManager().disablePlugin(plugin);
+			}, 10);
+			return false;
+
+		}
 		
 		String ver = Bukkit.getPluginManager().getPlugin("ValorlessUtils").getDescription().getVersion();
-		//Log.Debug(plugin, ver);
 		String[] split = ver.split("[.]");
 		int major = Integer.parseInt(split[0]);
 		int minor = Integer.parseInt(split[1]);
@@ -146,30 +131,30 @@ public final class Main extends JavaPlugin implements Listener {
 		int build = Integer.parseInt(split[3]);
 		
 		if(build < requiresBuild) {
-			Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, new Runnable() {
-        		public void run() {
-        			Log.error(plugin, String.format("HavenBags requires ValorlessUtils build %s or newer, found %s. (%s)", requiresBuild, build, ver));
-        			Log.error(plugin, "https://www.spigotmc.org/resources/valorlessutils.109586/");
-        			Bukkit.getPluginManager().disablePlugin(plugin);
-        		}
+			scheduleSyncDelayedTask(() -> {
+				Log.error(String.format("HavenBags requires ValorlessUtils build %s or newer, found %s. (%s)", requiresBuild, build, ver));
+				Log.error("https://www.spigotmc.org/resources/valorlessutils.109586/");
+				Bukkit.getPluginManager().disablePlugin(plugin);
     		}, 10);
 			return false;
 		}
 		else return true;
 	}
 	
-	@SuppressWarnings("removal")
+	/**
+	 * Enables the plugin and initializes integrations, systems, and listeners.
+	 */
 	@Override
     public void onEnable() {
-		if(getDescription().getVersion().contains("-standalone")) {
+		if(standalone) {
 			Standalone.onEnable(this);
 		}
 
-		Log.debug(plugin, "HavenBags Debugging Enabled!");
+		Log.debug("HavenBags Debugging Enabled!");
+		Log.debug(Bukkit.getVersion());
+		Log.debug(Bukkit.getBukkitVersion());
 		
 		registerSoftCrash();
-		
-		//ConfigValidation.Validate();
 
 		VaultHook.hook();
 		if(PlaceholderAPIHook.hook()) {
@@ -178,24 +163,25 @@ public final class Main extends JavaPlugin implements Listener {
 		}
 		new NexoHook();
 		new OraxenHook();
-		ChestSortHook.hook();
+		CraftEngineHook.Hook();
+		ItemsAdderHook.Hook();
 		PvPManagerHook.hook();
-		if(ProtocolLibHook.hook()) {
-			//WeightTooltipProtocollib.registerTooltipListener(this);
-		}
+		//if(ProtocolLibHook.hook()) {
+		//	WeightTooltipProtocollib.registerTooltipListener(this);
+		//}
 
 		EssentialsHook.hook();
 		try {
-			new Insurance(); // Initialize insurance system if enabled in config. Requires Essentials to be hooked.
+			new Insurance(); // Initialize insurance system if enabled in config. Requires Vault to be hooked.
 		} catch (Exception e) {
-			Log.error(plugin, "Failed to initialize insurance system: " + e.getMessage());
+			Log.error("Failed to initialize insurance system: " + e.getMessage());
 		}
 		
 		//OraxenHook.Hook();
 		
-		Log.debug(plugin, "[DI-1] " + System.currentTimeMillis() / 1000L);
+		Log.debug("[Main] " + System.currentTimeMillis() / 1000L);
 		
-		translator = new Translator(config.getString("language"));
+		translator = new Translator();
 		
 		validateSizeTextures();
 		
@@ -208,46 +194,20 @@ public final class Main extends JavaPlugin implements Listener {
 		CV5_TokenConfigConversion.check(config); // Config 4 -> 5
 		CV6_ConfigRestructure.check(config); // Config 5 -> 6
 		CV7_ConfigRestructure.check(config); // Config 6 -> 7
-        
+		CV8_ConfigRestructure.check(config); // Config 7 -> 8
+
 		CustomData.init();
-		
 		BagHealth.init();
-		
 		Database.init();
-		
 		AutoPickup.initiate();
-		
 		CustomBags.init();
-		
 		EtherealBags.init();
+		BagWeight.init();
 
 		registerListeners();
-				
-		registerCommands();
+		registerCommands(commands, new CommandListener(), new TabCompletion());
 
-		if(config.getBool("check-updates") == true) {
-			Log.info(plugin, "Checking for updates..");
-			new UpdateChecker(this, 110420).getVersion(version -> {
-
-				newVersion = version;
-				String update = version.replace(".", "");
-				newupdate = Integer.parseInt(update);
-				String current = getDescription().getVersion().replace(".", "").replace("-standalone", "");
-				int v = Integer.parseInt(current);
-				
-
-				//if (!getDescription().getVersion().equals(version)) {
-				if (v < newupdate) {
-						Log.warning(plugin, String.format("An update has been found! (v%s, you are on v%s) \n", version, getDescription().getVersion()) +
-							"This could be bug fixes or additional features.\n" + 
-							"Please update HavenBags at https://www.spigotmc.org/resources/110420/");
-					
-					uptodate = false;
-				}else {
-					Log.info(plugin, "Up to date.");
-				}
-			});
-		}
+		checkUpdates();
 		
 		// All you have to do is adding the following two lines in your onEnable method.
         // You can find the plugin ids of your plugins on the page https://bstats.org/what-is-my-plugin-id
@@ -257,25 +217,22 @@ public final class Main extends JavaPlugin implements Listener {
         // Optional: Add custom charts
         metrics.addCustomChart(new Metrics.SimplePie("language", () -> config.getString("language")));
 
-		Bukkit.getScheduler().runTaskLater(this, new Runnable() {
-			@Override
-			public void run() {
-				Eco.init();
-			}
-		}, 20L);
-        
-    	//activeBags.clear();
-    }
+		runTaskLater(Eco::init, 20L);
+	}
 
+	/**
+	 * Performs orderly shutdown and persistence of runtime data.
+	 */
 	@Override
     public void onDisable() {
+    	shutdown = true;
     	closeBags(); // Close all open bags to prevent duping and other issues.
-    	if(!BackBag.tracking.isEmpty()) {
-    		for(Player player : BackBag.tracking.keySet()) {
-    			BackBag.tracking.get(player).despawn();
-    		}
-    	}
-    	if(BackBag.cleantask != null) BackBag.cleantask.cancel();
+
+		//Unused but kept for the future.
+		BackBag.tracking.forEach((player, backBag) -> backBag.despawn());
+		cancelTask(BackBag.cleantask);
+		//
+
     	Database.saveData(true); // Save all bag data on shutdown. The "true" parameter marks this as a shutdown save.
     	Database.shutdown(); // Close all database connections.
     	Crafting.removeRecipes();
@@ -285,47 +242,99 @@ public final class Main extends JavaPlugin implements Listener {
     	EtherealBags.shutdown(); // Close and save ethereal bags.
     	Insurance.shutdown(); // Save insurance data.
 		FeaturesGUI.OpenGUIs.closeAll(); // Close all open features GUIs.
+		VoidGUI.OpenGUIs.closeAll(); // Close all open void GUIs.
+		FoodGUI.OpenGUIs.closeAll(); // Close all open food GUIs.
+
+		listeners.forEach(HandlerList::unregisterAll);
+		HandlerList.unregisterAll(plugin);
     }
+
+	/**
+	 * Reloads the plugin configuration and runtime data.
+	 *
+	 * @param forced if true, forces a full database reload; otherwise, performs a standard reload
+	 */
+	@DoNotCall("Meant to be called by HavenBags itself. IF you must run it, never use forced; always false.")
+	public static void onReload(boolean forced) {
+		Main.closeBags();
+		Main.config.reload();
+		Lang.lang.reload();
+		Main.blacklist.reload();
+		Main.plugins.reload();
+
+		if(forced) Database.forceReload();
+		else Database.reload();
+
+		Crafting.config.reload();
+		Crafting.removeRecipes();
+		Crafting.PrepareRecipes();
+		AutoPickup.filter.reload();
+		AutoPickup.initiate();
+		Main.weight.reload();
+		BagWeight.reload();
+		Encumbering.reload();
+		CustomBags.file.reload();
+		CustomBags.init();
+		Main.textures.reload();
+		CustomData.reload();
+		BagHealth.reload();
+		Quiver.reload();
+
+		Main.translator = new Translator();
+	}
 	
+	/**
+	 * Best-effort cleanup path used by crash shutdown hook.
+	 */
 	public void onCrashDisable() {
+    	shutdown = true;
     	closeBags();
-    	if(!BackBag.tracking.isEmpty()) {
-    		for(Player player : BackBag.tracking.keySet()) {
-    			BackBag.tracking.get(player).despawn();
-    		}
-    	}
-    	if(BackBag.cleantask != null) BackBag.cleantask.cancel();
+
+		//Unused but kept for the future.
+		BackBag.tracking.forEach((player, backBag) -> backBag.despawn());
+		cancelTask(BackBag.cleantask);
+		//
+
     	Database.saveData(true);
     	Crafting.removeRecipes();
     	BagEffects.shutdown();
     	UpgradeGUI.OpenGUIs.closeAll();
+		VoidGUI.OpenGUIs.closeAll();
+		FoodGUI.OpenGUIs.closeAll();
     	SkinCache.shutdown();
     	EtherealBags.shutdown();
     	Insurance.shutdown();
-		
 	}
     
+	/**
+	 * Closes every currently open bag GUI.
+	 */
     public static void closeBags() {
-    	if(!Database.getOpenBags().isEmpty()) {
-    		Log.info(plugin, "Closing all open bags.");
-    		try {
-    			for(Bag bag : Database.getOpenBags()) {
-    				bag.getGui().close(true);
-    			}
-    		} catch (Exception e) {
-    		
-    		}
-    	}
-    	//activeBags.clear();
+		Log.info("Closing all open bags.");
+		Database.getOpenBags().forEach(bag -> bag.getGui().close(true));
     }
-    
-    void registerCommands() {
-        for (String command : commands) {
-			Log.debug(plugin, "[DI-20] Registering Command: " + command);
-			getCommand(command).setExecutor(new CommandListener());
-			getCommand(command).setTabCompleter(new TabCompletion());
+
+	void checkUpdates(){
+		if(config.getBool("check-updates") == true) {
+			Log.info("Checking for updates..");
+			new UpdateChecker(this, 110420).getVersion(version -> {
+				newVersion = version;
+				String update = version.replace(".", "");
+				newupdate = Integer.parseInt(update);
+				String current = getDescription().getVersion().replace(".", "").replace("-depend", "");
+				int v = Integer.parseInt(current);
+
+				if (v < newupdate) {
+					Log.warning(String.format("An update has been found! (v%s, you are on v%s) \n", version, getDescription().getVersion()) +
+							"This could be bug fixes or additional features.\n" +
+							"Please update HavenBags at https://www.spigotmc.org/resources/110420/");
+
+					uptodate = false;
+				}
+				else Log.info("Up to date.");
+			});
 		}
-    }
+	}
     
 	void registerListeners() {
 		EventListener.init();
@@ -340,8 +349,8 @@ public final class Main extends JavaPlugin implements Listener {
 		Crafting.init();
 		AutoPickup.init();
 		Encumbering.init();
-		BagUpgrade.init();
-		BagSkin.init();
+		//BagUpgrade.init();
+		//BagSkin.init();
 		MinepacksBagRestore.init();
 		EpicBackpacksBagRestore.init();
 		Quiver.init();
@@ -355,24 +364,27 @@ public final class Main extends JavaPlugin implements Listener {
 		BagEffects.init();
 		BagCache.Observer.init();
 		SkinCache.init();
-		
-		Bukkit.getPluginManager().registerEvents(this, this);
-		
-		Bukkit.getPluginManager().registerEvents(new NoteBlockUtils(), this);
+		AutoEat.init();
+
+		registerListener(this);
+		registerListener(new NoteBlockUtils());
     }
 
-
+	/**
+	 * Notifies players with the appropriate permissions about available updates.
+	 *
+	 * @param e player join event
+	 */
 	@EventHandler
 	public void updateNotification(PlayerJoinEvent e) {
-		Bukkit.getScheduler().scheduleSyncDelayedTask(this, new Runnable() {
-		    public void run() {
-		    	if (config.getBool("check-updates") && e.getPlayer().isOp() && uptodate == false) {
-					e.getPlayer().sendMessage(ChatColor.translateAlternateColorCodes('&',
-						"&7[&aHaven&bBags&7] " + "&fAn update has been found.\nPlease download version&a " + newVersion
-						+ ", &fyou are on version&a " + getDescription().getVersion() + "!"
-						));
-				}
-		    }
+		scheduleSyncDelayedTask(() -> {
+			if (config.getBool("check-updates") && e.getPlayer().isOp() && !uptodate) {
+				e.getPlayer().sendMessage(Lang.parse(
+						String.format("&7[&aHaven&bBags&7] &fAn update has been found.\n" +
+										"Please download version&a %s, &fyou are on version&a %s!",
+								newVersion, getDescription().getVersion())
+				));
+			}
 		}, 5L);
 		
 	}
@@ -433,18 +445,323 @@ public final class Main extends JavaPlugin implements Listener {
     }
     
     void registerSoftCrash() {
-    	Log.debug(plugin, "Registering shutdown hook for crash detection.");
+    	Log.debug("Registering shutdown hook for crash detection.");
     	try {
     		Runtime.getRuntime().addShutdownHook(
     				new Thread(() -> {
-    					Log.error(plugin, "Detected possible crash. Attempting to save data, close bags properly and shutting down.");
+						if(shutdown) return;
+    					Log.error("Detected possible crash. Attempting to save data, close bags properly and shutting down.");
     					onCrashDisable(); // Attempt to run the onDisable method to save data and close bags properly. This won't work on hard crashes, but should work on soft crashes.
     					Bukkit.getServer().getPluginManager().disablePlugin(this); // Disable the plugin to prevent further issues. Again, this won't work on hard crashes.
     				}, "HavenBags-Shutdown-Hook")
     		);
-    		Log.debug(plugin, "Registered shutdown hook for crash detection.");
+    		Log.debug("Registered shutdown hook for crash detection.");
         } catch (Exception e) {
-        	Log.error(plugin, "Failed to register shutdown hook for crash detection. Data may not be saved properly on crashes.");
+        	Log.error("Failed to register shutdown hook for crash detection. Data may not be saved properly on crashes.");
         }
     }
+
+	/**
+	 * Returns whether the plugin is running in standalone mode.
+	 *
+	 * <p>Standalone mode is determined by checking if the plugin version string
+	 * contains the suffix "-standalone". This indicates that the plugin is running
+	 * without ValorlessUtils.</p>
+	 *
+	 * @return true if the plugin is running in standalone mode, false otherwise
+	 */
+	public static boolean isStandalone(){
+		return standalone;
+	}
+
+	/** Map of scheduled task timers, keyed by their Bukkit task ID, for management and cancellation. */
+	private final static HashMap<Integer, BukkitTask> timerTasks = new HashMap<>();
+
+	/** List of all registered event listeners for cleanup on plugin disable. */
+	static List<Listener> listeners = new ArrayList<>();
+
+	/**
+	 * Registers command executors and optional tab completers for a collection of command names.
+	 * <p>
+	 * Each command must already be declared in {@code plugin.yml}. If a {@link TabCompleter}
+	 * is provided, the first element in the varargs array is used.
+	 * </p>
+	 *
+	 * @param commands      the command names to register
+	 * @param listener      the executor that handles all listed commands
+	 * @param tabCompleter  optional tab completer (first element used if present)
+	 */
+	public static void registerCommands(Collection<String> commands, CommandExecutor listener, @Nullable TabCompleter... tabCompleter) {
+		commands.forEach(command -> {
+			Log.debug("Registering command: " + command);
+			plugin.getCommand(command).setExecutor(listener);
+			if (tabCompleter != null && tabCompleter.length > 0) {
+				plugin.getCommand(command).setTabCompleter(Arrays.stream(tabCompleter).findFirst().get());
+			}
+		});
+	}
+
+
+	/**
+	 * Convenience overload of {@link #registerCommands(Collection, CommandExecutor, TabCompleter...)}
+	 * that accepts a {@code String[]} instead of a {@link Collection}.
+	 *
+	 * @param command       the command names to register
+	 * @param listener      the executor that handles all listed commands
+	 * @param tabCompleter  optional tab completer (first element used if present)
+	 */
+	public static void registerCommands(String[] command, CommandExecutor listener, @Nullable TabCompleter... tabCompleter) {
+		registerCommands(List.of(command), listener, tabCompleter);
+	}
+
+	/**
+	 * Registers an event listener under the Ravencrest plugin instance.
+	 *
+	 * @param listener the listener to register
+	 */
+	public static void registerListener(Listener listener) {
+		Bukkit.getPluginManager().registerEvents(listener, plugin);
+		listeners.add(listener);
+	}
+
+	/**
+	 * Unregisters an event listener from the Ravencrest plugin instance.
+	 *
+	 * @param listener the listener to unregister
+	 */
+	public static void unregisterListener(Listener listener) {
+		HandlerList.unregisterAll(listener);
+		listeners.remove(listener);
+	}
+
+	/**
+	 * Gets the absolute path to the main world directory.
+	 * <p>
+	 * This method retrieves the name of the first loaded world and constructs
+	 * the path to its directory relative to the plugin's data folder. It handles
+	 * both Unix and Windows file separators.
+	 * </p>
+	 *
+	 * @return the absolute path to the main world directory
+	 */
+	public static String getMainWorldPath() {
+		String world = Bukkit.getWorlds().getFirst().getName();
+		// /home/container in typical Linux hostings
+		String path = plugin.getDataFolder().getAbsolutePath().replace("/plugins/HavenBags", "")
+				.replace("\\plugins\\HavenBags", "");
+		return String.format("%s/%s", path, world);
+	}
+
+	/**
+	 * Gets the absolute path to the plugins directory.
+	 * <p>
+	 * This method constructs the path to the plugins directory relative to the
+	 * plugin's data folder. It handles both Unix and Windows file separators.
+	 * </p>
+	 *
+	 * @return the absolute path to the plugins directory
+	 */
+	public static String getPluginsPath() {
+		// /home/container in typical Linux hostings
+		return plugin.getDataFolder().getAbsolutePath().replace("/HavenBags", "")
+				.replace("\\HavenBags", "");
+	}
+
+	/**
+	 * Schedules a synchronous task to run on the main server thread.
+	 *
+	 * @param task the task to run
+	 * @return the scheduled BukkitTask, or null if scheduling failed
+	 */
+	public static BukkitTask runTask(Runnable task) {
+		try {
+			return Bukkit.getScheduler().runTask(plugin, task);
+		} catch (Exception e) {
+			Log.error( "Failed to run task: " + e.getMessage());
+			return null;
+		}
+	}
+
+	/**
+	 * Schedules a synchronous task to run after a specified delay.
+	 *
+	 * @param task  the task to run
+	 * @param delay the delay in ticks before the task is executed
+	 * @return the scheduled BukkitTask, or null if scheduling failed
+	 */
+	public static BukkitTask runTaskLater(Runnable task,  long delay) {
+		try {
+			return Bukkit.getScheduler().runTaskLater(plugin, task, delay);
+		} catch (Exception e) {
+			Log.error( "Failed to run task later: " + e.getMessage());
+			return null;
+		}
+	}
+
+	/**
+	 * Schedules a synchronous repeating task to run at a fixed interval.
+	 *
+	 * @param task     the task to run
+	 * @param delay    the initial delay in ticks before the task is first executed
+	 * @param interval the interval in ticks between subsequent executions of the task
+	 * @return the scheduled BukkitTask, or null if scheduling failed
+	 */
+	public static BukkitTask runTaskTimer(Runnable task, long delay, long interval) {
+		try {
+			BukkitTask t = Bukkit.getScheduler().runTaskTimer(plugin, task, delay, interval);
+			timerTasks.put(t.getTaskId(), t);
+			return t;
+		} catch (Exception e) {
+			Log.error( "Failed to run task later: " + e.getMessage());
+			return null;
+		}
+	}
+
+	/**
+	 * Schedules an asynchronous task to run on a separate thread.
+	 *
+	 * @param task the task to run
+	 * @return the scheduled BukkitTask, or null if scheduling failed
+	 */
+	public static BukkitTask runAsyncTask(Runnable task) {
+		try {
+			return Bukkit.getScheduler().runTaskAsynchronously(plugin, task);
+		} catch (Exception e) {
+			Log.error( "Failed to run async task: " + e.getMessage());
+			return null;
+		}
+	}
+
+	/**
+	 * Schedules an asynchronous task to run after a specified delay.
+	 *
+	 * @param task  the task to run
+	 * @param delay the delay in ticks before the task is executed
+	 * @return the scheduled BukkitTask, or null if scheduling failed
+	 */
+	public static BukkitTask runAsyncTaskLater(Runnable task,  long delay) {
+		try {
+			return Bukkit.getScheduler().runTaskLaterAsynchronously(plugin, task, delay);
+		} catch (Exception e) {
+			Log.error( "Failed to run async task later: " + e.getMessage());
+			return null;
+		}
+	}
+
+	/**
+	 * Schedules an asynchronous repeating task to run at a fixed interval.
+	 *
+	 * @param task     the task to run
+	 * @param delay    the initial delay in ticks before the task is first executed
+	 * @param interval the interval in ticks between subsequent executions of the task
+	 * @return the scheduled BukkitTask, or null if scheduling failed
+	 */
+	public static BukkitTask runAsyncTaskTimer(Runnable task, long delay, long interval) {
+		try {
+			BukkitTask t = Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, task, delay, interval);
+			timerTasks.put(t.getTaskId(), t);
+			return t;
+		} catch (Exception e) {
+			Log.error( "Failed to run async task later: " + e.getMessage());
+			return null;
+		}
+	}
+
+	/**
+	 * Schedules a synchronous delayed task to run after a specified delay.
+	 *
+	 * @param task  the task to run
+	 * @param delay the delay in ticks before the task is executed
+	 * @return the task ID of the scheduled task, or -1 if scheduling failed
+	 */
+	public static int scheduleSyncDelayedTask(Runnable task, long delay) {
+		try {
+			return Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, task, delay);
+		} catch (Exception e) {
+			Log.error( "Failed to schedule sync delayed task: " + e.getMessage());
+			return -1;
+		}
+	}
+
+	/**
+	 * Cancels a scheduled task timer by its task ID.
+	 *
+	 * @param taskId the ID of the task to cancel
+	 * @return 1 if the task was successfully cancelled, 0 if the task was not found, -1 if an error occurred
+	 */
+	public static int cancelTaskTimer(Integer taskId){
+		if(timerTasks.containsKey(taskId)){
+			try {
+				timerTasks.get(taskId).cancel();
+				timerTasks.remove(taskId);
+				return 1;
+			} catch (Exception e) {
+				Log.error( "Failed to cancel task timer: " + e.getMessage());
+				return -1;
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * Cancels a scheduled task timer by its BukkitTask instance.
+	 *
+	 * @param task the BukkitTask instance to cancel
+	 * @return 1 if the task was successfully cancelled, 0 if the task was not found, -1 if an error occurred
+	 */
+	public static int cancelTaskTimer(BukkitTask task){
+		if(timerTasks.containsValue(task)){
+			try {
+				timerTasks.values().forEach(t -> {
+					if(t.equals(task)){
+						t.cancel();
+						timerTasks.remove(t.getTaskId());
+					}
+				});
+				return 1;
+			} catch (Exception e) {
+				Log.error( "Failed to cancel task timer: " + e.getMessage());
+				return -1;
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * Cancels a scheduled BukkitTask.
+	 *
+	 * @param task the BukkitTask instance to cancel
+	 * @return true if the task was successfully cancelled, false if the task was null or an error occurred
+	 */
+	public static boolean cancelTask(BukkitTask task){
+		if(task != null){
+			try {
+				task.cancel();
+			} catch (Exception e) {
+				Log.error( "Failed to cancel task: " + e.getMessage());
+				return false;
+			}
+			return true;
+		}else return false;
+	}
+
+	/**
+	 * Checks if a task with the given task ID is currently pending in the scheduler.
+	 *
+	 * @param taskId the ID of the task to check
+	 * @return true if the task is pending, false otherwise
+	 */
+	public static boolean isTaskPending(Integer taskId){
+		return Bukkit.getScheduler().getPendingTasks().stream().anyMatch(t -> t.getTaskId() == taskId);
+	}
+
+	/**
+	 * Retrieves a pending task by its task ID.
+	 *
+	 * @param taskId the ID of the task to retrieve
+	 * @return the BukkitTask instance if found, or null if not found
+	 */
+	public static BukkitTask getTask(Integer taskId){
+		return Bukkit.getScheduler().getPendingTasks().stream().filter(t -> t.getTaskId() == taskId).findFirst().orElse(null);
+	}
 }

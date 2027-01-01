@@ -7,7 +7,7 @@ import java.util.UUID;
 
 import org.bukkit.inventory.ItemStack;
 
-import valorless.havenbags.HavenBags;
+import valorless.havenbags.items.ItemFactory;
 
 /**
  * Represents the necessary information to create a custom bag in the HavenBags plugin.
@@ -31,7 +31,7 @@ public class BagCreationObject {
 	 * @param size the initial size of the bag's contents list, by the power of 9 (e.g., size=27 for 3 rows)
 	 */
 	public BagCreationObject(int size) {
-		if(!HavenBags.isPowerOfNine(size)) {
+		if(!ItemFactory.isPowerOfNine(size)) {
 			throw new IllegalArgumentException("Size must be a power of 9 (e.g., 9, 27, 54)");
 		}
 		this.uuid = UUID.randomUUID().toString();

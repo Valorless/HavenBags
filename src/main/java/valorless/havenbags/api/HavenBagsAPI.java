@@ -12,10 +12,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
-import valorless.havenbags.Lang;
-import valorless.havenbags.Main;
+import valorless.havenbags.*;
 import valorless.havenbags.annotations.NotNull;
 import valorless.havenbags.annotations.Nullable;
 import valorless.havenbags.database.EtherealBags;
@@ -24,17 +21,17 @@ import valorless.havenbags.datamodels.EtherealBagSettings;
 import valorless.havenbags.enums.BagState;
 import valorless.havenbags.enums.TokenType;
 import valorless.havenbags.features.BagHealth;
+import valorless.havenbags.features.BagWeight;
 import valorless.havenbags.features.CustomBags;
-import valorless.havenbags.items.BagItemFactory;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.Base64Validator;
 import valorless.havenbags.utils.HeadCreator;
 import valorless.havenbags.utils.TextFeatures;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.items.ItemUtils;
-import valorless.valorlessutils.translate.Translator;
 import valorless.valorlessutils.utils.Utils;
 
 /**
@@ -76,7 +73,7 @@ public class HavenBagsAPI {
 	 * @return true if the item represents a bag
 	 */
 	public static boolean isBag(@NotNull ItemStack item) {
-		return HavenBags.isBag(item);
+		return ItemFactory.isBag(item);
 	}
 	
 	/**
@@ -85,7 +82,7 @@ public class HavenBagsAPI {
 	 * @return bag UUID string, or null if not a bag
 	 */
 	public static String getBagUUID(@NotNull ItemStack item) {
-		return HavenBags.getBagUUID(item);
+		return ItemFactory.getBagUUID(item);
 	}
 	
 	/**
@@ -95,7 +92,7 @@ public class HavenBagsAPI {
 	 */
 	public static Bag getBagData(@NotNull ItemStack item) {
 		if(!isBag(item)) return null;
-		return Database.getBag(getBagUUID(item));
+		return Database.getBag(item);
 	}
 	
 	/**
@@ -104,7 +101,7 @@ public class HavenBagsAPI {
 	 * @return ItemStack representing the bag
 	 */
 	public static ItemStack generateBagItem(@NotNull Bag bagData) {
-		return BagItemFactory.toItemStack(bagData);
+		return ItemFactory.toItemStack(bagData);
 	}
 	
 	/**
@@ -151,7 +148,7 @@ public class HavenBagsAPI {
 	public static List<Bag> getBagsOnPlayer(@NotNull Player player){
 		List<Bag> bags = new ArrayList<>();
 		for(Database.BagSimple bag : HavenBags.getBagsDataInInventory(player)) {
-			bags.add(Database.getBag(getBagUUID(bag.item)));
+			bags.add(Database.getBag(bag.item));
 		}
 		return bags;
 	}
@@ -234,7 +231,7 @@ public class HavenBagsAPI {
 	 * @return A new ItemStack representing the bag with the specified properties
 	 */
 	public static ItemStack createBagItem(boolean binding, int size, @Nullable Player player){
-		return BagItemFactory.createBagItem(binding, size, player);
+		return ItemFactory.createBagItem(binding, size, player);
 	}
 
 	/**
@@ -295,7 +292,7 @@ public class HavenBagsAPI {
 	 * @return token item
 	 */
 	public static ItemStack createToken(@NotNull String value, @NotNull TokenType type) {
-		return HavenBags.createSkinToken(value, type);
+		return ItemFactory.createSkinToken(value, type);
 	}
 	
 	/**
@@ -304,7 +301,7 @@ public class HavenBagsAPI {
 	 * @return token item
 	 */
 	public static ItemStack createEffectToken(@NotNull String value) {
-		return HavenBags.createEffectToken(value);
+		return ItemFactory.createEffectToken(value);
 	}
 	
 	/**
@@ -313,7 +310,7 @@ public class HavenBagsAPI {
 	 * @return true if the item is a skin token
 	 */
 	public static boolean isToken(@NotNull ItemStack item) {
-		return HavenBags.isSkinToken(item);
+		return ItemFactory.isSkinToken(item);
 	}
 	
 	/**
@@ -355,17 +352,16 @@ public class HavenBagsAPI {
 	 * @param player player to check
 	 * @return true if present
 	 */
-	public static boolean hasEtherialBag(@NotNull String bagId, @NotNull Player player) {
+	public static boolean hasEtherealBag(@NotNull String bagId, @NotNull Player player) {
 		return EtherealBags.hasBag(player.getUniqueId(), bagId);
 	}
 	
 	/**
 	 * Checks if the player has any ethereal bags.
-	 * @param bagId ignored identifier
 	 * @param player player to check
 	 * @return true if the player has one or more ethereal bags
 	 */
-	public static boolean hasEtherialBags(@NotNull Player player) {
+	public static boolean hasEtherealBags(@NotNull Player player) {
 		return EtherealBags.hasBags(player.getUniqueId());
 	}
 	
@@ -401,37 +397,123 @@ public class HavenBagsAPI {
 	}
 	
 	/**
-	 * Upgrades the given bag ItemStack to the next size tier.
-	 * Increases the bag size by 9 slots, updates weight limit if applicable,
-	 * and changes texture based on new size and owner status.
-	 * 
-	 * @param bag The ItemStack representing the bag to upgrade.
-	 * @return A new ItemStack representing the upgraded bag, or the original bag if already at max size.
+	 * Upgrades a bag item to the next size tier in-place.
+	 * <p>
+	 * Increases size by 9 slots up to 54, updates stored size/weight metadata,
+	 * refreshes lore, and optionally updates the texture based on owner state and config.
+	 * </p>
+	 *
+	 * @param bag the bag item to upgrade
+	 * @param player player context forwarded to {@link ItemFactory#updateBagLore(ItemStack, Player, boolean...)};
+	 *               required for downstream lore/updateNew flows that depend on player data
+	 * @return the same item instance after upgrade, or unchanged when not upgradable
 	 */
-	public static ItemStack upgradeBag(@NotNull ItemStack bag) {
+	public static ItemStack upgradeBag(@NotNull ItemStack bag, @NotNull Player player) {
+		if(!isBag(bag)) return bag;
 		if(PDC.has(bag, "upgrade") && PDC.getBoolean(bag, "upgrade") == false) {
 			return bag;
 		}
 		int size = PDC.getInteger(bag, "size");
 		if(size == 54) return bag;
 		int newSize = size+9;
-		ItemStack clonedBag = bag.clone();
-		String owner = PDC.getString(bag, "owner");
-		
-		PDC.setinteger(clonedBag, "size", newSize);
-		if(Main.weight.getBool("weight-per-size")) {
-			PDC.setDouble(clonedBag, "weight-limit", Main.weight.getDouble(String.format("weight-size-%s", newSize)));
+		return upgradeBag(bag, newSize, player);
+	}
+
+	/**
+	 * Sets a bag item's size in-place.
+	 * <p>
+	 * Updates the bag data and stored size and, when configured, the weight limit;
+	 * refreshes lore and optionally updates the texture. The item is unchanged if
+	 * it is not a bag, upgrades are disabled for it, or the requested size is 54
+	 * or greater.
+	 * </p>
+	 *
+	 * @param bag the bag item to upgrade
+	 * @param size the size to set for the bag, in slots; values of 54 or greater are ignored
+	 * @param player player context forwarded to {@link ItemFactory#updateBagLore(ItemStack, Player, boolean...)};
+	 *               required for downstream lore/updateNew flows that depend on player data
+	 * @return the same item instance after upgrade, or unchanged when not upgradable
+	 */
+	public static ItemStack upgradeBag(@NotNull ItemStack bag, int size, @NotNull Player player) {
+		if(!isBag(bag)) return bag;
+		if(PDC.has(bag, "upgrade") && PDC.getBoolean(bag, "upgrade") == false) {
+			return bag;
 		}
-		HavenBags.updateBagLore(clonedBag, null, true);
+		if(size >= 54) return bag;
+		String owner = PDC.getString(bag, "owner");
+		Bag data = getBagData(bag);
+		data.setSize(size);
+		PDC.setInteger(bag, "size", size);
+
+		if(Main.weight.getBool("weight-per-size")) {
+			PDC.setDouble(bag, "weight-limit", Main.weight.getDouble(String.format("weight-size-%s", size)));
+		}
+		ItemFactory.updateBagLore(bag, player);
 		if(Main.config.getBool("bag-textures.enabled") && !Main.config.getBool("upgrades.keep-texture")) {
 			if(owner.equalsIgnoreCase("ownerless")) {
-				HeadCreator.setTextureValue(clonedBag, Main.config.getString(String.format("bag-textures.size-ownerless-%s", newSize)));
+				HeadCreator.setTextureValue(bag, Main.config.getString(String.format("bag-textures.size-ownerless-%s", size)));
 			}else {
-				HeadCreator.setTextureValue(clonedBag, Main.config.getString(String.format("bag-textures.size-%s", newSize)));
+				HeadCreator.setTextureValue(bag, Main.config.getString(String.format("bag-textures.size-%s", size)));
 			}
 		}
-		
-		return clonedBag;
+
+		return bag;
+	}
+
+	/**
+	 * Creates a preview of the bag upgraded to the next size tier.
+	 * <p>
+	 * The preview increases the size by 9 slots, up to 54, and updates its
+	 * weight limit, lore, and texture according to the configuration. The input
+	 * bag is not modified; if it is already size 54, the input instance is returned.
+	 * <p><b>
+	 *     This is only a preview, and does not upgrade the bag in the database.
+	 *
+	 * @param bag the bag item to preview
+	 * @param player player context used when updating the preview lore
+	 * @return the upgraded preview, or the unchanged input bag if its size is 54
+	 */
+	public static ItemStack upgradeBagPreview(@NotNull ItemStack bag, @NotNull Player player) {
+		int size = PDC.getInteger(bag, "size");
+		if(size == 54) return bag;
+		return upgradeBagPreview(bag, size+9, player);
+	}
+
+	/**
+	 * Creates a preview of the bag at the specified size.
+	 * <p>
+	 * The preview is created from a clone of the input bag. Its size and,
+	 * when configured, weight limit are updated; its lore and texture are also
+	 * refreshed according to the configuration. The input bag is not modified.
+	 * <p><b>
+	 *     This is only a preview, and does not upgrade the bag in the database.
+	 *
+	 * @param bag the bag item to preview
+	 * @param size the size to use for the preview, in slots
+	 * @param player player context used when updating the preview lore
+	 * @return a cloned bag item configured as a preview at the specified size
+	 */
+	public static ItemStack upgradeBagPreview(@NotNull ItemStack bag, int size, @NotNull Player player) {
+		ItemStack item = bag.clone();
+		ItemMeta meta = item.getItemMeta();
+		List<String> newLore = new ArrayList<String>();
+		String owner = PDC.getString(bag, "owner");
+
+		meta.setLore(newLore);
+		item.setItemMeta(meta);
+		PDC.setInteger(item, "size", size);
+		if(Main.weight.getBool("weight-per-size")) {
+			PDC.setDouble(item, "weight-limit", Main.weight.getDouble(String.format("weight-size-%s", size)));
+		}
+		ItemFactory.updateBagLore(item, player, true);
+		if(Main.config.getBool("bag-textures.enabled") && !Main.config.getBool("upgrades.keep-texture")) {
+			if(owner.equalsIgnoreCase("ownerless")) {
+				HeadCreator.setTextureValue(item, Main.config.getString(String.format("bag-textures.size-ownerless-%s", size)));
+			}else {
+				HeadCreator.setTextureValue(item, Main.config.getString(String.format("bag-textures.size-%s", size)));
+			}
+		}
+		return item;
 	}
 	
 	/**
@@ -446,6 +528,7 @@ public class HavenBagsAPI {
 			throw new IllegalArgumentException("Provided texture is not valid Base64!");
 		}
 		HeadCreator.setTextureValue(bag, base64Texture);
+		getBagData(bag).setTexture(base64Texture);
 	}
 	
 	/**
@@ -462,9 +545,11 @@ public class HavenBagsAPI {
 	 * Refreshes the lore of the specified bag item to reflect its current state.
 	 * 
 	 * @param bag The ItemStack representing the bag to refresh.
+	 * @deprecated Use {@link #refreshBagLore(ItemStack, Player)} instead, providing a player context for placeholder parsing.
 	 */
+	@Deprecated
 	public static void refreshBagLore(@NotNull ItemStack bag) {
-		HavenBags.updateBagLore(bag, null);
+		ItemFactory.updateBagLore(bag, null);
 	}
 	
 	/**
@@ -474,7 +559,7 @@ public class HavenBagsAPI {
 	 * @param player The player used in placeholder parsing.
 	 */
 	public static void refreshBagLore(@NotNull ItemStack bag, @NotNull Player player) {
-		HavenBags.updateBagLore(bag, player);
+		ItemFactory.updateBagLore(bag, player);
 	}
 	
 	/**
@@ -484,7 +569,7 @@ public class HavenBagsAPI {
 	 * @return The total weight of the bag's contents.
 	 */
 	public static double getBagWeight(@NotNull ItemStack bag) {
-		return HavenBags.getWeight(bag);
+		return BagWeight.getWeight(bag);
 	}
 	
 	/**
@@ -494,7 +579,7 @@ public class HavenBagsAPI {
 	 * @return The total weight of the provided items.
 	 */
 	public static double getBagWeight(@NotNull List<ItemStack> bagContents) {
-		return HavenBags.getWeight(bagContents);
+		return BagWeight.getWeight(bagContents);
 	}
 	
 	/**
@@ -504,7 +589,7 @@ public class HavenBagsAPI {
 	 * @return The weight of the specified item.
 	 */
 	public static double getItemWeight(@NotNull ItemStack item) {
-		return HavenBags.itemWeight(item);
+		return BagWeight.itemWeight(item) * item.getAmount();
 	}
 	
 	/**
@@ -515,7 +600,7 @@ public class HavenBagsAPI {
 	 * @return true if bag cannot hold more weight, false otherwise.
 	 */
 	public static boolean canCarry(@NotNull ItemStack item, @NotNull ItemStack bag) {
-		return HavenBags.canCarry(item, bag);
+		return BagWeight.canCarry(item, bag);
 	}
 	
 	/**
@@ -569,7 +654,7 @@ public class HavenBagsAPI {
 	 * @return true if the bag is full, false otherwise.
 	 */
 	public static boolean isBagFull(@NotNull ItemStack bag) {
-		return HavenBags.isBagFull(bag);
+		return getBagData(bag).isFull();
 	}
 	
 	/**
@@ -579,7 +664,7 @@ public class HavenBagsAPI {
 	 * @return true if the bag is full, false otherwise.
 	 */
 	public static boolean isBagFull(@NotNull UUID uuid) {
-		return HavenBags.isBagFull(uuid);
+		return Database.getBag(uuid.toString()).isFull();
 	}
 	
 	/**
@@ -589,7 +674,7 @@ public class HavenBagsAPI {
 	 * @return true if the bag is full, false otherwise.
 	 */
 	public static boolean isBagFull(@NotNull String uuid) {
-		return HavenBags.isBagFull(uuid);
+		return Database.getBag(uuid).isFull();
 	}
 	
 	/**
@@ -599,7 +684,7 @@ public class HavenBagsAPI {
 	 * @return The number of empty slots in the bag.
 	 */
 	public static int bagSlotsEmpty(@NotNull ItemStack bag) {
-		return HavenBags.slotsEmpty(bag);
+		return getBagData(bag).slotsEmpty();
 	}
 	
 	/**
@@ -609,7 +694,7 @@ public class HavenBagsAPI {
 	 * @return The percentage of used capacity in the bag (0.0 to 100.0).
 	 */
 	public static double usedCapacity(@NotNull ItemStack bag) {
-		return HavenBags.usedCapacity(bag, getBagData(bag).getContent());
+		return getBagData(bag).usedCapacity();
 	}
     
 	/** Calculates the total number of bag slots in a player's inventory.
@@ -638,7 +723,7 @@ public class HavenBagsAPI {
      * If no special texture is defined in the configuration, returns the bag's current texture.
      */
     public static String capacityTexture(@NotNull ItemStack bag) {
-		return HavenBags.capacityTexture(bag, getBagData(bag).getContent());
+		return HavenBags.capacityTexture(bag);
 	}
     
     /** Retrieves the current state of the bag.
@@ -674,7 +759,7 @@ public class HavenBagsAPI {
      * @param base64 The Base64-encoded texture string.
      * @return The custom player head ItemStack.
      */
-    public static ItemStack creteHeadFromBase64(@NotNull String base64) {
+    public static ItemStack createHeadFromBase64(@NotNull String base64) {
     	return HeadCreator.itemFromBase64(base64);
     }
     
@@ -749,7 +834,7 @@ public class HavenBagsAPI {
 
 		PDC.setString(bagItem, "uuid", "null");
 		PDC.setString(bagItem, "owner", "null");
-		PDC.setinteger(bagItem, "size", size);
+		PDC.setInteger(bagItem, "size", size);
 		PDC.setBoolean(bagItem, "binding", binding);
 		
 		return bagItem;
@@ -758,11 +843,11 @@ public class HavenBagsAPI {
     /**
 	 * Checks if the bag is empty.
 	 * 
-	 * @param uuid The item of the bag to check.
+	 * @param bag The bag item to check.
 	 * @return true if the bag is empty, false otherwise.
 	 */
 	public static boolean isBagEmpty(@NotNull ItemStack bag) {
-		return HavenBags.isBagEmpty(bag);
+		return Database.getBag(bag).isEmpty();
 	}
 	
 	/**
@@ -772,7 +857,7 @@ public class HavenBagsAPI {
 	 * @return true if the bag is empty, false otherwise.
 	 */
 	public static boolean isBagEmpty(@NotNull UUID uuid) {
-		return HavenBags.isBagEmpty(uuid);
+		return Database.getBag(uuid.toString()).isEmpty();
 	}
 	
 	/**
@@ -782,7 +867,7 @@ public class HavenBagsAPI {
 	 * @return true if the bag is empty, false otherwise.
 	 */
 	public static boolean isBagEmpty(@NotNull String uuid) {
-		return HavenBags.isBagEmpty(uuid);
+		return Database.getBag(uuid).isEmpty();
 	}
 
 	/**

@@ -86,6 +86,20 @@ jobs:
       run: |
         sed -i "s/<version>0.0.0<\/version>/<version>${{ env.VERSION }}<\/version>/g" pom.github.xml
 
+    # Copy repositories and dependencies from pom.xml into pom.github.xml
+    - name: Sync repositories and dependencies into pom.github.xml
+      run: |
+        python3 - <<'PY'
+        import re
+        src = open('pom.xml', encoding='utf-8').read()
+        dst = open('pom.github.xml', encoding='utf-8').read()
+        for tag in ('repositories', 'dependencies'):
+            pat = re.compile(r'<%s>.*?</%s>' % (tag, tag), re.S)
+            block = pat.search(src).group(0)
+            dst = pat.sub(lambda m: block, dst, count=1)
+        open('pom.github.xml', 'w', encoding='utf-8').write(dst)
+        PY
+
     # Clean with Maven using the custom pom.xml in github folder
     - name: Clean with Maven
       run: mvn clean -f pom.github.xml

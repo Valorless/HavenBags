@@ -27,10 +27,12 @@ import valorless.havenbags.datamodels.Bag;
 import valorless.havenbags.datamodels.Placeholder;
 import valorless.havenbags.datamodels.Sound;
 import valorless.havenbags.enums.DatabaseType;
+import valorless.havenbags.features.BagWeight;
 import valorless.havenbags.gui.BagGUI;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.valorlessutils.Server;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
 /**
  * Listener for handling player interactions with bags.
@@ -47,8 +49,8 @@ public class BagListener implements Listener{
 	 * This method should be called during plugin startup to ensure the listener is active.
 	 */
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-9] Registering BagListener");
-		Bukkit.getServer().getPluginManager().registerEvents(new BagListener(), Main.plugin);
+		Log.debug("Registering BagListener");
+		Main.registerListener(new BagListener());
 	}
 	
 	/**
@@ -99,7 +101,7 @@ public class BagListener implements Listener{
 			Observer.checkInventory(player.getInventory().getContents());
 
 			//player.sendMessage("Right click");
-			if(HavenBags.isBag(hand)) {
+			if(ItemFactory.isBag(hand)) {
 
 			    long now = System.currentTimeMillis();
 			    long last = interactCooldowns.getOrDefault(uuid, 0L);
@@ -129,7 +131,7 @@ public class BagListener implements Listener{
 					if(Main.plugins.getBool("plugins.PvPManager.enabled")) {
 						if(Bukkit.getPluginManager().getPlugin("PvPManager") != null) {
 							try {
-								Log.debug(Main.plugin, "[DI-47] " + "Checking if player is pvp.");
+								Log.debug("[BagListener] " + "Checking if player is pvp.");
 								//PlayerHandler playerHandler = PvPManager.getInstance().getPlayerHandler();
 								CombatPlayer pvplayer = CombatPlayer.get(player);
 								boolean pvp = pvplayer.hasPvPEnabled();
@@ -137,44 +139,43 @@ public class BagListener implements Listener{
 								//if(!Settings.isGlobalStatus()) pvp = false;
 								//if(PvPManager.getInstance().)  //if global pvp = false, set pvp to false.
 								if(pvp && Main.plugins.getBool("plugins.PvPManager.pvp") == false) {
-									Log.debug(Main.plugin, "[DI-48] " + "Pvp.");
+									Log.debug("[BagListener] " + "Pvp.");
 									player.sendMessage(Lang.parse(Lang.get("prefix") + Main.plugins.getString("plugins.PvPManager.message"), player));
 									return;
 								}
 								if(tagged && Main.plugins.getBool("plugins.PvPManager.tagged") == false) {
 									player.sendMessage(Lang.parse(Lang.get("prefix") + Main.plugins.getString("plugins.PvPManager.message"), player));
-									Log.debug(Main.plugin, "[DI-49] " + "Pvp.");
+									Log.debug("[BagListener] " + "Pvp.");
 									return;
 								}
-								Log.debug(Main.plugin, "[DI-50] " + "No pvp.");
+								Log.debug("[BagListener] " + "No pvp.");
 							}catch (Exception e) {
-								Log.error(Main.plugin, "[DI-51] " + "Failed to get PvPManager's API. Is it up to date?");
-								e.printStackTrace();
+								Log.stackTrace("[BagListener] " + "Failed to get PvPManager's API. Is it up to date?", e);
 							}
 						}
 					}
 
-					List<Placeholder> placeholders = new ArrayList<Placeholder>();
+					List<Placeholder> placeholders = new ArrayList<>();
 					List<String> blacklist = Main.config.getStringList("blacklist");
 					if(blacklist != null) {
 						if(!blacklist.isEmpty()) {
-							Log.debug(Main.plugin, "[DI-52] " + "Player World: " + player.getWorld().getName());
+							Log.debug("[BagListener] " + "Player World: " + player.getWorld().getName());
 							for(String world : blacklist) {
-								Log.debug(Main.plugin, "[DI-53] " + "Blacklist: " + world);
+								Log.debug("[BagListener] " + "Blacklist: " + world);
 								if(player.getWorld().getName().equalsIgnoreCase(world)) return;
 							}
 						}
 					}
 
-					Log.debug(Main.plugin, "[DI-54] " + player.getName() + " is attempting to open a bag");
+					Log.debug("[BagListener] " + player.getName() + " is attempting to open a bag");
 					
 					boolean ownerless = !PDC.getBoolean(hand, "binding");
 					
-					int size = HavenBags.findClosestNine(PDC.getInteger(hand, "size"));
+					int size = ItemFactory.findClosestNine(PDC.getInteger(hand, "size"));
 					for(int i = 9; i <= 54; i += 9) {
-						Log.debug(Main.plugin, "[DI-63] " + "havenbags.open." + String.valueOf(i) + ": "+ player.hasPermission("havenbags.open." + i));
+						Log.debug("[BagListener] " + "havenbags.open." + i + ": "+ player.hasPermission("havenbags.open." + i));
 						if(size != i) continue;
-						if(!player.hasPermission("havenbags.open." + String.valueOf(i))) {
+						if(!player.hasPermission("havenbags.open." + i)) {
 							player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("bag-cannot-use"), null));
 							event.setCancelled(true);
 							return;
@@ -205,6 +206,13 @@ public class BagListener implements Listener{
 		}
 	}
 	
+	/**
+	 * Finds the first non-air block in the player's line of sight.
+	 *
+	 * @param player player to ray-trace from
+	 * @param range max search distance
+	 * @return first non-air block hit, or last checked block in range
+	 */
 	public final Block getTargetBlock(Player player, int range) {
 		BlockIterator iter = new BlockIterator(player, range);
 		Block lastBlock = iter.next();
@@ -224,7 +232,7 @@ public class BagListener implements Listener{
 		
 		String uuid = PDC.getString(bag, "uuid");
 		if(uuid.equalsIgnoreCase("null")) {
-			Log.debug(Main.plugin, "[DI-55] " + "bag-uuid null");
+			Log.debug("[BagListener] " + "bag-uuid null");
 			uuid = UUID.randomUUID().toString();
 			PDC.setString(bag, "uuid", uuid);
 			//return;
@@ -235,7 +243,7 @@ public class BagListener implements Listener{
 		meta.setDisplayName(ownerless ? Lang.get("bag-ownerless-used") : Lang.parse(Lang.lang.getString("bag-bound-name"), player));
 		if(PDC.has(bag, "name")) meta.setDisplayName(Lang.parse(PDC.getString(bag, "name"), player));
 		
-		List<String> lore = new ArrayList<String>() ;
+		List<String> lore = new ArrayList<>() ;
 
 		for (String l : Lang.lang.getStringList("bag-lore")) {
 			lore.add(Lang.parse(l, player));
@@ -255,11 +263,10 @@ public class BagListener implements Listener{
 
 		bag.setItemMeta(meta);
 		PDC.setString(bag, "owner", ownerless ? "ownerless" : player.getUniqueId().toString());
-		//PDC.SetString(bag, "bag-creator", player.getUniqueId().toString());
 		PDC.setDouble(bag, "weight", 0.0);
 
-		List<ItemStack> cont = new ArrayList<ItemStack>();
-		for(int i = 0; i < HavenBags.findClosestNine(PDC.getInteger(bag, "size")); i++) {
+		List<ItemStack> cont = new ArrayList<>();
+		for(int i = 0; i < ItemFactory.findClosestNine(PDC.getInteger(bag, "size")); i++) {
 			if(i < PDC.getInteger(bag, "size")) {
 				cont.add(null);
 			} else {
@@ -280,32 +287,28 @@ public class BagListener implements Listener{
 		
 		if(ownerless) {
 			Database.createBag(uuid, "ownerless", cont, player, bag);
-			Log.debug(Main.plugin, "[DI-56] " + "Ownerless bag created.");
-			Log.debug(Main.plugin, "[DI-57] " + "Creating timestamp for " + uuid);
+			Log.debug("[BagListener] " + "Ownerless bag created.");
+			Log.debug("[BagListener] " + "Creating timestamp for " + uuid);
 		}else {
 			Database.createBag(uuid, player.getUniqueId().toString(), cont, player, bag);
-			Log.debug(Main.plugin, "[DI-58] " + "Bound new bag to: " + player.getName());
-			Log.debug(Main.plugin, "[DI-59] " + "Creating timestamp for " + uuid);
+			Log.debug("[BagListener] " + "Bound new bag to: " + player.getName());
+			Log.debug("[BagListener] " + "Creating timestamp for " + uuid);
 		}
 
-		//HavenBags.HasWeightLimit(bag);
-		//HavenBags.UpdateBagItem(bag, null, player);
 		return true;
 	}
 	
 	@SuppressWarnings("unused")
 	private void openBag(ItemStack bag, boolean ownerless, Player player, PlayerInteractEvent event) {
-		//String uuid = PDC.GetString(bag, "bag-uuid");
 		if(bag.getType() == Material.AIR) return;
-		String uuid = HavenBags.getBagUUID(bag);
-		Log.debug(Main.plugin, "[DI-226] " + "Opening " +  uuid);
+		String uuid = ItemFactory.getBagUUID(bag);
+		Log.debug("[BagListener] " + "Opening " +  uuid);
 		Bag data = Database.getBag(uuid);
-		//String owner = PDC.GetString(bag, "bag-owner");
-		
+
 		if(data == null) {
 			// This bag doesnt exist and has possibly been removed.
 			// Removing the item to prevent further issues.
-			Log.error(Main.plugin, String.format("Player %s tried opening a removed bag, removing the item. (uuid: %s)",
+			Log.error(String.format("Player %s tried opening a removed bag, removing the item. (uuid: %s)",
 					player.getName(), uuid));
 			bag.setAmount(0);
 			player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("bag-does-not-exist"), null));
@@ -314,7 +317,7 @@ public class BagListener implements Listener{
 
 		if(data.getViewer() != null && data.getViewer() == player) {
 			player.sendMessage(String.format("viewer: %s", data.getViewer() == null ? "null" : data.getViewer().getName()));
-			Log.debug(Main.plugin, "[DI-227] " + "This bag is already open by " + player.getName() + ".");
+			Log.debug("[BagListener] " + "This bag is already open by " + player.getName() + ".");
 			event.setCancelled(true);
 			return;
 		}
@@ -323,18 +326,23 @@ public class BagListener implements Listener{
 			if(data.getViewer() != null && data.getViewer() != player) {
 				player.sendMessage(String.format("Open by: %s", data.getViewer() == null ? "null" : data.getViewer().getName()));
 				player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("bag-already-open"), null));
-				Log.debug(Main.plugin, "[DI-60] " + "This bag is already open.");
+				Log.debug("[BagListener] " + "This bag is already open.");
 				event.setCancelled(true);
 				return;
 			}
 		}
 		if(data.getOwner().equalsIgnoreCase(player.getUniqueId().toString())) {
-			Log.debug(Main.plugin, "[DI-64] " + "Attempting to open bag");
+			Log.debug("[BagListener] " + "Attempting to open bag");
+
+			if(EventCommands.onBagOpen(player).cancelled){
+				event.setCancelled(true);
+				return;
+			}
 			
 			try {
 				event.setCancelled(true);
-				HavenBags.hasWeightLimit(bag);
-				HavenBags.updateBagItem(bag, player);
+				BagWeight.hasWeightLimit(bag);
+				ItemFactory.updateBagItem(bag, player);
 				BagGUI gui = new BagGUI(Main.plugin, data.getSize(), player, bag, bag.getItemMeta());
 				Sound sound = new Sound(Main.config.getString("sound.open.key"),
 		    			Main.config.getDouble("sound.open.volume"),
@@ -347,11 +355,17 @@ public class BagListener implements Listener{
 			return;
 		}
 		else if(ownerless) {
-			Log.debug(Main.plugin, "[DI-62] " + "Attempting to open ownerless bag");
+			Log.debug("[BagListener] " + "Attempting to open ownerless bag");
+
+			if(EventCommands.onBagOpen(player).cancelled){
+				event.setCancelled(true);
+				return;
+			}
+
 			try {
 				event.setCancelled(true);
-				HavenBags.hasWeightLimit(bag);
-				HavenBags.updateBagItem(bag, player);
+				BagWeight.hasWeightLimit(bag);
+				ItemFactory.updateBagItem(bag, player);
 				BagGUI gui = new BagGUI(Main.plugin, data.getSize(), player, bag, bag.getItemMeta());
 				Sound sound = new Sound(Main.config.getString("sound.open.key"),
 		    			Main.config.getDouble("sound.open.volume"),
@@ -364,17 +378,23 @@ public class BagListener implements Listener{
 			return;
 		}
 		else if (player.hasPermission("havenbags.bypass") && !ownerless) {
+
+			if(EventCommands.onBagOpen(player).cancelled){
+				event.setCancelled(true);
+				return;
+			}
+
 			try {
 				event.setCancelled(true);
-				HavenBags.hasWeightLimit(bag);
-				HavenBags.updateBagItem(bag, player);
+				BagWeight.hasWeightLimit(bag);
+				ItemFactory.updateBagItem(bag, player);
 				BagGUI gui = new BagGUI(Main.plugin, data.getSize(), player, bag, bag.getItemMeta());
 				//BagData.MarkBagOpen(uuid, bag, player, gui);
 				Sound sound = new Sound(Main.config.getString("sound.open.key"),
 		    			Main.config.getDouble("sound.open.volume"),
 		    			Main.config.getDouble("sound.open.pitch"));
 				sound.play(player);
-				Log.debug(Main.plugin, "[DI-65] " + player + "has attempted to open a bag, bypassing the lock");
+				Log.debug("[BagListener] " + player + "has attempted to open a bag, bypassing the lock");
 			}catch(Exception e) {
 				e.printStackTrace();
 				Database.markBagClosed(uuid);
@@ -382,10 +402,16 @@ public class BagListener implements Listener{
 			return;
 		}
 		else if(data.isPlayerTrusted(player.getName()) && !ownerless) {
+
+			if(EventCommands.onBagOpen(player).cancelled){
+				event.setCancelled(true);
+				return;
+			}
+
 			try {
 				event.setCancelled(true);
-				HavenBags.hasWeightLimit(bag);
-				HavenBags.updateBagItem(bag, player);
+				BagWeight.hasWeightLimit(bag);
+				ItemFactory.updateBagItem(bag, player);
 				BagGUI gui = new BagGUI(Main.plugin, data.getSize(), player, bag, bag.getItemMeta());
 				//BagData.MarkBagOpen(uuid, bag, player, gui);
 				Sound sound = new Sound(Main.config.getString("sound.open.key"),
@@ -399,13 +425,18 @@ public class BagListener implements Listener{
 			return;
 		}
 		else{
-			//player.sendMessage(Name + "§c You cannot use this bag.");
 			player.sendMessage(Lang.parse(Lang.get("prefix") + Lang.get("bag-cannot-use"), null));
 			event.setCancelled(true);
 			return;
 		}
 	}
 	
+	/**
+	 * Resolves a player's maximum bag creation limit from permissions.
+	 *
+	 * @param player player to evaluate
+	 * @return permission-based limit, or config default when none matched
+	 */
 	public static int getPlayerBagLimit(Player player) {
         int highestNumber = 0;
 	    for (PermissionAttachmentInfo perm : player.getEffectivePermissions()) {
@@ -424,6 +455,12 @@ public class BagListener implements Listener{
 	    return highestNumber != 0 ? highestNumber : Main.config.getInt("max-bags");
 	}
 	
+	/**
+	 * Checks whether a player has reached their bag creation limit.
+	 *
+	 * @param player player to evaluate
+	 * @return {@code true} when creating another bag is not allowed
+	 */
 	public boolean creationLimit(Player player) {
 		if(Main.config.getInt("max-bags") > 0) {
 			if(!player.hasPermission("havenbags.bypass")) {

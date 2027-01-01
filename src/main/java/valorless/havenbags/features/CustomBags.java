@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import com.nexomc.nexo.api.NexoItems;
 import io.th0rgal.oraxen.api.OraxenItems;
+import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -14,43 +15,43 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.annotations.Nullable;
 import valorless.havenbags.datamodels.Bag;
+import valorless.havenbags.enums.BagSource;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.items.ItemUtils;
 import valorless.valorlessutils.utils.Utils;
 
+/**
+ * Loads and creates custom bag templates from {@code custom-bags.yml}.
+ */
 public class CustomBags {
 
+	/** Backing config for custom bag definitions. */
 	public static Config file;
+	/** In-memory bag templates indexed by configured bag key. */
 	public static HashMap<String, ItemStack> bags = new HashMap<String, ItemStack>();
 	
+	/**
+	 * Loads bag templates from disk and refreshes the in-memory cache.
+	 */
 	public static void init() {
-		file = new Config(Main.plugin, "custom-bags.yml");
+		file = new Config("custom-bags.yml");
 		bags.clear();
 
 		//Log.Info(Main.plugin, List().size() + "");
 		//Log.Info(Main.plugin, file.getConfigurationSection("bags").getKeys(false).toString());
 
 		for (String key : list()) {
-			ItemStack item;
-			String material = file.getString(String.format("bags.%s.material", key));
-			if(material.startsWith("nexo:")){
-				String nexoId = material.substring(5);
-				item = NexoItems.exists(nexoId) ? NexoItems.itemFromId(nexoId).build() : new ItemStack(Material.PLAYER_HEAD);
-			}
-			else if(material.startsWith("oraxen:")){
-				String oraxenId = material.substring(7);
-				item = OraxenItems.getItemById(oraxenId).build();
-			}
-			else {
+			ItemStack item = file.getCustomItem(String.format("bags.%s.material", key), null);
+			if(item == null){
 				Material mat = file.getMaterial(String.format("bags.%s.material", key));
 				if (mat == Material.PLAYER_HEAD) {
 					String texture = file.getString(String.format("bags.%s.texture", key));
@@ -68,26 +69,26 @@ public class CustomBags {
 					item = new ItemStack(mat);
 				}
 			}
+
 			ItemMeta meta = item.getItemMeta();
 			if(file.hasKey(String.format("bags.%s.displayname", key)))
 				meta.setDisplayName(Lang.parse(file.getString(String.format("bags.%s.displayname", key)), null));
 			if(file.hasKey(String.format("bags.%s.modeldata", key)))
 				meta.setCustomModelData(file.getInt(String.format("bags.%s.modeldata", key)));
 			if(file.hasKey(String.format("bags.%s.tooltip", key))) {
-	        	if(Server.VersionHigherOrEqualTo(Version.v1_21_3)) {	
-	        		meta.setTooltipStyle(NamespacedKey.fromString(file.getString(String.format("bags.%s.tooltip", key))));
-	        	}
+				meta.setTooltipStyle(NamespacedKey.fromString(file.getString(String.format("bags.%s.tooltip", key))));
 			}
 			item.setItemMeta(meta);
 			
 			if(file.hasKey(String.format("bags.%s.itemmodel", key)))
 				ItemUtils.SetItemModel(item, file.getString(String.format("bags.%s.itemmodel", key)));
-			
+
+			PDC.setString(item, "key", key);
 			PDC.setString(item, "uuid", "null");
 			PDC.setString(item, "owner", "null");
 			PDC.setStringList(item, "lore", file.getStringList(String.format("bags.%s.lore", key)));
 			PDC.setString(item, "name", file.getString(String.format("bags.%s.displayname", key)));
-			PDC.setinteger(item, "size", file.getInt(String.format("bags.%s.properties.size", key)));
+			PDC.setInteger(item, "size", file.getInt(String.format("bags.%s.properties.size", key)));
 			PDC.setBoolean(item, "binding", !file.getBool(String.format("bags.%s.properties.ownerless", key)));
 			PDC.setBoolean(item, "upgrade", file.getBool(String.format("bags.%s.properties.upgradeable", key)));
 			PDC.setBoolean(item, "skin", file.getBool(String.format("bags.%s.properties.allow-skin-token", key)));
@@ -100,16 +101,31 @@ public class CustomBags {
 			PDC.setString(item, "filter", file.getString(String.format("bags.%s.properties.autopickup", key)));
 			PDC.setBoolean(item, "climit", file.getBool(String.format("bags.%s.properties.carry-limit", key)));
 			PDC.setString(item, "tooltip", file.getString(String.format("bags.%s.tooltip", key)));
-			
+			PDC.setBoolean(item, "autosort", file.getBool(String.format("bags.%s.properties.autosort", key)));
+			PDC.setBoolean(item, "autocraft", file.getBool(String.format("bags.%s.properties.autocraft", key)));
+			PDC.setString(item, "guititle", file.getString(String.format("bags.%s.properties.gui-title", key)));
+			PDC.setInteger(item, "weightlimit", file.getInt(String.format("bags.%s.properties.weight-limit", key)));
+
 			bags.put(key, item);
 		}
 		
 	}
 	
+	/**
+	 * Lists all configured custom bag keys.
+	 *
+	 * @return configured custom bag keys
+	 */
 	public static List<String> list(){
 		return new ArrayList<>(file.getConfigurationSection("bags").getKeys(false));
 	}
 
+	/**
+	 * Gives a configured custom bag to a player.
+	 *
+	 * @param player recipient player
+	 * @param value custom bag key
+	 */
 	public static void give(Player player, String value) {
 		ItemStack bagItem = CustomBags.bags.get(value);
 		String owner = PDC.getBoolean(bagItem, "binding") ? player.getUniqueId().toString() : "ownerless";
@@ -123,9 +139,10 @@ public class CustomBags {
 			}
 			Bag data = Database.createBag(uuid, owner, content, player, bagItem);
 			data.setName(PDC.getString(bagItem, "name"));
+			data.setSource(BagSource.CUSTOM);
 		}
 		
-		HavenBags.updateBagLore(bagItem, player);
+		ItemFactory.updateBagLore(bagItem, player);
 		
 		player.getInventory().addItem(bagItem);
 		
@@ -177,9 +194,10 @@ public class CustomBags {
 			}
 			Bag data = Database.createBag(uuid, owner, content, player, bagItem);
 			data.setName(PDC.getString(bagItem, "name"));
+			data.setSource(BagSource.CUSTOM);
 		}
 
-		HavenBags.updateBagLore(bagItem, player);
+		ItemFactory.updateBagLore(bagItem, player);
 
 		return bagItem;
 	}

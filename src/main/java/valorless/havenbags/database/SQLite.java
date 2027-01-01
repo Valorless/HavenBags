@@ -10,41 +10,47 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.bukkit.inventory.ItemStack;
-
-import com.google.gson.JsonObject;
-
-import valorless.havenbags.Database;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Bag;
-import valorless.havenbags.utils.FoodComponentFixer;
-import valorless.valorlessutils.Server;
-import valorless.valorlessutils.Server.Version;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 import valorless.valorlessutils.json.JsonUtils;
 
+/**
+ * SQLite-backed persistence provider for bag data.
+ */
 public class SQLite {
     @SuppressWarnings("unused")
 	private SQLite database;
     private Connection connection;
     private final String databaseName = "database.db";
 
+    /**
+     * Creates and initializes the SQLite provider.
+     */
     public SQLite() {
     	init();
     }
     
+    /**
+     * Initializes the provider and ensures schema exists.
+     */
     public void init() {
         database = this;
         try {
             connect();
-			Log.info(Main.plugin,"Connected to SQLite!");
+			Log.info("Connected to SQLite!");
             setupTables();
         } catch (SQLException e) {
-			Log.error(Main.plugin,"Could not connect to SQLite!");
+			Log.error("Could not connect to SQLite!");
             e.printStackTrace();
         }
     }
 
+    /**
+     * Opens the SQLite connection if needed.
+     *
+     * @throws SQLException if connection fails
+     */
     public void connect() throws SQLException {
         if (connection != null && !connection.isClosed()) return;
 
@@ -55,14 +61,24 @@ public class SQLite {
         //Log.Info(Main.plugin, "SQLite connected: " + dbFile.getAbsolutePath());
     }
 
+    /**
+     * Returns the active JDBC connection.
+     *
+     * @return JDBC connection
+     */
     public Connection getConnection() {
         return connection;
     }
 
+    /**
+     * Closes the active SQLite connection.
+     *
+     * @throws SQLException if close fails
+     */
     public void close() throws SQLException {
         if (connection != null && !connection.isClosed()) {
             connection.close();
-            Log.info(Main.plugin, "Disconnected from SQLite!");
+            Log.info("Disconnected from SQLite!");
         }
     }
 
@@ -130,6 +146,11 @@ public class SQLite {
         }
     }
 
+    /**
+     * Saves one bag row to SQLite (insert or update).
+     *
+     * @param data bag data to persist
+     */
     public void saveBag(Bag data) {
         String sql = "INSERT INTO bags (uuid, owner, creator, size, texture, custommodeldata, " +
                      "itemmodel, trusted, auto_pickup, weight, weight_max, content, extra) " +
@@ -178,6 +199,11 @@ public class SQLite {
         }
     }
     
+    /**
+     * Returns all bag UUIDs stored in SQLite.
+     *
+     * @return list of bag UUID strings
+     */
     public List<String> getAllBagUUIDs() {
         List<String> uuids = new ArrayList<>();
         String sql = "SELECT uuid FROM bags";
@@ -203,6 +229,11 @@ public class SQLite {
         return uuids;
     }
     
+    /**
+     * Returns all distinct bag owner UUIDs stored in SQLite.
+     *
+     * @return list of owner UUID strings
+     */
     public List<String> getBagOwners() {
         List<String> uuids = new ArrayList<>();
         String sql = "SELECT owner FROM bags";
@@ -230,6 +261,12 @@ public class SQLite {
         return uuids;
     }
     
+    /**
+     * Returns bag UUIDs belonging to a specific owner.
+     *
+     * @param uuid owner UUID string
+     * @return list of bag UUID strings
+     */
     public List<String> getPlayerBags(String uuid) {
         List<String> owners = new ArrayList<>();
         String sql = "SELECT uuid FROM bags WHERE owner = ?;";
@@ -257,6 +294,12 @@ public class SQLite {
         return owners;
     }
     
+    /**
+     * Loads one bag from SQLite by UUID.
+     *
+     * @param uuid bag UUID string
+     * @return loaded bag, or {@code null}
+     */
     public Bag loadBag(String uuid) {
         String sql = "SELECT * FROM bags WHERE uuid = ?";
         
@@ -288,7 +331,7 @@ public class SQLite {
                 data.setAutopickup(rs.getString("auto_pickup"));
                 data.setWeight(rs.getDouble("weight"));
                 data.setWeightMax(rs.getDouble("weight_max"));
-                data.setContent(loadContent(rs.getString("content"), data.getUuid()));
+                data.setContent(DatabaseUtils.loadContent(rs.getString("content"), data.getUuid()));
                 
                 DatabaseUtils.applyExtra(data, rs.getString("extra"));
                 
@@ -300,6 +343,11 @@ public class SQLite {
         return null;
     }
     
+    /**
+     * Deletes a bag row from SQLite by UUID.
+     *
+     * @param uuid bag UUID string
+     */
     public void deleteBag(String uuid) {
 	    String sql = "DELETE FROM bags WHERE uuid = ?";
 	    
@@ -318,40 +366,4 @@ public class SQLite {
 	        e.printStackTrace();
 	    }
 	}
-    
-    public List<ItemStack> loadContent(String jsonString, String uuid) {
-    	List<JsonObject> json = Database.deserializeItemStackList(jsonString);
-		
-		List<ItemStack> items = new ArrayList<>();
-		for(JsonObject e : json) {
-			if(e == null) {
-				items.add(null); 
-				continue;
-			}
-			String entry = e.toString();
-			//Log.Info(Main.plugin, entry + "");
-			entry = entry.replace("◊","'");
-			ItemStack item = null;
-			if(entry.equalsIgnoreCase("null")) {
-				items.add(null); 
-				continue;
-			}
-			if(Server.versionHigherOrEqualTo(Version.v1_21_4)) {
-				try {
-					item = JsonUtils.fromJson(
-							FoodComponentFixer.fixFoodJson(entry)
-							);
-				}catch(Exception E) {
-					Log.error(Main.plugin, uuid);
-					Log.error(Main.plugin, entry);
-					Log.info(Main.plugin, FoodComponentFixer.fixFoodJson(entry));
-					E.printStackTrace();
-				}
-			}else {
-				item = JsonUtils.fromJson(entry);
-			}
-			items.add(item);
-		}
-		return items;
-    }
 }

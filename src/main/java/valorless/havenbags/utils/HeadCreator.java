@@ -23,6 +23,9 @@ import java.net.URL;
 import java.util.Base64;
 import java.util.UUID;
 
+/**
+ * Utility for creating and reading custom player-head textures.
+ */
 public class HeadCreator {
 
     private HeadCreator() {}
@@ -44,31 +47,16 @@ public class HeadCreator {
      */
     public static ItemStack itemFromBase64(String base64) {
         ItemStack skull = createSkull();
-        /*SkullMeta skullMeta = (SkullMeta) skull.getItemMeta();
-
-        if (skullMeta == null) {
-        	//Log.Error(Main.plugin, "null");
-            return null;
-        }
-    	//Log.Error(Main.plugin, "skull");
-
-        skull.setItemMeta(skullMeta);
-
-        // Use NBTAPI to set the profile data
-        NBTItem nbtItem = new NBTItem(skull);
-        NBTCompound skullOwner = nbtItem.addCompound("SkullOwner");
-
-        skullOwner.setString("Id", UUID.randomUUID().toString());
-        NBTCompound properties = skullOwner.addCompound("Properties");
-        properties.getCompoundList("textures").addCompound().setString("Value", base64);*/
-
         setTextureValue(skull, base64);
-
-        //Log.Error(Main.plugin, skull.toString());
-        //Log.Error(Main.plugin, nbtItem.getItem().toString());
         return skull;
     }
 
+    /**
+     * Creates a player-head item using a player's UUID skin.
+     *
+     * @param id player UUID
+     * @return player-head item
+     */
     public static ItemStack itemFromUuid(UUID id) {
         ItemStack item = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta) item.getItemMeta();
@@ -79,6 +67,12 @@ public class HeadCreator {
         return item;
     }
 
+    /**
+     * Extracts the skin URL from a Base64-encoded Mojang textures payload.
+     *
+     * @param base64Texture Base64 textures payload
+     * @return skin URL
+     */
     public static String extractUrlFromBase64(String base64Texture) {
         // Decode the Base64 string back into the original JSON string
         byte[] decodedBytes = Base64.getDecoder().decode(base64Texture);
@@ -92,6 +86,12 @@ public class HeadCreator {
     }
 
 
+    /**
+     * Builds a Base64 textures payload from a skin URL.
+     *
+     * @param textureUrl skin URL
+     * @return Base64 textures payload
+     */
     public static String convertUrlToBase64(String textureUrl) {
         // Construct the JSON structure with the texture URL
         String json = "{\"textures\":{\"SKIN\":{\"url\":\"" + textureUrl + "\"}}}";
@@ -100,58 +100,37 @@ public class HeadCreator {
         return Base64.getEncoder().encodeToString(json.getBytes());
     }
 
+    /**
+     * Gets the stored texture value from a bag model.
+     *
+     * @param bag bag data model
+     * @return texture value
+     */
     public static String getTextureValue(Bag bag) {
         return bag.getTexture();
     }
 
+    /**
+     * Gets the texture value from a player-head item.
+     *
+     * @param head player-head item
+     * @return Base64 textures payload
+     */
     public static String getTextureValue(ItemStack head) {
         if (head == null || head.getType() != Material.PLAYER_HEAD) {
             throw new IllegalArgumentException("ItemStack must be a Player Head");
         }
 
-        if(Server.VersionHigherOrEqualTo(Server.Version.v1_21_1)) {
-            SkullMeta meta = (SkullMeta) head.getItemMeta();
-            //if(meta.getOwnerProfile().getTextures().getSkin() == null){
-            //	return getbag(HavenBags.GetBagUUID(head)).getTexture();
-            //}
-            return convertUrlToBase64(meta.getOwnerProfile().getTextures().getSkin().toString());
-        }else {
-
-            // Use NBTAPI to access the NBT data
-            if (!valorless.valorlessutils.nbtapi.NBT.readNbt(head).hasTag("SkullOwner")) {
-                return null;
-            }
-
-            // Access the SkullOwner NBT compound
-            //NBTCompound skullOwner = nbti.getCompound("SkullOwner");
-            ReadableNBT skullOwner = valorless.valorlessutils.nbtapi.NBT.readNbt(head).getCompound("SkullOwner");
-            if (skullOwner == null || !skullOwner.hasTag("Properties")) {
-                return null;
-            }
-
-            // Access the Properties NBT compound
-            ReadableNBT properties = skullOwner.getCompound("Properties");
-            if (properties == null || !properties.hasTag("textures")) {
-                return null;
-            }
-
-            // Access the textures NBT list
-            ReadableNBTList<ReadWriteNBT> textures = properties.getCompoundList("textures");
-            if (textures == null || textures.isEmpty()) {
-                return null;
-            }
-
-            // Get the first texture compound
-            ReadWriteNBT texture = textures.get(0);
-            if (texture == null || !texture.hasTag("Value")) {
-                return null;
-            }
-
-            // Return the texture value
-            return texture.getString("Value");
-        }
+        SkullMeta meta = (SkullMeta) head.getItemMeta();
+        return convertUrlToBase64(meta.getOwnerProfile().getTextures().getSkin().toString());
     }
 
+    /**
+     * Applies a Base64 texture payload to a player-head item.
+     *
+     * @param item target head item
+     * @param value Base64 textures payload
+     */
     public static void setTextureValue(@NotNull ItemStack item, @NotNull String value) {
         if (item.getType() != Material.PLAYER_HEAD) return;
 
@@ -160,33 +139,19 @@ public class HeadCreator {
 
         UUID uuid = UUID.nameUUIDFromBytes(value.getBytes());
 
-        if(Server.VersionHigherOrEqualTo(Server.Version.v1_21_1) || Server.VersionEqualTo(Server.Version.NULL)) {
+        try {
+            // Create a new GameProfile with a random UUID and apply the texture
+            PlayerProfile profile = Bukkit.getServer().createPlayerProfile(uuid, "bag");
+            PlayerTextures textures = profile.getTextures();
             try {
-                // Create a new GameProfile with a random UUID and apply the texture
-                PlayerProfile profile = Bukkit.getServer().createPlayerProfile(uuid, "bag");
-                PlayerTextures textures = profile.getTextures();
-                try {
-                    textures.setSkin(new URL(extractUrlFromBase64(value)));
-                }catch (JSONException e) { return; }
-                profile.setTextures(textures);
+                textures.setSkin(new URL(extractUrlFromBase64(value)));
+            }catch (JSONException e) { return; }
+            profile.setTextures(textures);
 
-                // Use the API method to set the profile (this method was introduced in recent Spigot versions)
-                meta.setOwnerProfile(profile);
-            }catch(Exception E) {
-                E.printStackTrace();
-            }
-        }else {
-            try {
-                GameProfile profile = new GameProfile(uuid, "null");
-                profile.getProperties().put("textures", new Property("textures", value));
-
-                Method method = Reflect.getMethod(meta.getClass(), "setProfile", GameProfile.class);
-                if (method != null) {
-                    Reflect.invokeMethod(method, meta, profile);
-                } else {
-                    Reflect.setFieldValue(meta, "profile", profile);
-                }
-            }catch(Exception e) {}
+            // Use the API method to set the profile (this method was introduced in recent Spigot versions)
+            meta.setOwnerProfile(profile);
+        }catch(Exception E) {
+            E.printStackTrace();
         }
 
         item.setItemMeta(meta);

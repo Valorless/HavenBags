@@ -15,33 +15,45 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
+
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Placeholder;
+import valorless.havenbags.items.ItemFactory;
+import valorless.havenbags.logging.Log;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
-import valorless.valorlessutils.logging.Log;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.utils.Utils;
 
+/**
+ * Restores converted Minepacks backpacks to players when they join.
+ */
 public class MinepacksBagRestore implements Listener{
 	
+	/**
+	 * Registers the restore listener.
+	 */
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-211] Registering MinepacksBagRestore");
-		Bukkit.getServer().getPluginManager().registerEvents(new MinepacksBagRestore(), Main.plugin);
+		Log.debug("Registering MinepacksBagRestore");
+		Main.registerListener(new MinepacksBagRestore());
 	}
 	
 	Boolean playersRemain = true;
 
+	/**
+	 * Restores a queued bag to a joining player if one exists.
+	 *
+	 * @param event player join event
+	 */
 	@EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
 		playersRemain = playersRemaining();
 		if(!playersRemain) return;
         Player player = event.getPlayer();
-        Log.debug(Main.plugin, "[DI-212] [MinepacksBagRestore] " + player.getName());
-        Config config = new Config(Main.plugin, "minepacks/players.yml");
+        Log.debug("[MinepacksBagRestore] " + player.getName());
+        Config config = new Config("minepacks/players.yml");
         ConfigurationSection playersSection = config.getConfigurationSection("players");
         
         if(playersSection == null) {
@@ -54,13 +66,13 @@ public class MinepacksBagRestore implements Listener{
         	return;
         }else {
         	for (String playerKey : playersSection.getKeys(false)) {
-        		Log.debug(Main.plugin, "[DI-213] [MinepacksBagRestore] " + playerKey);
+        		Log.debug("[MinepacksBagRestore] " + playerKey);
         		if(playerKey.equalsIgnoreCase(player.getUniqueId().toString())) {
         			String baguuid = config.getString(String.format("players.%s", playerKey));
-            		Log.debug(Main.plugin, "[DI-214] [MinepacksBagRestore] " + baguuid);
+            		Log.debug("[MinepacksBagRestore] " + baguuid);
         			ItemStack bag = getBag(baguuid, playerKey, player);
         			if(bag != null) {
-                		Log.debug(Main.plugin, "[DI-215] [MinepacksBagRestore] " + "BagData found, giving bag.");
+                		Log.debug("[MinepacksBagRestore] " + "BagData found, giving bag.");
         				giveItem(player, bag);
         				config.set(String.format("players.%s", playerKey), null);
         				config.saveConfig();
@@ -116,7 +128,7 @@ public class MinepacksBagRestore implements Listener{
     }
     
     ItemStack getBag(String baguuid, String playeruuid, Player target) {
-    	List<ItemStack> Content  = loadContent(playeruuid, baguuid);
+    	List<ItemStack> Content  = loadContent(baguuid);
 		if (Content == null) return null;
 		List<Placeholder> placeholders = new ArrayList<Placeholder>();
 		
@@ -132,7 +144,7 @@ public class MinepacksBagRestore implements Listener{
 		
 		PDC.setString(bagItem, "uuid", baguuid);
 		PDC.setString(bagItem, "owner", playeruuid);
-		PDC.setinteger(bagItem, "size", size);
+		PDC.setInteger(bagItem, "size", size);
 		if(playeruuid.equalsIgnoreCase("ownerless")) {
 			PDC.setBoolean(bagItem, "binding", false);
 		}else {
@@ -188,7 +200,7 @@ public class MinepacksBagRestore implements Listener{
 						items.add(Lang.parse(Lang.get("bag-content-item"), itemph, target));
 					}
     			}else {
-	    			itemph.add(new Placeholder("%item%", Main.translator.Translate(Content.get(i).getType().getTranslationKey())));
+	    			itemph.add(new Placeholder("%item%", Main.translator.translate(Content.get(i).getType().getTranslationKey())));
 	    			itemph.add(new Placeholder("%amount%", Content.get(i).getAmount()));
 	    			if(Content.get(i).getAmount() != 1) {
     					items.add(Lang.parse(Lang.get("bag-content-item-amount"), itemph, target));
@@ -214,18 +226,18 @@ public class MinepacksBagRestore implements Listener{
 		bagItem.setItemMeta(bagMeta);
 		
 		try {
-			HavenBags.updateBagItem(bagItem, Bukkit.getOfflinePlayer(UUID.fromString(playeruuid)));
+			ItemFactory.updateBagItem(bagItem, Bukkit.getOfflinePlayer(UUID.fromString(playeruuid)));
 		}catch(Exception e) {
-			HavenBags.updateBagItem(bagItem, null);
+			ItemFactory.updateBagItem(bagItem, null);
 		}
 		
 		return bagItem;
     }
     
-    List<ItemStack> loadContent(String owner, String uuid) {
+    List<ItemStack> loadContent(String uuid) {
 		String id = uuid.replace(".json", "");
 		id = id.replace(".yml", "");
-		return Database.getBag(id, null).getContent();
+		return Database.getBag(id).getContent();
 	}
     
     

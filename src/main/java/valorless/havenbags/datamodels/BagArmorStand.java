@@ -16,12 +16,16 @@ import org.bukkit.util.Vector;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.hooks.EssentialsHook;
+import valorless.havenbags.items.ItemFactory;
 import valorless.valorlessutils.Server;
 import valorless.valorlessutils.Server.Version;
 import valorless.valorlessutils.tags.TagType;
 import valorless.valorlessutils.tags.Tags;
 
 //@SuppressWarnings("deprecation")
+/**
+ * Tracks and updates an invisible armor stand that visually displays a player's bag.
+ */
 public class BagArmorStand {
 
     private final Plugin plugin;
@@ -30,6 +34,12 @@ public class BagArmorStand {
     private ArmorStand armorStand;
     private boolean despawn = false;
 
+    /**
+     * Creates and starts a tracker for one player.
+     *
+     * @param trackedPlayer player whose back-bag visual is tracked
+     * @param plugin plugin instance used for scheduling/entity visibility
+     */
     public BagArmorStand(Player trackedPlayer, Plugin plugin) {
         this.plugin = plugin;
         this.trackedPlayer = trackedPlayer;
@@ -51,7 +61,7 @@ public class BagArmorStand {
         armorStand.setInvulnerable(true);
         armorStand.setCollidable(false);
 
-        if(Server.VersionHigherOrEqualTo(Version.v1_19)) {
+        if(Server.versionHigherOrEqualTo(Version.v1_19)) {
         	Attribute scaleAttribute = Attribute.valueOf("GENERIC_SCALE");
         	if (scaleAttribute == null) {
         		scaleAttribute = Attribute.valueOf("SCALE");
@@ -130,7 +140,7 @@ public class BagArmorStand {
     private void updateScale() {
         if (armorStand == null || armorStand.isDead()) return;
 
-        if(Server.VersionHigherOrEqualTo(Version.v1_19)) {
+        if(Server.versionHigherOrEqualTo(Version.v1_19)) {
         	Attribute scaleAttribute = Attribute.valueOf("GENERIC_SCALE");
         	if (scaleAttribute == null) {
         		scaleAttribute = Attribute.valueOf("SCALE");
@@ -147,6 +157,9 @@ public class BagArmorStand {
         }
     }
 
+    /**
+     * Updates the stand helmet to mirror the tracked player's visible bag state.
+     */
     public void updateHelmetFromPlayerBag() {
         if (armorStand == null || armorStand.isDead()) return;
         if(isHoldingBag()) {
@@ -172,6 +185,9 @@ public class BagArmorStand {
         armorStand.getEquipment().setHelmet(helmet);
     }
 
+    /**
+     * Stops tracking and removes the backing armor stand entity.
+     */
     public void despawn() {
         despawn = true;
         if (armorStand != null && !armorStand.isDead()) {
@@ -185,10 +201,15 @@ public class BagArmorStand {
         return yaw;
     }
     
+    /**
+     * Checks whether the tracked player is currently holding the same bag shown on their back.
+     *
+     * @return {@code true} when main-hand bag UUID matches the displayed back bag UUID
+     */
     public boolean isHoldingBag() {
-    	String back = HavenBags.getBagUUID((!HavenBags.getBagsDataInInventory(trackedPlayer).isEmpty()) ?
-                HavenBags.getBagsDataInInventory(trackedPlayer).get(0).item.clone() : new ItemStack(Material.AIR));
-    	String hand = HavenBags.getBagUUID(trackedPlayer.getInventory().getItemInMainHand());
+    	String back = ItemFactory.getBagUUID((!HavenBags.getBagsDataInInventory(trackedPlayer).isEmpty()) ?
+                HavenBags.getBagsDataInInventory(trackedPlayer).getFirst().item.clone() : new ItemStack(Material.AIR));
+    	String hand = ItemFactory.getBagUUID(trackedPlayer.getInventory().getItemInMainHand());
     	if (back == null || hand == null) return false;
     	return back.equalsIgnoreCase(hand);
     }
@@ -201,6 +222,11 @@ public class BagArmorStand {
         return false;
     }
 
+  /**
+   * Gets the current tracked armor stand entity.
+   *
+   * @return armor stand, or {@code null} if not spawned/removed
+   */
 	public ArmorStand getStand() {
 		return armorStand;
 	}

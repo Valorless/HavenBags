@@ -14,24 +14,48 @@ import valorless.havenbags.BagListener;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Main;
 import valorless.havenbags.features.BagCarryLimit;
+import valorless.havenbags.items.ItemFactory;
 
+/**
+ * PlaceholderAPI expansion exposing HavenBags values.
+ */
 public class PlaceholderAPI extends PlaceholderExpansion{
 	
+	/**
+	 * Keeps this expansion registered across PlaceholderAPI reloads.
+	 *
+	 * @return always {@code true}
+	 */
 	@Override
 	public boolean persist() {
 		return true;
 	}
 
+	/**
+	 * Returns the plugin author list for PlaceholderAPI metadata.
+	 *
+	 * @return author string
+	 */
 	@Override
 	public String getAuthor() {
 		return Main.plugin.getDescription().getAuthors().toString();
 	}
 
+	/**
+	 * Returns the PlaceholderAPI identifier for this expansion.
+	 *
+	 * @return identifier key
+	 */
 	@Override
 	public String getIdentifier() {
 		return "havenbags";
 	}
 
+	/**
+	 * Returns the expansion version.
+	 *
+	 * @return plugin version
+	 */
 	@Override
 	public String getVersion() {
 		return Main.plugin.getDescription().getVersion();
@@ -68,7 +92,7 @@ public class PlaceholderAPI extends PlaceholderExpansion{
 					int count = 0;
 
 					for(String bag : Database.getBags(pl.getUniqueId().toString())) {
-						Bag data = Database.getBag(bag, null);
+						Bag data = Database.getBag(bag);
 						count += HavenBags.countItems(data.getContent(), Material.valueOf(material.toUpperCase()));
 					}
 
@@ -100,7 +124,7 @@ public class PlaceholderAPI extends PlaceholderExpansion{
 		}
 
 		if(identifier.contains("player_has_bag")) {
-			return (Database.getBags(player.getUniqueId().toString()).size() != 0) ? "true" : "false";
+			return !Database.getBags(player.getUniqueId().toString()).isEmpty() ? "true" : "false";
 		}
 
 		if(identifier.contains("carry_max")) {
@@ -120,13 +144,9 @@ public class PlaceholderAPI extends PlaceholderExpansion{
 		if(identifier.contains("bags_slots_total")) {
 			if(player instanceof Player pl) {
 				try {
-					int count = 0;
-
-					for(BagSimple bag : HavenBags.getBagsDataInInventory(pl)) {
-						count += Database.getBag(HavenBags.getBagUUID(bag.item), null).getSize();
-					}
-
-					return "" + count;
+					return "" + HavenBags.getBagsDataInInventory(pl).stream()
+							.mapToInt(bag -> Database.getBag(ItemFactory.getBagUUID(bag.item)).getSize())
+							.sum();
 				}catch(Exception e) {
 					return "0";
 				}

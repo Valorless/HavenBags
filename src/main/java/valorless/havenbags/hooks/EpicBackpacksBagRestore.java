@@ -17,32 +17,43 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import valorless.havenbags.Database;
-import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.Placeholder;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
 import valorless.havenbags.utils.HeadCreator;
 import valorless.valorlessutils.logging.Log;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.utils.Utils;
 
+/**
+ * Restores converted EpicBackpacks to players when they join.
+ */
 public class EpicBackpacksBagRestore implements Listener{
 	
+	/**
+	 * Registers the restore listener.
+	 */
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-220] Registering EpicBackpacksBagRestore");
-		Bukkit.getServer().getPluginManager().registerEvents(new EpicBackpacksBagRestore(), Main.plugin);
+		Log.debug(Main.plugin, "Registering EpicBackpacksBagRestore");
+		Main.registerListener(new EpicBackpacksBagRestore());
 	}
 	
 	Boolean playersRemain = true;
 
+	/**
+	 * Restores a queued bag to a joining player if one exists.
+	 *
+	 * @param event player join event
+	 */
 	@EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
 		playersRemain = playersRemaining();
 		if(!playersRemain) return;
         Player player = event.getPlayer();
-        Log.debug(Main.plugin, "[DI-216] [EpicBackpacksBagRestore] " + player.getName());
-        Config config = new Config(Main.plugin, "epicbackpacks/players.yml");
+        Log.debug(Main.plugin, "[EpicBackpacksBagRestore] " + player.getName());
+        Config config = new Config("epicbackpacks/players.yml");
         ConfigurationSection playersSection = config.getConfigurationSection("players");
         
         if(playersSection == null) {
@@ -55,13 +66,13 @@ public class EpicBackpacksBagRestore implements Listener{
         	return;
         }else {
         	for (String playerKey : playersSection.getKeys(false)) {
-        		Log.debug(Main.plugin, "[DI-217] [EpicBackpacksBagRestore] " + playerKey);
+        		Log.debug(Main.plugin, "[EpicBackpacksBagRestore] " + playerKey);
         		if(playerKey.equalsIgnoreCase(player.getUniqueId().toString())) {
         			String baguuid = config.getString(String.format("players.%s", playerKey));
-            		Log.debug(Main.plugin, "[DI-218] [EpicBackpacksBagRestore] " + baguuid);
+            		Log.debug(Main.plugin, "[EpicBackpacksBagRestore] " + baguuid);
         			ItemStack bag = getBag(baguuid, playerKey, player);
         			if(bag != null) {
-                		Log.debug(Main.plugin, "[DI-219] [EpicBackpacksBagRestore] " + "BagData found, giving bag.");
+                		Log.debug(Main.plugin, "[EpicBackpacksBagRestore] " + "BagData found, giving bag.");
         				giveItem(player, bag);
         				config.set(String.format("players.%s", playerKey), null);
         				config.saveConfig();
@@ -133,7 +144,7 @@ public class EpicBackpacksBagRestore implements Listener{
 		
 		PDC.setString(bagItem, "uuid", baguuid);
 		PDC.setString(bagItem, "owner", playeruuid);
-		PDC.setinteger(bagItem, "size", size);
+		PDC.setInteger(bagItem, "size", size);
 		if(playeruuid.equalsIgnoreCase("ownerless")) {
 			PDC.setBoolean(bagItem, "binding", false);
 		}else {
@@ -189,7 +200,7 @@ public class EpicBackpacksBagRestore implements Listener{
 						items.add(Lang.parse(Lang.get("bag-content-item"), itemph, target));
 					}
     			}else {
-	    			itemph.add(new Placeholder("%item%", Main.translator.Translate(Content.get(i).getType().getTranslationKey())));
+	    			itemph.add(new Placeholder("%item%", Main.translator.translate(Content.get(i).getType().getTranslationKey())));
 	    			itemph.add(new Placeholder("%amount%", Content.get(i).getAmount()));
 	    			if(Content.get(i).getAmount() != 1) {
     					items.add(Lang.parse(Lang.get("bag-content-item-amount"), itemph, target));
@@ -215,9 +226,9 @@ public class EpicBackpacksBagRestore implements Listener{
 		bagItem.setItemMeta(bagMeta);
 		
 		try {
-			HavenBags.updateBagItem(bagItem, Bukkit.getOfflinePlayer(UUID.fromString(playeruuid)));
+			ItemFactory.updateBagItem(bagItem, Bukkit.getOfflinePlayer(UUID.fromString(playeruuid)));
 		}catch(Exception e) {
-			HavenBags.updateBagItem(bagItem, null);
+			ItemFactory.updateBagItem(bagItem, null);
 		}
 		
 		return bagItem;
@@ -226,7 +237,7 @@ public class EpicBackpacksBagRestore implements Listener{
     List<ItemStack> loadContent(String owner, String uuid) {
 		String id = uuid.replace(".json", "");
 		id = id.replace(".yml", "");
-		return Database.getBag(id, null).getContent();
+		return Database.getBag(id).getContent();
 	}
     
     

@@ -19,8 +19,8 @@ import java.lang.reflect.Type;
 import valorless.havenbags.Main;
 import valorless.havenbags.datamodels.EtherealBagSettings;
 import valorless.havenbags.gui.EtherealGUI;
-import valorless.valorlessutils.logging.Log;
-import valorless.valorlessutils.config.Config;
+import valorless.havenbags.logging.Log;
+import valorless.havenbags.config.Config;
 import valorless.valorlessutils.json.JsonUtils;
 
 /**
@@ -154,7 +154,7 @@ public class EtherealBags {
 	 * the YAML config into in-memory maps, clears any tracked open GUIs, and logs load duration.
 	 */
 	public static void init() {
-		Log.info(Main.plugin, "Loading skin cache..");
+		Log.info("Loading Ethereal bags..");
 		long startTime = System.currentTimeMillis();
 		bags.clear();
 		bagData.clear();
@@ -171,9 +171,9 @@ public class EtherealBags {
 				e.printStackTrace();
 			}
 		
-			config = new Config(Main.plugin, "/bags/etherealbags.yml");
+			config = new Config("/bags/etherealbags.yml");
 		} else {
-			config = new Config(Main.plugin, "/bags/etherealbags.yml");
+			config = new Config("/bags/etherealbags.yml");
 			bags = JsonUtils.fromJson(config.getString("bags"));
 			if(bags == null) bags = new HashMap<>();
 			bagData = JsonUtils.fromJson(config.getString("data"));
@@ -184,7 +184,7 @@ public class EtherealBags {
 		}
 		long endTime = System.currentTimeMillis();
 		long duration = endTime - startTime;
-		Log.info(Main.plugin, String.format("Loaded %s ethereal bags. %sms", bagData.size(), duration));
+		Log.info(String.format("Loaded %s ethereal bags. %sms", bagData.size(), duration));
 		
 	}
 	
@@ -197,7 +197,7 @@ public class EtherealBags {
 	public static void shutdown() {
 		try {
 			long startTime = System.currentTimeMillis();
-			Log.info(Main.plugin, "Saving ethereal bags..");
+			Log.info("Saving ethereal bags..");
 			
 			// close any open Ethereal GUIs to prevent issues on reload
 			for (EtherealGUI gui : new ArrayList<>(openGUIs)) {
@@ -216,9 +216,9 @@ public class EtherealBags {
 						e.printStackTrace();
 					}
 
-					config = new Config(Main.plugin, "/bags/etherealbags.yml");
+					config = new Config("/bags/etherealbags.yml");
 				} else {
-					config = new Config(Main.plugin, "/bags/etherealbags.yml");
+					config = new Config("/bags/etherealbags.yml");
 				}
 
 				config.set("bags", JsonUtils.toJson(bags));
@@ -234,7 +234,7 @@ public class EtherealBags {
 
 			long endTime = System.currentTimeMillis();
 			long duration = endTime - startTime;
-			Log.info(Main.plugin, String.format("Saved %s ethereal bags. %sms", bagData.size(), duration));
+			Log.info(String.format("Saved %s ethereal bags. %sms", bagData.size(), duration));
 		}catch(Exception e) { 
 			e.printStackTrace();
 		}
@@ -268,7 +268,7 @@ public class EtherealBags {
 	 * Add a bag to a player and store initial contents.
 	 * <p>
 	 * Records the raw bag ID under the player in {@code bags}, and stores
-	 * contents in {@code bagData} under the composite key "<uuid>-<bagId>".
+	 * contents in {@code bagData} under the composite key "&lt;uuid&gt;-&lt;bagId&gt;".
 	 * <p>
 	 * Returns false if this player already has the specified bag ID or if the
 	 * composite key already exists in {@code bagData}; otherwise returns true and
@@ -284,7 +284,7 @@ public class EtherealBags {
 		
 		// If the bag data already exists, don't overwrite — treat as "already added".
 	    if (bagData.containsKey(id)) {
-	    	Log.debug(Main.plugin, "[EtherealBags][DI-303] Bag data for id " + bagId + " for player " + Bukkit.getOfflinePlayer(uuid).getName() + " already exists.");
+	    	Log.debug("[EtherealBags] Bag data for id " + bagId + " for player " + Bukkit.getOfflinePlayer(uuid).getName() + " already exists.");
 	        return false;
 	    }
 		
@@ -313,7 +313,7 @@ public class EtherealBags {
 	 * Add a bag to a player with empty initial contents.
 	 * <p>
 	 * Records the raw bag ID under the player in {@code bags}, and stores
-	 * empty contents in {@code bagData} under the composite key "<uuid>-<bagId>".
+	 * empty contents in {@code bagData} under the composite key "&lt;uuid&gt;-&lt;bagId&gt;".
 	 * The size parameter determines how many rows of 9 slots to create.
 	 * Empty slots are represented by {@code null} entries.
 	 * <p>
@@ -331,7 +331,7 @@ public class EtherealBags {
 
 	    // If the bag data already exists, don't overwrite — treat as "already added".
 	    if (bagData.containsKey(id)) {
-	    	Log.debug(Main.plugin, "[EtherealBags][DI-303] Bag data for id " + bagId + " for player " + Bukkit.getOfflinePlayer(uuid).getName() + " already exists.");
+	    	Log.debug("[EtherealBags] Bag data for id " + bagId + " for player " + Bukkit.getOfflinePlayer(uuid).getName() + " already exists.");
 	        return false;
 	    }
 
@@ -438,7 +438,7 @@ public class EtherealBags {
 	 */
 	public static List<ItemStack> getBagContentsOrEmpty(UUID uuid, String bagId) {
 		String id = uuid.toString() + "-" + bagId;
-		return new ArrayList<>(bagData.getOrDefault(id, new ArrayList<ItemStack>()));
+		return new ArrayList<>(bagData.getOrDefault(id, new ArrayList<>()));
 	}
 	
 	/**
@@ -449,10 +449,10 @@ public class EtherealBags {
 	public static List<String> getPlayerBags(UUID uuid) {
 		for(String key : bags.keySet()) {
 			if(key.equalsIgnoreCase(uuid.toString())){
-				return bags.getOrDefault(key, new ArrayList<String>());
+				return bags.getOrDefault(key, new ArrayList<>());
 			}
 		}
-		return new ArrayList<String>();
+		return new ArrayList<>();
 	}
 	
 	/**
@@ -489,7 +489,7 @@ public class EtherealBags {
 	public static EtherealBagSettings getBagSettings(UUID uuid, String bagId) {
 		String id = uuid.toString() + "-" + bagId;
 		if(!bagSettings.containsKey(id)) {
-			Log.debug(Main.plugin, "[EtherealBags][DI-304] Bag settings for id " + bagId + " for player "
+			Log.debug("[EtherealBags] Bag settings for id " + bagId + " for player "
 					+ Bukkit.getOfflinePlayer(uuid).getName() + " do not exist. Creating default settings.");
 			bagSettings.put(id, new EtherealBagSettings());
 		}
@@ -568,6 +568,14 @@ public class EtherealBags {
 		return true;
 	}
 	
+	/**
+	 * Deserializes JSON into the requested generic target type.
+	 *
+	 * @param json source JSON
+	 * @param type target type token
+	 * @param <T> target Java type
+	 * @return deserialized value
+	 */
 	public static <T> T fromJson(String json, Type type) {
 	    return new Gson().fromJson(json, type);
 	}

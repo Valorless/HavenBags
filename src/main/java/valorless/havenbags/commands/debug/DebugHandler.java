@@ -3,7 +3,16 @@ package valorless.havenbags.commands.debug;
 import valorless.havenbags.Database;
 import valorless.havenbags.commands.HBCommand;
 
+/**
+ * Entry point for handling debug subcommands.
+ */
 public class DebugHandler {
+    /**
+     * Dispatches known debug subcommands.
+     *
+     * @param command parsed command context
+     * @return always {@code true} to prevent unknown-command fallback
+     */
     public static boolean debug(HBCommand command) {
         if(command.args.length < 2) return true;
         if(!"debug".equalsIgnoreCase(command.args[0])) return true;

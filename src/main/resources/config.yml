@@ -5,7 +5,7 @@
 ############################################################
 
 # DO NOT EDIT
-config-version: 6
+config-version: 8
 
 # Additional messages used for debugging.
 debug: false
@@ -77,6 +77,9 @@ bag:
   texture: 'eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNGNiM2FjZGMxMWNhNzQ3YmY3MTBlNTlmNGM4ZTliM2Q5NDlmZGQzNjRjNjg2OTgzMWNhODc4ZjA3NjNkMTc4NyJ9fX0='
   # Item material if the bag-type is 'ITEM'
   # Supports Nexo by doing 'nexo:id'.
+  # nexo:nexo-id
+  # oraxen:oraxen-id
+  # craftengine:craftengine-id
   material: ENDER_CHEST
   # Custom Model Data if the bag-type is 'ITEM'
   modeldata: 0
@@ -122,7 +125,7 @@ bag-textures:
   size-ownerless-45: ''
   size-ownerless-54: ''
 
-# Should we change the bag's texture regarless of other settings,
+# Should we change the bag's texture regardless of other settings,
 # based on how full the bag is?
 capacity-based-textures:
   enabled: false
@@ -147,14 +150,9 @@ sound:
     key: 'ITEM_BUNDLE_DROP_CONTENTS'
     volume: 1.0
     pitch: 1.0
-  # Sound played when a bag is dropped due to the inventory being full.
-  inventory-full:
-    key: 'ENTITY_VILLAGER_NO'
-    volume: 1.0
-    pitch: 1.0
 
 # The max amount of bags a player can create.
-# Note that is they lose a bag, they'll need it restored, 
+# Note that if they lose a bag, they'll need it restored, 
 # or their max-bags would essentially be 8. (if 9)
 # (Ownerless bags do not count, set 0 for unlimited)
 max-bags: 9
@@ -248,15 +246,18 @@ auto-craft:
 trusting: true
 
 # Should bags be able to used as quivers?
-# Will prioritize offhand over inventory.
-quiver-bags: true
-
-# Holding a shield while using the quiver feature tends to bug out.
-# Here are a few fixes you can choose:
-# 0 - No fix
-# 1 - Semi fix, shield animation blocked and arrow gets drawn, but bow/crossbow isnt charged.
-# 2 - Quivers are disabled if holding a shield.
-quiver-shield-fix: 2
+quiver:
+  enabled: true
+  # Holding a shield while using the quiver feature tends to bug out.
+  # Here are a few fixes you can choose:
+  # 0 - No fix
+  # 1 - Semi fix, shield animation blocked and arrow gets drawn, but bow/crossbow isn't charged.
+  # 2 - Quivers are disabled if holding a shield.
+  shield-fix: 2
+  # Should we prioritize offhand over inventory when drawing arrows?
+  prioritize-offhand: true
+  # Should quivers be enabled for all bags, or only bags marked as quivers?
+  only-marked: false
 
 # Should players be able to magnify their bags?
 # If enabled, nearby drops will move towards the player.
@@ -268,16 +269,44 @@ magnet:
   vertical: false # Should drops ignore gravity to move vertically towards the player?
   require-autopickup: false
   only-autopickup-items: false
-  instant: false # This will teleport the items to the player instantly,
+  # This will teleport the items to the player instantly,
   # instead of moving them over time.
+  instant: false
+
+# Should bags be able to automatically void items picked up?
+# Based on what is in the bag's void list.
+auto-void:
+  enabled: true
+  # InventoryType used for the GUI. Must be a valid InventoryType.
+  # Ideally use either HOPPER or DISPENSER/DROPPER, as they are small and simple.
+  size: HOPPER
+  # Should we play the void sound when voiding items from the bag?
+  sound:
+    enabled: true
+    key: 'BLOCK_LAVA_EXTINGUISH'
+    volume: 0.3
+    pitch: 1.0
+
+# Should bags be able to automatically eat food in the bag?
+# Based on what is in the bag's food list.
+auto-eat:
+  enabled: true
+  # InventoryType used for the GUI. Must be a valid InventoryType.
+  # Ideally use either HOPPER or DISPENSER/DROPPER, as they are small and simple.
+  size: DISPENSER
+  # Should we play the eating sound when eating food from the bag?
+  sound:
+    enabled: true
+    key: 'entity.player.burp'
+    volume: 1.0
+    pitch: 1.0
 
 effects:
   refresh-rate: 100 # How often the task should run. 100 ticks = 5s.
 
 # Bag Upgrades
-# If enabled, remember to allow "ANVIL" in 'allowed-containers'.
 upgrades:
-  # Can players upgrade bags in Anvils?
+  # Can players upgrade bags?
   enabled: false
   # Should bags keep their texture or upgrade to the next bag size?
   # (Ignored if 'bag-textures' is disabled)
@@ -285,6 +314,9 @@ upgrades:
   # Bag upgrades.
   # <> = Optional
   # MATERIAL:AMOUNT:<CUSTOMMODELDATA>
+  # nexo:nexo-id:AMOUNT
+  # oraxen:oraxen-id:AMOUNT
+  # craftengine:craftengine-id:AMOUNT
   from-9-to-18: EMERALD:5:90000
   from-18-to-27: DIAMOND:10:90001
   from-27-to-36: NETHERITE_INGOT:1:90002
@@ -301,9 +333,15 @@ token:
   skin:
     displayname: '&aSkin Token'
     # If material is PLAYER_HEAD, the head's texture will be the same as the skin.
+    # Supports Nexo by doing 'nexo:id'.
+    # nexo:nexo-id
+    # oraxen:oraxen-id
+    # craftengine:craftengine-id
     material: PLAYER_HEAD
     custommodeldata: 0 # 0 to ignore
     itemmodel: ''
+    # If true, the token will use the skin's texture, instead of the default texture. if applicable.
+    use-token-skin: true
     # Placeholders:
     # %skin% - Name of the skin found in textures.yml.
     lore:
@@ -313,6 +351,10 @@ token:
   effect:
     displayname: '&eEffect Token'
     material: PLAYER_HEAD
+    # Supports Nexo by doing 'nexo:id'.
+    # nexo:nexo-id
+    # oraxen:oraxen-id
+    # craftengine:craftengine-id
     # base64 texture for PLAYER_HEAD material, can also be a value from textures.yml.
     texture: 'eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNmMzNGQxMmY3YWM5MzliMTE1MWQxMjE0NmQwMjM5ZWYwMTg4ZTQwM2VlMTk2NmQzZGIxOTllNjY0ZmYzODI4MyJ9fX0='
     custommodeldata: 0 # 0 to ignore
@@ -324,14 +366,13 @@ token:
       - '&7Effect: &e%effect%'
       # You can add extra lore in-game, with things such as effect effects.
 
-# Should upgrades and skins be applied through an anvil?
-bag-upgrades-anvil: false
-
 # Custom GUI used to upgrade and skin bags.
 upgrade-gui:
   enabled: true
   block: FLETCHING_TABLE
-  noteblock: # Requires "block" to be NOTE_BLOCK.
+  # Requires "block" to be NOTE_BLOCK.
+  # You can check in-game by doing '/havenbags getnote' while looking at a note block.
+  noteblock:
     instrument: BASS_DRUM # https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Instrument.html
     note: 0
   title: '&eBag Upgrade'
@@ -358,7 +399,6 @@ allowed-containers:
   - BARREL
   - SHULKER_BOX
   - MERCHANT
-  - ANVIL
 
 # Specify if bags should not work in specific worlds.
 # Worlds do not include _nether or _the_end.
@@ -443,8 +483,12 @@ features-gui:
   # Slot can also be set to -1 to disable.
   slots:
     auto-pickup:
-      slot: 9
+      slot: 10
       material:
+        # Supports Nexo by doing 'nexo:id'.
+        # nexo:nexo-id
+        # oraxen:oraxen-id
+        # craftengine:craftengine-id
         enabled: LIME_WOOL
         disabled: RED_WOOL
       name: '&eAuto-Pickup'
@@ -460,7 +504,7 @@ features-gui:
         - '&7Automatically craft items in the bag.'
         - '&8Will attempt to craft any 3x3 recipe.'
     magnet:
-      slot: 13
+      slot: 12
       material:
         enabled: LIME_WOOL
         disabled: RED_WOOL
@@ -468,7 +512,7 @@ features-gui:
       lore:
         - '&7Nearby drops will move towards the player.'
     auto-sort:
-      slot: 15
+      slot: 13
       material:
         enabled: LIME_WOOL
         disabled: RED_WOOL
@@ -476,13 +520,29 @@ features-gui:
       lore:
         - '&7Automatically sort items in the bag.'
     refilling:
-      slot: 17
+      slot: 14
       material:
         enabled: LIME_WOOL
         disabled: RED_WOOL
       name: '&eAuto-Refill'
       lore:
         - '&7Automatically refill stacks in the inventory from the bag.'
+    auto-void:
+      slot: 15
+      material:
+        enabled: LIME_WOOL
+        disabled: RED_WOOL
+      name: '&eAuto-Void'
+      lore:
+        - '&7Automatically trash items picked up.'
+    auto-eat:
+      slot: 16
+      material:
+        enabled: LIME_WOOL
+        disabled: RED_WOOL
+      name: '&eAuto-Eat'
+      lore:
+        - '&7Automatically eat food from the bag.'
   pages-customization:
     # "rows" of 6 means 5 rows of items, and 1 row of buttons.
     # The buttons are always in the bottom row.
@@ -495,7 +555,10 @@ features-gui:
     return:
       slot: 8
       # Can any vanilla material, to use the default head-with-textures, leave it "default".
-      # Supports custom items by using "nexo:id" or "oraxen:id".
+      # Supports Nexo by doing 'nexo:id'.
+      # nexo:nexo-id
+      # oraxen:oraxen-id
+      # craftengine:craftengine-id
       material: default
       name: '&eReturn'
       lore:

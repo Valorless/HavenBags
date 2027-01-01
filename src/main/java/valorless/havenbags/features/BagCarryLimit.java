@@ -1,6 +1,5 @@
 package valorless.havenbags.features;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -15,16 +14,28 @@ import org.bukkit.permissions.PermissionAttachmentInfo;
 import valorless.havenbags.HavenBags;
 import valorless.havenbags.Lang;
 import valorless.havenbags.Main;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
-import valorless.valorlessutils.logging.Log;
+import valorless.havenbags.logging.Log;
 
+/**
+ * Enforces per-player limits on how many bags can be carried at once.
+ */
 public class BagCarryLimit implements Listener {
-	
+
+	/**
+	 * Registers this feature listener.
+	 */
 	public static void init() {
-		Log.debug(Main.plugin, "[DI-222] Registering BagCarryLimit");
-		Bukkit.getServer().getPluginManager().registerEvents(new BagCarryLimit(), Main.plugin);
+		Log.debug("Registering BagCarryLimit");
+		Main.registerListener(new BagCarryLimit());
 	}
 
+	/**
+	 * Checks click actions that can move bags into player inventory and applies carry limit messaging.
+	 *
+	 * @param e inventory click event
+	 */
 	@EventHandler
     public void onInventoryClick(final InventoryClickEvent e) {
 		if(e.getRawSlot() == -1 || e.getRawSlot() == 999) return;
@@ -32,10 +43,10 @@ public class BagCarryLimit implements Listener {
 		// Prevent hot-swapping bags.
 		if (e.getHotbarButton() != -1) {
             ItemStack swapItem = e.getWhoClicked().getInventory().getItem(e.getHotbarButton());
-            if (swapItem != null && HavenBags.isBag(swapItem)) e.setCancelled(true);
+            if (swapItem != null && ItemFactory.isBag(swapItem)) e.setCancelled(true);
         }
 		
-		boolean holdingBag = HavenBags.isBag(e.getCursor());
+		boolean holdingBag = ItemFactory.isBag(e.getCursor());
 		int limit = getBagCarryLimit(player);
 		//Log.Error(Main.plugin, limit + "");
 		if(limit == 0) return;
@@ -55,10 +66,15 @@ public class BagCarryLimit implements Listener {
 		//e.getView().getBottomInventory().getType();
     }
 	
+	/**
+	 * Cancels bag item pickup when the carry limit is reached.
+	 *
+	 * @param e entity pickup event
+	 */
 	@EventHandler
     public void onEntityPickupItem(EntityPickupItemEvent e) {
 		if(e.getEntityType() != EntityType.PLAYER) return;
-		if(!HavenBags.isBag(e.getItem().getItemStack())) return;
+		if(!ItemFactory.isBag(e.getItem().getItemStack())) return;
 		Player player = (Player)e.getEntity();
 		int limit = getBagCarryLimit(player);
 		if(limit == 0) return;
@@ -73,6 +89,11 @@ public class BagCarryLimit implements Listener {
 		
 	}
 	
+	/**
+	 * Drops excess bags after inventory close if player exceeds carry limit.
+	 *
+	 * @param e inventory close event
+	 */
 	@EventHandler
     public void onInventoryClose(final InventoryCloseEvent e) {
 		Player player = (Player) e.getPlayer();
@@ -80,7 +101,7 @@ public class BagCarryLimit implements Listener {
 		if(limit == 0) return;
 		if(HavenBags.getBagsInInventoryCarryLimit(player) > limit) {
 			for(ItemStack item : player.getInventory().getContents()) {
-				if(HavenBags.isBag(item)) {
+				if(ItemFactory.isBag(item)) {
 					if(PDC.has(item, "climit") && PDC.getBoolean(item, "climit")) {
 						continue;
 					}
@@ -93,6 +114,12 @@ public class BagCarryLimit implements Listener {
 		}
     }
 	
+	/**
+	 * Resolves the carry limit for a player from permissions and config fallback.
+	 *
+	 * @param player player to evaluate
+	 * @return maximum bag count the player can carry
+	 */
 	public static int getBagCarryLimit(Player player) {
         int highestNumber = 0;
 	    for (PermissionAttachmentInfo perm : player.getEffectivePermissions()) {

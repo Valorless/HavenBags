@@ -14,19 +14,31 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import valorless.havenbags.Lang;
-import valorless.havenbags.datamodels.Placeholder;
+import valorless.havenbags.Main;
 import valorless.havenbags.enums.GUIAction;
+import valorless.havenbags.items.ItemFactory;
 import valorless.havenbags.persistentdatacontainer.PDC;
-import valorless.valorlessutils.Server;
-import valorless.valorlessutils.items.ItemUtils;
 import valorless.valorlessutils.utils.Utils;
 
+/**
+ * Utility for building paged inventories with navigation controls.
+ */
 public class GUI {
 
     static final String PREV_TEXTURE = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMWM1YThhYThhNGMwMzYwMGEyYjVhNGViNmJlYjUxZDU5MDI2MGIwOTVlZTFjZGFhOTc2YjA5YmRmZTU2NjFjNiJ9fX0=";
     static final String NEXT_TEXTURE = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYWFiOTVhODc1MWFlYWEzYzY3MWE4ZTkwYjgzZGU3NmEwMjA0ZjFiZTY1NzUyYWMzMWJlMmY5OGZlYjY0YmY3ZiJ9fX0=";
     static final String RETURN_TEXTURE = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTY5NjFhZDFmNWM3NmU5NzM1OGM0NDRmZTBlODNhMzk1NjRlNmI0ODEwOTE3MDk4NGE4NGVjYTVkY2NkNDI0In19fQ==";
 
+    /**
+     * Creates a basic paged inventory with default navigation buttons.
+     *
+     * @param player viewer opening the inventory
+     * @param title inventory title
+     * @param page page number starting at 1
+     * @param items items to paginate
+     * @param rows inventory rows (clamped to 2-6)
+     * @return paged inventory
+     */
     public static Inventory createPage(Player player, String title, int page, List<ItemStack> items, int rows) {
         int totalPages;
 
@@ -115,6 +127,9 @@ public class GUI {
         return button;
     }
 
+    /**
+     * Number textures used by page indicator heads (index-aligned by page).
+     */
     public final static List<String> PageNumberTextures = new ArrayList<>() {
         private static final long serialVersionUID = 1L; {
             /*00*/add("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvN2VmN2YzOWY3Y2JmZThhYjkzOGNkOWQxYmEyYzJkNzhjYWQ1ODcxZDBmM2FkZTEzYjk0ZDYzNzNiYTdjMWI0ZCJ9fX0=");
@@ -153,11 +168,26 @@ public class GUI {
         }
     };
 
+    /**
+     * Declarative button model for custom paged-GUI controls.
+     */
     public static class GUIButton {
+        /** Display name template. */
         public final String name;
+        /** Lore template lines. */
         public final List<String> lore;
+        /** Material selector (supports default/nexo/oraxen). */
         public final String material;
+        /** Slot index in the navigation row. */
         public final int slot;
+        /**
+         * Creates a GUI button descriptor.
+         *
+         * @param name display name template
+         * @param lore lore template lines
+         * @param material material selector
+         * @param slot target slot index
+         */
         public GUIButton(String name, List<String> lore, String material, int slot) {
             this.name = name;
             this.lore = lore;
@@ -166,6 +196,18 @@ public class GUI {
         }
     }
 
+    /**
+     * Creates a paged inventory with caller-supplied navigation button descriptors.
+     *
+     * @param player viewer opening the inventory
+     * @param title inventory title
+     * @param page page number starting at 1
+     * @param items items to paginate
+     * @param rows inventory rows (clamped to 2-6)
+     * @param hideOnePage hide navigation controls when only one page exists
+     * @param buttons custom navigation button descriptors
+     * @return paged inventory
+     */
     public static Inventory createCustomPage(Player player, String title, int page, List<ItemStack> items, int rows, boolean hideOnePage, HashMap<GUIAction, GUIButton> buttons) {
         int totalPages;
 
@@ -231,14 +273,13 @@ public class GUI {
     }
 
     private static ItemStack createCustomButton(GUIAction action, GUIButton guiButton) {
-        ItemStack button = guiButton.material.startsWith("nexo:") ?
-                NexoItems.itemFromId(guiButton.material.replace("nexo:", "")).build() :
-                guiButton.material.startsWith("oraxen:") ?
-                        OraxenItems.getItemById(guiButton.material.replace("oraxen:", "")).build() :
-                        guiButton.material.equalsIgnoreCase("default") ?
-                                createButton(action, action.equals(GUIAction.NEXT_PAGE) ?
-                                        NEXT_TEXTURE : action.equals(GUIAction.PREV_PAGE) ? PREV_TEXTURE : RETURN_TEXTURE) :
-                                new ItemStack(Material.valueOf(guiButton.material.toUpperCase()));
+        ItemStack button = ItemFactory.parseCustomItem(guiButton.material, null);
+        if(button == null){
+            button = guiButton.material.equalsIgnoreCase("default") ?
+                    createButton(action, action.equals(GUIAction.NEXT_PAGE) ?
+                            NEXT_TEXTURE : action.equals(GUIAction.PREV_PAGE) ? PREV_TEXTURE : RETURN_TEXTURE) :
+                    new ItemStack(Material.valueOf(guiButton.material.toUpperCase()));
+        }
 
         ItemMeta meta = button.getItemMeta();
         meta.setDisplayName(Lang.parse(guiButton.name));
@@ -257,13 +298,12 @@ public class GUI {
     }
 
     private static ItemStack createCustomPageButton(int page, GUIButton guiButton) {
-        ItemStack button = guiButton.material.startsWith("nexo:") ?
-                NexoItems.itemFromId(guiButton.material.replace("nexo:", "")).build() :
-                guiButton.material.startsWith("oraxen:") ?
-                        OraxenItems.getItemById(guiButton.material.replace("oraxen:", "")).build() :
-                        guiButton.material.equalsIgnoreCase("default") ?
-                                createPageButton(page) :
-                                new ItemStack(Material.valueOf(guiButton.material.toUpperCase()));
+        ItemStack button = ItemFactory.parseCustomItem(guiButton.material, null);
+        if(button == null){
+            button = guiButton.material.equalsIgnoreCase("default") ?
+                    createPageButton(page) :
+                    new ItemStack(Material.valueOf(guiButton.material.toUpperCase()));
+        }
 
         ItemMeta meta = button.getItemMeta();
         meta.setDisplayName(Lang.parse(guiButton.name.replace("%page%", String.valueOf(page))));
