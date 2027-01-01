@@ -92,7 +92,7 @@ jobs:
                       "inline": True
                   }
               ],
-              "color": 7506394
+              "color": 16774912 if branch == "dev" else 7506394
           }
 
           print(json.dumps({"embeds": [embed]}, ensure_ascii=False))
